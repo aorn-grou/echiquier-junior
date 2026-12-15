@@ -240,6 +240,7 @@ body{padding-bottom:64px}#vxBadge[data-vk="x"]{background:#E68F00}
 #playBoard.vxmode .sq .mk{filter:brightness(1.65) saturate(2.6);border-width:5px}
 #cxCall{position:absolute;inset:0;pointer-events:none;z-index:8}
 .cc-card p.cc-l{font-size:13.5px;line-height:1.45}.cc-card p.cc-l b{color:#7FD99A}.cc-card p.cc-l i{color:#F5C26B;font-style:normal;font-weight:700}
+.cx-confs button .cx-rk{margin-left:8px;font-size:12px;font-weight:800;padding:1px 7px;border-radius:9px;background:#F5C26B;color:#3a2a00}.cx-confs button .cx-rk.r1{background:#30A46C;color:#fff}
 .cx-pbox{border-radius:10px;padding:2px 6px;margin:0 -6px}.cx-pbox.need{outline:3px solid #F5A623;animation:cxNeed 1s ease-in-out infinite}.cx-need{color:#E07B00;font-weight:800}@keyframes cxNeed{50%{outline-color:transparent;background:rgba(245,166,35,.12)}}
 #cxToast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:11;max-width:80%;width:max-content;background:rgba(20,24,31,.88);color:#fff;font-weight:700;font-size:14px;line-height:1.35;text-align:center;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none;animation:cxbIn .2s ease-out;border:2px solid #F5C542}
 #cxCoach{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;padding:4%;background:rgba(10,12,16,.38);animation:cxbIn .2s ease-out}
@@ -4175,22 +4176,27 @@ const Gd = {
     const v = this.vx && this.vx.kind === k ? this.vx : null; if(v){ v.build = true; v.review = false; v.res = null; v.plies = I.vars[p.vi].slice(); this.vxBuild(); v.idx = v.plies.length; } else this.imOpen(k);
   },
   /* ---- étape 4 : confirmer le coup candidat ---- */
-  confList(R){ const S = this.ls, I = S.im && S.im.w, L = []; const add = u => { if(!u || L.some(x => x.u === u)) return; const m = uciToMove(S.fen, u); if(m) L.push({u, san:frSan(m.san)}); };
-    (I ? I.vars : []).forEach(p => add(p[0])); (R ? R.win.slice(0, 3) : []).forEach(w => add(w.u)); return L.sort((a, b) => a.san.localeCompare(b.san)); },
+  confList(R){ const S = this.ls, L = []; (R ? R.win.slice(0, 3) : []).forEach((w, i) => { if(!w.u || L.some(x => x.u === w.u)) return; const m = uciToMove(S.fen, w.u); if(m) L.push({u:w.u, san:frSan(m.san), rk:i + 1}); });
+    return L.sort((a, b) => a.san.localeCompare(b.san)); },
+  confRank(u){ const R = this.res, i = R ? R.win.findIndex(w => w.u === u) : -1; if(i < 0) return 9; const b = R.win[0], w = R.win[i]; return i && b.mate === null && w.mate === null && Math.abs(b.cp - w.cp) <= 5 ? 1 : i + 1; },
   checkConf(force){
-    const S = this.ls, R = this.res; if(!S.pickConf){ this.flash("Choisis le coup que tu veux jouer."); this.render(); return; }
-    const best = R.win[0], pk = R.win.find(w => w.u === S.pickConf), good = pk && (pk.u === best.u || (pk.cp >= best.cp - 25 && !(best.mate !== null && best.mate > 0 && pk.mate === null)));
-    S.ctries = (S.ctries || 0) + 1; S.cardMin = false;
-    const bm = uciToMove(S.fen, best.u), why = this.reasonText(S.fen, best.u).replace(/^(WIN|DANGER) · [^:]*: /, "");
-    if(good){ S.conf = S.pickConf; S.zone = null; const san = frSan(uciToMove(S.fen, S.conf).san), w2 = this.reasonText(S.fen, S.conf).replace(/^(WIN|DANGER) · [^:]*: /, "");
-      S.coach = {tone:"ok", title:S.ctries === 1 ? `Excellent choix : ${san} !` : `Bravo, tu as trouvé : ${san} ! (${S.ctries} essais)`, text:`${san} : ${w2}. Il répond à ton scan, à DANGER 5 et à WIN 5. Maintenant, joue ce coup sur l'échiquier.`, btn:"Jouer ce coup", act:"toplay", sq:S.conf.slice(0, 2)}; this.render(); Play.render(); return; }
+    const S = this.ls, R = this.res; if(!S.pickConf){ this.flash("Choisis un des 3 meilleurs coups."); this.render(); return; }
+    const best = R.win[0], rk = this.confRank(S.pickConf), good = rk === 1;
+    S.ctries = (S.ctries || 0) + 1; S.cardMin = false; S.cTried = S.cTried || {}; S.cTried[S.pickConf] = rk;
+    const W = u => this.reasonText(S.fen, u).replace(/^(WIN|DANGER) · [^:]*: /, ""), sanOf = u => frSan(uciToMove(S.fen, u).san);
+    const bm = uciToMove(S.fen, best.u), why = W(best.u), san = sanOf(S.pickConf);
+    if(good){ S.conf = S.pickConf; S.zone = null;
+      S.coach = {tone:"ok", title:S.ctries === 1 ? `Excellent ! ${san} est le n°1 des meilleurs coups.` : `Bravo, tu as trouvé le n°1 : ${san} ! (${S.ctries} essais)`, text:`${san} : ${W(S.conf)}. C'est le coup qui répond le mieux à ton scan, à DANGER et à WIN. Maintenant, joue-le sur l'échiquier.`, btn:"Jouer ce coup", act:"toplay", sq:S.conf.slice(0, 2)}; this.render(); Play.render(); return; }
     S.hl = S.hl || {}; S.rv = S.rv || {}; if(force) S.crev = true;
+    const pk = R.win.find(w => w.u === S.pickConf), gap = pk && best.mate === null && pk.mate === null ? best.cp - pk.cp : 999;
+    const cmp = gap <= 30 ? "Il est presque aussi fort, mais il y a un coup un peu plus précis." : gap <= 80 ? "Il est bon, mais un autre coup te donne nettement plus d'avantage." : "Il est jouable, mais un autre coup est bien plus fort.";
+    const prev = S.lastRk, near = prev ? (rk < prev ? "Tu t'approches ! " : rk > prev ? "Tu t'éloignes un peu. " : "") : ""; S.lastRk = rk;
     const lv = S.hl.conf = Math.min(3, (S.hl.conf || 0) + 1), vv = S.crev ? (S.rv.conf = (S.rv.conf || 0) + 1) : 0, t = this.pieceAt(S.fen, best.u.slice(0, 2));
-    const tx = S.crev ? (vv > 1 ? `Je t'explique autrement : regarde la case ${best.u.slice(0, 2)} éclairée. ${this.cap(PART[t])} y va en ${best.u.slice(2, 4)} : ${why}. Choisis ${frSan(bm.san)} dans la liste.` : `Le meilleur coup est ${frSan(bm.san)} : ${why}. Choisis-le dans la liste.`)
-      : ["", "Indice 1 : ce n'est pas le meilleur coup candidat. Relis ton travail : ton scan (pièces en danger, cibles), le plan de l'adversaire (DANGER 5) et ton plan (WIN 5). Quel coup répond à tout cela ?", `Indice 2 : ${this.hintFor(S.fen, best.u, 1).replace(/^Indice : /, "")} Pense ${this.aTo(t, true)}.`, `Indice 3 (zone éclairée) : la pièce à jouer est dans la zone éclairée.`][lv];
-    S.zone = S.crev ? [best.u.slice(0, 2), best.u.slice(2, 4)] : lv >= 3 ? this.zoneOf(best.u.slice(0, 2)) : null;
-    S.coach = {tone:S.ctries === 1 ? "warn" : "cold", title:S.ctries === 1 ? `${frSan(uciToMove(S.fen, S.pickConf).san)} n'est pas le meilleur choix.` : "Pas encore. Cherche encore ton coup candidat.", text:tx, btn:"J'ai compris", reveal:S.ctries >= 3 && !S.crev, revealAct:"confshow", sq:best.u.slice(0, 2)};
-    this.render(); Play.render();
+    const hint = S.crev ? (vv > 1 ? `Je t'explique autrement : regarde la case ${best.u.slice(0, 2)} éclairée. ${this.cap(PART[t])} va en ${best.u.slice(2, 4)} : ${why}. Choisis ${frSan(bm.san)}.` : `Le n°1 est ${frSan(bm.san)} : ${why}. Choisis-le dans la liste.`)
+      : ["", "Indice 1 : compare les coups qui restent avec ton travail. Lequel répond à la fois à ton scan, au plan de l'adversaire (DANGER) et à ton plan (WIN) ?", `Indice 2 : ${this.hintFor(S.fen, best.u, 1).replace(/^Indice : /, "")} Pense ${this.aTo(t, true)}.`, "Indice 3 (zone éclairée) : la pièce qui joue le n°1 est dans la zone éclairée."][lv];
+    S.zone = S.crev ? [best.u.slice(0, 2), best.u.slice(2, 4)] : lv >= 3 ? this.zoneOf(best.u.slice(0, 2)) : [S.pickConf.slice(0, 2), S.pickConf.slice(2, 4)];
+    S.coach = {tone:rk === 2 ? "warn" : "cold", title:`${near}${san} est le n°${rk} des meilleurs coups.`, text:`Pourquoi il est bon : ${W(S.pickConf)}. ${cmp} ${hint}`, btn:"Je vais corriger", reveal:S.ctries >= 3 && !S.crev, revealAct:"confshow", sq:S.pickConf.slice(0, 2)};
+    S.pickConf = null; this.render(); Play.render();
   },
   /* ---------- plans (de l'adversaire et les miens) ---------- */
   planOfMove(fen, u){
@@ -4273,7 +4279,7 @@ const Gd = {
       return Object.assign(out, {marks, arrows});
     }
     if(this.learn && this.ls && (this.ls.step === "confirm" || this.confOnly())){
-      const pick = this.ls.conf || this.ls.pickConf; (this.cand ? this.cand.list : []).forEach((x, i) => arrows.push([x.u.slice(0, 2), x.u.slice(2, 4), x.u === pick ? "#15781B" : "#999", x.u === pick ? .2 : .1, x.u === pick ? "" : String(i + 1)]));
+      const pick = this.ls.conf || this.ls.pickConf, T = this.ls.cTried || {}; this.confList(this.res).forEach(x => arrows.push([x.u.slice(0, 2), x.u.slice(2, 4), x.u === pick ? "#15781B" : T[x.u] ? "#C98A1B" : "#999", x.u === pick ? .2 : .1, x.u === pick ? "" : T[x.u] ? String(T[x.u]) : ""]));
       return Object.assign(out, {marks, arrows});
     }
     /* coups candidats en cours de choix */
@@ -4578,8 +4584,9 @@ const Gd = {
       h += `<button class="cx-next" data-a="toconf">Étape suivante : confirmer mon coup →</button>`;
     } else if(S.step === "confirm"){
       const L = this.confList(R);
-      h += `<p class="cx-h">4. Quel est mon coup candidat ?</p><p class="cx-none" style="margin:0">Choisis le meilleur coup d'après ton scan, DANGER 5 et WIN 5, puis valide. Le professeur te dira si c'est le bon. Ensuite, tu ne pourras jouer que ce coup.</p>`;
-      h += `<div class="cx-confs">${L.map(x => `<button data-a="conf" data-u="${x.u}" aria-pressed="${S.pickConf === x.u}"><b>${x.san}</b></button>`).join("")}</div>`;
+      const T = S.cTried || {};
+      h += `<p class="cx-h">4. Quel est mon coup candidat ?</p><p class="cx-none" style="margin:0">Voici les <b>3 meilleurs coups</b> de la position (flèches grises). Un seul est le <b>n°1</b> : trouve-le grâce à ton scan, DANGER et WIN. Choisis, puis valide. Le professeur t'explique chaque coup et te guide jusqu'au n°1.</p>`;
+      h += `<div class="cx-confs">${L.map(x => `<button data-a="conf" data-u="${x.u}" aria-pressed="${S.pickConf === x.u}"><b>${x.san}</b>${T[x.u] ? `<span class="cx-rk r${T[x.u]}">n°${T[x.u]}</span>` : ""}</button>`).join("")}</div>`;
       h += `<button class="cx-next" data-a="confok" ${S.pickConf ? "" : "disabled"}>Valider mon coup candidat</button>`;
     } else if(S.step === "play"){
       const san = S.conf ? frSan(uciToMove(S.fen, S.conf).san) : "", I = S.im || {};
