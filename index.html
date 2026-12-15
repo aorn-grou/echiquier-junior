@@ -21,8 +21,8 @@
 :root[data-theme="dark"] .cx-chip.out{color:var(--sun)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cx-chip.out{color:var(--sun)}}
 .cx-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
-.cx-links button{border:0;background:none;padding:0;color:var(--link);font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
-.cx-links button:hover{text-decoration:underline}
+.cx-links button{border:1.5px solid var(--link);background:var(--surface);padding:6px 12px;border-radius:8px;color:var(--link);font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
+.cx-links button:hover{background:var(--link);color:#fff}
 .cx-run{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-fg);cursor:pointer;text-align:left;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000);font-family:inherit;transition:transform .08s,filter .15s}
 .cx-run:hover{filter:brightness(1.06)}
 .cx-run:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 60%,#000)}
@@ -105,11 +105,11 @@
 @keyframes qbin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .opsel{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--accent-soft);cursor:pointer;font:inherit;color:inherit}
 .opsel b{font-size:14.5px}.opsel small{font-size:12px;color:var(--muted)}
-.opsel.empty{background:var(--surface-2);border:2px dashed var(--bad)}.opsel.empty b{color:var(--bad)}
+.opsel.empty{background:var(--surface);border:2px solid var(--link);box-shadow:0 2px 0 rgba(0,0,0,.08)}.opsel.empty b{color:var(--link)}.opsel.empty b:before{content:"＋ ";font-weight:800}
 .opsel:hover{border-color:var(--link)}
 
 /* ===== Scanner, candidats, apprentissage ===== */
-.modepick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modepick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .modepick button{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer;font:inherit}
 .modepick button b{font-size:14.5px}.modepick button small{font-size:12px;color:var(--muted);line-height:1.3}
 .modepick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
@@ -516,7 +516,7 @@ main{max-width:1320px;margin:18px auto 0}
 .study .bwrap{max-width:min(600px,calc(100vh - 110px));margin:0 auto;width:100%}
 .panel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .panel h2{font-family:var(--display);font-weight:600;font-size:24px}
-.back{border:0;background:none;color:var(--link);cursor:pointer;padding:0;font-weight:600;font-size:13px;text-align:left}
+.back{border:1.5px solid var(--line);background:var(--surface);color:var(--link);cursor:pointer;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px;text-align:left;font-family:inherit}.back:hover{border-color:var(--link)}
 .instr{background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:14.5px}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dots button{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--muted);border:0;cursor:pointer;padding:0}
@@ -599,7 +599,7 @@ main{max-width:1320px;margin:18px auto 0}
 .oplist button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px;cursor:pointer}
 .oplist button:hover{border-color:var(--link)}
 .oplist b{font-size:13px}.oplist small{font-size:11.5px;color:var(--muted)}
-.linkbtn{border:0;background:none;color:var(--link);font-weight:700;cursor:pointer;padding:0;font-size:12.5px;text-align:left}
+.linkbtn{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;cursor:pointer;padding:9px 12px;border-radius:9px;font-size:13px;text-align:center;font-family:inherit;width:100%;margin-top:8px}.linkbtn:hover{border-color:#C8463A;color:#C8463A}
 /* Ouvertures : onglets, base, PGN, répertoire */
 .optabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .optabs button{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13.5px}
@@ -637,7 +637,7 @@ main{max-width:1320px;margin:18px auto 0}
 .player.turn .clock{background:var(--accent);color:var(--accent-fg)}
 .player .clock.low{background:var(--bad);color:#fff}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-top:1px solid var(--line)}
-.tools button{border:0;background:transparent;padding:9px 4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:var(--link)}
+.tools button{border:1.5px solid var(--line);background:var(--surface);margin:6px 4px;border-radius:8px;padding:7px 4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;color:var(--link);font-family:inherit}.tools button:hover{border-color:var(--link)}
 .tools button:hover{background:var(--surface-2)}
 .tools svg{width:16px;height:16px;flex:none}
 .mk-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
@@ -826,7 +826,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
         <div class="seg colors" id="sCol"></div>
       </div>
       <div id="opBox">
-        <p class="label">Ouverture que je veux jouer <span style="color:var(--bad)">*</span></p>
+        <p class="label">Ouverture que je veux jouer</p>
         <button class="opsel" id="opSel" type="button"></button>
         <div id="opPick" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
           <input id="opQ" placeholder="Chercher : espagnole, sicilienne, Londres…" aria-label="Chercher une ouverture" style="border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface-2);font:inherit;color:inherit">
@@ -1412,7 +1412,7 @@ class Analyzer {
           const L = c.lines[k], sgn = stm === "w" ? 1 : -1;
           const wcp = L.type === "mate" ? sgn * Math.sign(L.v || -1) * (100000 - Math.abs(L.v) * 100) : sgn * L.v;
           return {pv:L.pv, depth:L.depth, mate:L.type === "mate" ? sgn * L.v : null, w:wcp};
-        });
+        }).filter((L, i, A) => L.pv.length && A.findIndex(K => K.pv[0] === L.pv[0]) === i);
         resolve({fen, lines:out, best, w: out.length ? out[0].w : 0});
       }};
       const c = this.cur;
@@ -2412,6 +2412,7 @@ const Play = {
     else if(Gd.locked()) this.status(({scan:"Étape 1 : fais ton scan, clique sur les pièces.", scanres:"Regarde la correction de ton scan, puis passe à WIN 5.", cand:"Étapes 2-3 : imagine tes 3 variantes. Ton coup = WIN, coup de l'adversaire = DANGER. Le professeur corrige chaque coup.", wres:"Variantes terminées : passe à l'étape 4, ton coup candidat.", danger:"Étape 3 : DANGER 5, après ton coup c'est à l'adversaire. Imagine ses meilleures réponses.", dres:"Regarde la correction de DANGER 5, puis choisis ton coup candidat.", confirm:"Étape 4 : confirme le coup candidat que tu vas jouer."})[Gd.ls && Gd.ls.step] || "Fais les étapes avant de jouer.", "warn");
     else if(this.thinking) this.status("L'ordinateur réfléchit…");
     else if(this.g.in_check()) this.status(this.set.opp === "ai" ? "Attention : ton roi est en échec !" : `Échec ! C'est ${turnName} de jouer.`, "warn");
+    else if(this.hint) this.status("Indice : la flèche verte montre un bon coup.", "good");
     else this.status(this.set.opp === "ai" ? (this.hist.length ? "À toi de jouer." : (this.me === "w" ? "Tu as les Blancs. À toi de commencer !" : "Tu as les Noirs. L'ordinateur commence.")) : `C'est ${turnName} de jouer.`);
     $("aUndo").disabled = !this.hist.length || this.thinking;
     $("aHint").disabled = !!this.over || this.thinking;
@@ -3526,7 +3527,7 @@ const Gd = {
   flash(t){ if(this.learn) this.toast(t); this.msg = t; this.msgT = Date.now(); const s = $("status"); if(s){ s.textContent = t; s.className = "status warn"; } this.render(); },
   checkTheory(){
     const sans = Play.hist.map(m => m.san), O = openingOf(sans, this.fixed);
-    if(O.best) this.opening = {label:O.best.name, eco:O.best.eco};
+    if(O.best) this.opening = {label:O.best.name, eco:O.best.eco}; else if(!sans.length) this.opening = null;
     if(this.fixed){ const A = openingOf(sans, null); this.played = A.best ? A.best.name : ""; } else this.played = "";
     this.next = O.inBook ? O.next : [];
     if(O.inBook) this.theory = "in";
@@ -4178,7 +4179,7 @@ const Gd = {
   /* ---- étape 4 : confirmer le coup candidat ---- */
   confTop(){ const R = this.res, out = []; (R ? R.win : []).forEach(w => { if(w && w.u && out.length < 3 && !out.some(x => x.u === w.u) && uciToMove(this.ls.fen, w.u)) out.push(w); }); return out; },
   confList(R){ const S = this.ls; return this.confTop().map((w, i) => ({u:w.u, san:frSan(uciToMove(S.fen, w.u).san), rk:i + 1})).sort((a, b) => a.san.localeCompare(b.san)); },
-  confRank(u){ const T = this.confTop(), i = T.findIndex(w => w.u === u); if(i < 0) return 9; const b = T[0], w = T[i]; return i && b.mate === null && w.mate === null && Math.abs(b.cp - w.cp) <= 5 ? 1 : i + 1; },
+  confRank(u){ const T = this.confTop(), i = T.findIndex(w => w.u === u); return i < 0 ? 9 : i + 1; },
   checkConf(force){
     const S = this.ls, R = this.res; if(!S.pickConf){ this.flash("Choisis un des 3 meilleurs coups."); this.render(); return; }
     const best = this.confTop()[0], rk = this.confRank(S.pickConf), good = rk === 1;
@@ -4189,7 +4190,7 @@ const Gd = {
       S.coach = {tone:"ok", title:S.ctries === 1 ? `Excellent ! ${san} est le n°1 des meilleurs coups.` : `Bravo, tu as trouvé le n°1 : ${san} ! (${S.ctries} essais)`, text:`${san} : ${W(S.conf)}. C'est le coup qui répond le mieux à ton scan, à DANGER et à WIN. Maintenant, joue-le sur l'échiquier.`, btn:"Jouer ce coup", act:"toplay", sq:S.conf.slice(0, 2)}; this.render(); Play.render(); return; }
     S.hl = S.hl || {}; S.rv = S.rv || {}; if(force) S.crev = true;
     const pk = R.win.find(w => w.u === S.pickConf), gap = pk && best.mate === null && pk.mate === null ? best.cp - pk.cp : 999;
-    const cmp = gap <= 30 ? "Il est presque aussi fort, mais il y a un coup un peu plus précis." : gap <= 80 ? "Il est bon, mais un autre coup te donne nettement plus d'avantage." : "Il est jouable, mais un autre coup est bien plus fort.";
+    const cmp = gap <= 10 ? "Il est presque aussi fort : la différence est très petite, mais le moteur préfère un autre coup." : gap <= 30 ? "Il est presque aussi fort, mais il y a un coup un peu plus précis." : gap <= 80 ? "Il est bon, mais un autre coup te donne nettement plus d'avantage." : "Il est jouable, mais un autre coup est bien plus fort.";
     const prev = S.lastRk, near = prev ? (rk < prev ? "Tu t'approches ! " : rk > prev ? "Tu t'éloignes un peu. " : "") : ""; S.lastRk = rk;
     const lv = S.hl.conf = Math.min(3, (S.hl.conf || 0) + 1), vv = S.crev ? (S.rv.conf = (S.rv.conf || 0) + 1) : 0, t = this.pieceAt(S.fen, best.u.slice(0, 2));
     const hint = S.crev ? (vv > 1 ? `Je t'explique autrement : regarde la case ${best.u.slice(0, 2)} éclairée. ${this.cap(PART[t])} va en ${best.u.slice(2, 4)} : ${why}. Choisis ${frSan(bm.san)}.` : `Le n°1 est ${frSan(bm.san)} : ${why}. Choisis-le dans la liste.`)
