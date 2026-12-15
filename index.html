@@ -3547,7 +3547,7 @@ const Gd = {
     const opp = nf ? await an.analyse(nf, {multipv:5, movetime:1800, depth:16}) : null;
     if(!cur || !cur.lines.length) return null;
     const pov = L => me === "w" ? L.w : -L.w, g = new Chess(fen), all = g.moves({verbose:true});
-    const win = cur.lines.slice(0, 5).map(L => ({u:L.pv[0], san:frSan(uciToMove(fen, L.pv[0]).san), cp:pov(L), mate:L.mate === null ? null : (me === "w" ? L.mate : -L.mate), txt:describeMove(fen, L.pv[0], L.mate === null ? 0 : Math.abs(L.mate)), pv:pvSan(fen, L.pv, 6)}));
+    const win = cur.lines.filter((L, i, A) => L.pv && L.pv[0] && A.findIndex(K => K.pv && K.pv[0] === L.pv[0]) === i).slice(0, 5).map(L => ({u:L.pv[0], san:frSan(uciToMove(fen, L.pv[0]).san), cp:pov(L), mate:L.mate === null ? null : (me === "w" ? L.mate : -L.mate), txt:describeMove(fen, L.pv[0], L.mate === null ? 0 : Math.abs(L.mate)), pv:pvSan(fen, L.pv, 6)}));
     const danger = opp ? opp.lines.slice(0, 5).map(L => ({u:L.pv[0], san:frSan(uciToMove(nf, L.pv[0]).san), txt:describeMove(nf, L.pv[0], L.mate === null ? 0 : Math.abs(L.mate)), cp:pov(L)})) : [];
     /* variantes : la ligne complète et les 5 premiers coups du camp concerné */
     const mkVar = (startFen, L) => { const sans = pvSan(startFen, L.pv, 10), mv = L.pv.filter((u, i) => i % 2 === 0).slice(0, 5); return {pv:L.pv.slice(0, 10), full:L.pv.slice(), sans, mv, cp:pov(L), mate:L.mate === null ? null : (me === "w" ? L.mate : -L.mate)}; };
@@ -4032,7 +4032,7 @@ const Gd = {
     const top = R.win.map(x => x.u), Lc = []; I.vars.forEach((p, i) => { if(p.length && !Lc.some(x => x.u === p[0])) Lc.push({u:p[0], san:I.res[i].plies[0] ? I.res[i].plies[0].san : p[0], c:I.res[i].plies[0] ? I.res[i].plies[0].c : "good", rank:top.indexOf(p[0])}); });
     this.cand = this.cand || {fen:S.fen, list:[]}; this.cand.list = Lc.map(x => ({u:x.u, san:x.san})); this.cand.res = {list:Lc, score:I.score, foundBest:Lc.some(x => x.rank === 0)}; this.cand.done = true; S.cand = this.cand.res;
     v.build = false; v.review = true; v.res = (I.res[I.vi] || {}).plies || []; v.idx = Math.min(1, v.plies.length); I.hideCard = true; S.zone = null;
-    S.coach = {tone:"ok", title:S.ptries === 1 ? "Bravo ! Tes 3 variantes et tes plans sont justes." : `Bravo, tu as trouvé ! (${S.ptries} essais pour les plans)`, text:`WIN ${I.score} % · DANGER ${S.dz.res.score} %. Passe à l'étape 4 : choisis ton coup candidat parmi tes variantes.`, btn:"Continuer"};
+    S.coach = {tone:"ok", title:S.ptries === 1 ? "Bravo ! Tes 3 variantes et tes plans sont justes." : `Bravo, tu as trouvé ! (${S.ptries} essais pour les plans)`, text:`WIN ${I.score} % · DANGER ${S.dz.res.score} %. Passe à l'étape 4 : trouve le n°1 parmi les 3 meilleurs coups.`, btn:"Continuer"};
     this.render(); Play.render();
   },
   hintFor(fen, bu, lv){
@@ -4176,12 +4176,12 @@ const Gd = {
     const v = this.vx && this.vx.kind === k ? this.vx : null; if(v){ v.build = true; v.review = false; v.res = null; v.plies = I.vars[p.vi].slice(); this.vxBuild(); v.idx = v.plies.length; } else this.imOpen(k);
   },
   /* ---- étape 4 : confirmer le coup candidat ---- */
-  confList(R){ const S = this.ls, L = []; (R ? R.win.slice(0, 3) : []).forEach((w, i) => { if(!w.u || L.some(x => x.u === w.u)) return; const m = uciToMove(S.fen, w.u); if(m) L.push({u:w.u, san:frSan(m.san), rk:i + 1}); });
-    return L.sort((a, b) => a.san.localeCompare(b.san)); },
-  confRank(u){ const R = this.res, i = R ? R.win.findIndex(w => w.u === u) : -1; if(i < 0) return 9; const b = R.win[0], w = R.win[i]; return i && b.mate === null && w.mate === null && Math.abs(b.cp - w.cp) <= 5 ? 1 : i + 1; },
+  confTop(){ const R = this.res, out = []; (R ? R.win : []).forEach(w => { if(w && w.u && out.length < 3 && !out.some(x => x.u === w.u) && uciToMove(this.ls.fen, w.u)) out.push(w); }); return out; },
+  confList(R){ const S = this.ls; return this.confTop().map((w, i) => ({u:w.u, san:frSan(uciToMove(S.fen, w.u).san), rk:i + 1})).sort((a, b) => a.san.localeCompare(b.san)); },
+  confRank(u){ const T = this.confTop(), i = T.findIndex(w => w.u === u); if(i < 0) return 9; const b = T[0], w = T[i]; return i && b.mate === null && w.mate === null && Math.abs(b.cp - w.cp) <= 5 ? 1 : i + 1; },
   checkConf(force){
     const S = this.ls, R = this.res; if(!S.pickConf){ this.flash("Choisis un des 3 meilleurs coups."); this.render(); return; }
-    const best = R.win[0], rk = this.confRank(S.pickConf), good = rk === 1;
+    const best = this.confTop()[0], rk = this.confRank(S.pickConf), good = rk === 1;
     S.ctries = (S.ctries || 0) + 1; S.cardMin = false; S.cTried = S.cTried || {}; S.cTried[S.pickConf] = rk;
     const W = u => this.reasonText(S.fen, u).replace(/^(WIN|DANGER) · [^:]*: /, ""), sanOf = u => frSan(uciToMove(S.fen, u).san);
     const bm = uciToMove(S.fen, best.u), why = W(best.u), san = sanOf(S.pickConf);
