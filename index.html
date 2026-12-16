@@ -301,6 +301,71 @@ body{padding-bottom:64px}#vxBadge[data-vk="x"]{background:#E68F00}
 .vx-ctl.im{grid-template-columns:1fr 1fr 2fr 2fr}.vx-ctl.im.rv{grid-template-columns:1fr 1fr 3fr}.cx-score b{white-space:nowrap}
 .vx-exp.bad{border-left:4px solid #E5484D}.vx-exp.good{border-left:4px solid #30A46C}
 .vx-moves .qb-i{margin-left:3px;height:15px;min-width:15px;font-size:9px;vertical-align:1px}
+
+/* ===== Accompagnement / Suivi ===== */
+.acmp-bar{max-width:1320px;margin:10px auto 0;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:10px;font-size:13px;font-weight:600}
+.acmp-bar[hidden]{display:none}
+.acmp-bar.off{background:var(--surface);box-shadow:var(--shadow);justify-content:space-between}
+.acmp-bar.on{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.acmp-bar .lbl{flex:1;min-width:0;color:var(--muted)}.acmp-bar.on .lbl{color:var(--fg)}
+.acmp-bar b{font-variant-numeric:tabular-nums}
+.acmp-bar button,.acmp-bar a.go{font:inherit;font-size:12.5px;font-weight:700;border-radius:20px;padding:6px 14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.acmp-bar.off button{border:0;background:var(--accent);color:var(--accent-fg)}
+.acmp-bar.on button{border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.acmp-bar.on a.go{border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.acmp-bar .dot,.sv-live .dot{width:9px;height:9px;border-radius:50%;background:#D23C2E;display:inline-block;margin-right:6px;animation:svb 1.4s infinite;vertical-align:1px}
+@keyframes svb{50%{opacity:.25}}
+@media (max-width:1360px){.acmp-bar{margin:10px 20px 0}}
+@media (max-width:700px){.acmp-bar{margin:8px 10px 0;padding:6px 6px 6px 12px}.acmp-bar a.go,.acmp-bar .lg{display:none}.acmp-bar .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.sv-wrap{padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.sv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sv-head h2{margin:0;font-family:var(--display);font-size:26px}
+.sv-head .seg button{padding:8px 14px}
+.sv-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sv-kpi div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;min-width:0}
+.sv-kpi b{display:block;font-family:var(--display);font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sv-kpi small{font-size:11px;color:var(--muted);font-weight:700}
+@media (max-width:600px){.sv-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.sv-wrap{padding:14px}}
+.sv-sec{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.sv-scroll{overflow-x:auto;max-width:100%}
+.sv-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.sv-tbl th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sv-tbl td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.sv-tbl tr.sel td{background:var(--accent-soft)}
+.sv-acts{white-space:nowrap}.sv-acts .btn{margin-right:4px}
+.sv-st{font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;background:var(--surface-2);white-space:nowrap}
+.sv-st.ok{background:var(--accent-soft);color:var(--accent)}.sv-st.bad{background:var(--bad-soft);color:var(--bad)}
+.sv-live{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.sv-start{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:16px 0}
+.sv-start .big{font-size:54px;line-height:1}.sv-start h3{margin:0;font-family:var(--display);font-size:24px}.sv-start p{margin:0;max-width:560px;color:var(--muted)}
+.sv-plan{width:100%;max-width:620px;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.sv-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sv-steps li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.sv-steps li>div{flex:1;min-width:0}.sv-steps li b{display:block;font-size:13.5px}.sv-steps li small{font-size:11.5px;color:var(--muted)}
+.sv-steps .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--surface-2);flex:none}
+.sv-steps li.done .ic{background:var(--accent);color:var(--accent-fg)}
+.sv-steps li.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.sv-stop{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+.sv-spark{max-width:320px}
+.sv-plans{display:flex;flex-direction:column;gap:10px}
+.sv-pcard{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;flex-wrap:wrap}
+.sv-pcard .grow{flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px}.sv-pcard small{color:var(--muted);font-size:12px}
+.sv-step{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-2)}
+.sv-step>b{min-width:120px;font-size:13px}.sv-pf{display:flex;gap:8px;flex-wrap:wrap;flex:1;align-items:center;min-width:0}
+.sv-pf select,.sv-pf input,.sv-lab input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);max-width:100%}
+.sv-pf select{max-width:min(280px,100%);min-width:0}
+@media (max-width:600px){.sv-step>b{flex-basis:100%}.sv-pf select{max-width:100%;flex:1 1 100%}}.sv-pf label{font-size:12.5px;display:flex;align-items:center;gap:4px}.sv-pf input[type=number]{width:62px}
+.sv-sb{display:flex;gap:4px}
+.sv-lab{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.sv-lab input[type=number]{display:inline-block}
+.sv-who{display:flex;flex-wrap:wrap;gap:4px 14px}
+label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.sv-code{font-size:11px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:240px;white-space:pre}
+.sv-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:200;padding:16px}
+.sv-modal[hidden]{display:none}
+.sv-mbox{background:var(--surface);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:20px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+.sv-mbox>*{flex-shrink:0}
+.sv-mbox h3{margin:0;font-family:var(--display);font-size:22px}.sv-mbox p{margin:0}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -790,6 +855,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     <div class="me" id="me" hidden><span class="avatar" id="meAv">?</span><span class="who"><span class="nm" id="meName"></span><span class="rt" id="meRt"></span></span><button id="logoutBtn">Changer de compte</button></div>
   </div>
 </header>
+<div class="acmp-bar" id="acmpBar" hidden></div>
 
 <main>
 <!-- ============ CONNEXION ============ -->
@@ -1093,6 +1159,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     </aside>
   </div>
 </section>
+<section class="view" id="v-suivi" hidden><div class="card sv-wrap" id="svBody"></div></section>
 <section class="view" id="v-finales" hidden>
   <div class="study">
     <div><div class="bwrap"><div id="fnBoard"></div></div><div class="palette" id="fnPal" hidden></div></div>
@@ -2496,7 +2563,7 @@ function navItems(){
     {r:"analyser", t:"Analyser", open:true},
     {r:"etude", t:"Étude", open:true}
   ];
-  return isT() ? [{r:"classe", t:"Ma classe", open:true}].concat(base) : base.concat({r:"progression", t:"Ma progression", open:true});
+  return isT() ? [{r:"classe", t:"Ma classe", open:true}, {r:"suivi", t:"Suivi", open:true}].concat(base) : [{r:"suivi", t:"Suivi", open:true}].concat(base, {r:"progression", t:"Ma progression", open:true});
 }
 function renderNav(){
   $("nav").innerHTML = navItems().map(i => `<a href="#${i.r}" data-r="${i.r}" class="${i.open ? "" : "locked"}">${i.open ? "" : LOCK}${i.t}</a>`).join("");
@@ -2633,7 +2700,7 @@ const Play = {
     if(this.g.turn() !== this.me) this.ai();
   },
   newGame(noAi){
-    this.armed = false; this.g.reset(); this.fens = [this.g.fen()]; this.hist = []; this.ply = 0; this.over = null; this.hint = null; this.thinking = false; this.evalCp = 0; this.evalTxt = "0.0";
+    this.t0 = Date.now(); this.armed = false; this.g.reset(); this.fens = [this.g.fen()]; this.hist = []; this.ply = 0; this.over = null; this.hint = null; this.thinking = false; this.evalCp = 0; this.evalTxt = "0.0";
     this.lvlGame = this.set.lvl;
     this.me = this.set.opp === "ai" ? (this.set.col === "r" ? (Math.random() < .5 ? "w" : "b") : this.set.col) : "w";
     this.board.orient = this.me;
@@ -2736,6 +2803,8 @@ const Play = {
     this.over = {winner, why}; this.thinking = false; clearInterval(this.clockT); Gd.end(); this.layout();
     const reasons = {temps:"au temps : la pendule est tombée", mat:"par échec et mat", abandon:"par abandon", pat:"par pat (le roi ne peut plus bouger)", rep:"par répétition des coups", "mat-ins":"il ne reste pas assez de pièces", "50":"règle des 50 coups"};
     let title, extra = "";
+    { const rr = !winner ? "d" : (this.set.opp === "ai" ? (winner === this.me ? "w" : "l") : (winner === "w" ? "w" : "l"));
+      Track.res({module:"Partie", item:(this.set.opp === "ai" ? `Contre l'ordinateur niveau ${this.lvlGame}` : "Partie à deux") + (Gd.learn ? " (apprentissage)" : ""), source:Gd.learn ? "Apprentissage" : "Jouer", camp:this.set.opp === "ai" ? (this.me === "w" ? "Blancs" : "Noirs") : "", result:(rr === "w" ? "Victoire" : rr === "l" ? "Défaite" : "Nulle") + " " + (reasons[why] || why || ""), errors:0, moves:Math.ceil(this.hist.length / 2), ms:this.t0 ? Date.now() - this.t0 : 0, score:rr === "w" ? 100 : rr === "d" ? 50 : 0}); }
     const res = !winner ? "d" : (this.set.opp === "ai" ? (winner === this.me ? "w" : "l") : (winner === "w" ? "w" : "l"));
     if(this.set.opp === "ai"){
       title = res === "w" ? "Victoire !" : res === "l" ? "Défaite" : "Partie nulle";
@@ -2895,6 +2964,7 @@ const Learn = {
     if(!this.stars.length){
       this.done = true; const par = this.L.levels[this.lvl].par;
       const sc = this.moves <= par ? 3 : this.moves <= par + 2 ? 2 : 1;
+      Track.res({module:"Leçons", item:`${this.L.name} · niveau ${this.lvl + 1}`, source:"Apprendre", camp:"", result:`${sc} étoile${sc > 1 ? "s" : ""} en ${this.moves} coups`, errors:Math.max(0, this.moves - par), moves:this.moves, ms:0, score:Math.round(sc / 3 * 100)});
       const wasStage = stageOf(P);
       if(!isT()){ const s = P.lessons[this.L.id] || []; s[this.lvl] = Math.max(s[this.lvl] || 0, sc); P.lessons[this.L.id] = s; save(); }
       const lastOne = this.lvl + 1 >= this.L.levels.length && LESSONS.indexOf(this.L) + 1 >= LESSONS.length;
@@ -2927,7 +2997,7 @@ const Puz = {
   },
   enter(){ if(!this.g || !puzOpen(P, this.i)){ let k = PUZZLES.findIndex((_, i) => (P.puzzles || {})[i] !== 1); this.load(k < 0 ? 0 : k); } else this.side(); },
   load(i){
-    this.i = i; const z = PUZZLES[i]; this.g = new Chess(z.fen); this.state = "play"; this.tried = false;
+    this.i = i; const z = PUZZLES[i]; this.g = new Chess(z.fen); this.state = "play"; this.tried = false; this.nerr = 0; this.t0 = Date.now();
     this.board.orient = this.g.turn();
     this.board.set(fenToPos(z.fen), {});
     $("pzTheme").textContent = `Exercice ${i + 1} sur ${PUZZLES.length} · ${z.theme}`;
@@ -2951,8 +3021,10 @@ const Puz = {
     const m = this.g.move({from:f, to:t, promotion:"q"}); if(!m) return;
     sound(m.captured ? "capture" : "move");
     this.board.set(fenToPos(this.g.fen()), {last:[m.from, m.to], check:this.g.in_check() ? kingSq(this.g.fen(), this.g.turn()) : null}, anim ? {from:m.from, to:m.to} : null);
+    Track.ev("Exercices", `Exercice ${this.i + 1} : ${frSan(m.san)}`, this.g.in_checkmate() ? "ok" : "erreur");
     if(this.g.in_checkmate()){
       this.state = "done";
+      Track.res({module:"Exercices", item:`Exercice ${this.i + 1} (mat en 1)`, source:"Exercices", camp:m.color === "w" ? "Blancs" : "Noirs", result:this.nerr ? `Réussi (${this.nerr} erreur${this.nerr > 1 ? "s" : ""})` : "Réussi sans erreur", errors:this.nerr || 0, moves:1, ms:Date.now() - (this.t0 || Date.now()), score:this.nerr ? Math.max(20, 100 - 30 * this.nerr) : 100});
       if(isT()){ this.result("win", "Bravo, échec et mat !", "Mode professeur : le résultat n'est pas compté."); this.side(); return; }
       const wasStage = stageOf(P), first = P.puzzles[this.i] !== 1;
       const d = Math.max(4, Math.round(16 + (PUZZLES[this.i].r - P.puzRating) / 25));
@@ -2965,7 +3037,7 @@ const Puz = {
     }
   },
   fail(shown){
-    this.state = shown ? "done" : "wait";
+    this.state = shown ? "done" : "wait"; this.nerr = (this.nerr || 0) + 1; if(shown) Track.ev("Exercices", `Exercice ${this.i + 1} : solution affichée`, "vu");
     if(!isT()){
       P.puzFails[this.i] = (P.puzFails[this.i] || 0) + 1;
       if(P.puzzles[this.i] !== 1) P.puzzles[this.i] = 0;
@@ -3077,6 +3149,7 @@ const Op = {
   finish(){
     this.mode = "done";
     const sc = this.errors === 0 ? 3 : this.errors <= 2 ? 2 : 1, k = vKey(this.op, this.vi);
+    Track.res({module:"Ouvertures", item:`${this.op.name} · variante ${this.vi + 1}`, source:"Leçons d'ouvertures", camp:this.op.side === "w" ? "Blancs" : "Noirs", result:this.errors ? `Terminé (${this.errors} erreur${this.errors > 1 ? "s" : ""})` : "Réussi sans erreur", errors:this.errors, moves:Math.ceil(this.exp.length / 2), ms:0, score:Math.round(sc / 3 * 100)});
     const wasStage = stageOf(P);
     if(!isT()){ const old = P.openings[k]; P.openings[k] = {stars:Math.max(sc, old ? old.stars : 0), errors:this.errors, best:Math.min(this.errors, old ? old.best : 99), tries:(old ? old.tries : 0) + 1}; save(); }
     const more = this.vi + 1 < this.op.v.length, grp = OPENINGS.filter(x => x.g === this.op.g), nextOp = grp[grp.indexOf(this.op) + 1];
@@ -3755,7 +3828,7 @@ const Rp = {
   },
   serEnd(){
     const S = this.ser; if(!S) return; const tot = S.res.reduce((a, r) => a + r.pts, 0), max = S.res.reduce((a, r) => a + r.max, 0), pct = max ? Math.round(tot / max * 100) : 100, err = S.res.reduce((a, r) => a + r.errors, 0), sec = Math.round((Date.now() - S.t0) / 1000), bad = S.res.filter(r => r.err);
-    Track.ev("Ouvertures", `Série terminée : ${S.res.length} lignes, ${pct} %, ${err} erreur${err > 1 ? "s" : ""}`, pct >= 80 ? "ok" : "à revoir");
+    Track.ev("Ouvertures", `Série terminée : ${S.res.length} ligne${S.res.length > 1 ? "s" : ""}, ${pct} %, ${err} erreur${err > 1 ? "s" : ""}`, pct >= 80 ? "ok" : "à revoir");
     $("rpTrainBtns").hidden = true;
     $("rpRework").innerHTML = `<div class="result ${pct >= 80 ? "win" : "fail"}"><h3>Série terminée : ${pct} %</h3><div style="color:var(--muted)">${S.res.length} ligne${S.res.length > 1 ? "s" : ""} · ${err} erreur${err > 1 ? "s" : ""} · ${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, "0")} s</div></div>
       <table class="rp-sum"><thead><tr><th>Ligne</th><th>Résultat</th><th>Err.</th><th>Temps</th><th>Score</th></tr></thead><tbody>${S.res.map(r => `<tr><td>${r.li + 1}</td><td>${esc(r.res)}</td><td>${r.errors}</td><td>${Math.round(r.ms / 1000)} s</td><td><b>${r.pct} %</b></td></tr>`).join("")}</tbody></table>
@@ -5163,11 +5236,14 @@ const Gd = {
           cands:(Ww.vars || []).filter(p => p[0]).map(p => frSan(uciToMove(fb, p[0]).san)), times:Object.assign({}, ls.times), dfix:Dd.tries || 0, wfix:Ww.tries || 0, miss:Object.fromEntries(Object.entries(ls.res.det).map(([k, d]) => [k, d.miss.length]))};
         rec.learn.choice = this.lvChoice(rec); rec.learn.glob = this.lvGlob(rec.learn); rec.learn.cand = rec.learn.win;
         if(used) this.bilan = {rec, top:before.win.slice(0, 5).map(w => ({san:w.san, txt:w.txt, ev:w.mate !== null ? (w.mate > 0 ? "mat en " + w.mate : "mat contre toi") : (w.cp > 0 ? "+" : w.cp < 0 ? "−" : "") + Math.abs(w.cp / 100).toFixed(1).replace(".", ",")})), seen:false}; }
+      Track.ev(this.learn ? "Apprentissage" : "Partie", `Coup ${rec.n}${rec.col === "w" ? "." : "…"} ${frSan(rec.san)}${rec.learn && rec.learn.glob !== null ? ` · score ${rec.learn.glob} %` : ""}`, rec.learn ? (rec.learn.glob >= 80 ? "ok" : rec.learn.glob >= 50 ? "moyen" : "à revoir") : "");
+      if(rec.learn){ const tm = Object.values(rec.learn.times || {}).reduce((a, b) => a + (+b || 0), 0); Track.res({module:"Apprentissage", item:`Coup ${rec.n} : ${frSan(rec.san)}`, source:`Niveau ${Play.lvlGame}`, camp:rec.col === "w" ? "Blancs" : "Noirs", result:`Scan ${rec.learn.scan ?? "–"} · DANGER ${rec.learn.danger ?? "–"} · WIN ${rec.learn.win ?? "–"} · choix ${rec.learn.choice ?? "–"}`, errors:(rec.learn.dfix || 0) + (rec.learn.wfix || 0), moves:1, ms:tm, score:rec.learn.glob ?? 0}); }
       this.log.push(rec); this.pending = this.hu() ? null : rec; this.cand = null; this.ls = null; this.varSel = null; this.render(); if(this.hu()) setTimeout(() => this.startTurn(), 30);
       this.classify(rec, fb, fa, u, used ? before.raw : null);
     } else {
       const r = this.pending; this.pending = null;
       if(r){ const u = m.from + m.to + (m.promotion || ""); r.opp = {san:m.san, vu:r.used ? r.danger.includes(u) : null}; r.cons = this.consequence(m); }
+      Track.ev(this.learn ? "Apprentissage" : "Partie", `Réponse de l'adversaire : ${Math.ceil(Play.hist.length / 2)}${m.color === "w" ? "." : "…"} ${frSan(m.san)}${r && r.opp && r.opp.vu !== null ? (r.opp.vu ? " (danger vu)" : " (danger pas vu)") : ""}`, r && r.opp && r.opp.vu === false ? "danger pas vu" : "");
       setTimeout(() => this.startTurn(), 30);
     }
   },
@@ -5672,14 +5748,16 @@ const Et = {
 };
 
 /* ---------- Routage ---------- */
-const VIEWS = ["compte","jouer","apprendre","exercices","ouvertures","repertoire","finales","analyser","etude","revue","progression","classe"];
+const VIEWS = ["compte","suivi","jouer","apprendre","exercices","ouvertures","repertoire","finales","analyser","etude","revue","progression","classe"];
 function route(){
   let r = (location.hash || "").slice(1);
   if(!P) r = "compte";
   else if(!VIEWS.includes(r) || r === "compte") r = isT() ? "classe" : "jouer";
   if(P && r === "classe" && !isT()) r = "progression";
   if(P && r === "progression" && isT()) r = "classe";
+  if(P && Acmp.needed(r)){ const T = {jouer:"Jouer", apprendre:"Apprendre", exercices:"Exercices", ouvertures:"Ouvertures", repertoire:"Ouvertures", finales:"Finales", analyser:"Analyser", etude:"Étude"}; Suivi.back = T[r]; Suivi.backR = r; Suivi.tab = "seance"; r = "suivi"; history.replaceState(null, "", "#suivi"); }
   if(Op.op && r !== "ouvertures") Op.stop();
+  Acmp.bar();
   document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + r);
   if(r === "compte"){ Auth.render(); renderNav(); updateMe(); return; }
   renderNav();
@@ -5690,6 +5768,7 @@ function route(){
   if(r === "ouvertures"){ $("gate-ouvertures").hidden = true; $("body-ouvertures").hidden = false; OpTabs.show(); }
   if(r === "repertoire") Rp.enter();
   if(r === "finales") Fin.enter();
+  if(r === "suivi") Suivi.enter();
   if(r !== "finales" && typeof Fin !== "undefined") Fin.stopAll();
   if(r === "progression") Prof.render();
   if(r === "classe") Cls.render();
@@ -5698,15 +5777,349 @@ function route(){
   if(r === "revue") Rev.enter();
   if(r !== "jouer" && Play.clock) Play.renderClocks();
 }
+function goHash(r){ const h = "#" + r; if(location.hash === h) route(); else location.hash = h; }
+/* =====================================================================================
+   ACCOMPAGNEMENT : la séance suivie (chrono, journal, résultats), le planning du coach,
+   le bilan de fin, le rapport PDF et l'e-mail automatique.
+   ===================================================================================== */
+const AcmpCfg = {
+  get(){ return Object.assign({force:true, idle:30, auto:true, pdf:true, to:"", gateway:"", sender:"Échiquier Junior"}, (Acc.data && Acc.data.acmpCfg) || {}); },
+  set(c){ Acc.data.acmpCfg = c; Acc.save(); },
+  recipients(){ const c = this.get(), L = [LearnRep.email()].concat(String(c.to || "").split(/[,;\s]+/)).map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); return [...new Set(L)]; }
+};
+const MOD_ICON = {"Ouvertures":"♟", "Finales":"♚", "Exercices":"🧩", "Apprentissage":"🎓", "Partie":"♞", "Leçons":"📘", "Étude":"📖", "Analyser":"🔍", "Accompagnement":"⏱", "Jouer":"♞", "Planning":"🗓"};
+const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${h ? h + ":" : ""}${String(m).padStart(h ? 2 : 1, "0")}:${String(s % 60).padStart(2, "0")}`; };
+const fmtHM = t => new Date(t).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+const Acmp = {
+  TRACKED:["jouer", "apprendre", "exercices", "ouvertures", "repertoire", "finales", "analyser", "etude"],
+  cur(){ return P && P.sessCur ? (P.sess || []).find(s => s.id === P.sessCur) || null : null; },
+  on(){ return !!this.cur(); },
+  needed(r){ return P && !isT() && AcmpCfg.get().force && !this.on() && this.TRACKED.includes(r); },
+  start(planId, then){
+    if(!P || this.on()) return; const now = Date.now();
+    const S = {id:"S" + now.toString(36), start:new Date(now).toISOString(), end:null, ev:[], res:[], last:now, plan:null};
+    const pl = planId ? Plan.get(planId) : null;
+    if(pl) S.plan = {id:pl.id, name:pl.name, i:0, steps:pl.steps.map(st => Object.assign({}, st, {state:"todo", got:0, scores:[]}))};
+    P.sess = P.sess || []; P.sess.push(S); while(P.sess.length > 60) P.sess.shift(); P.sessCur = S.id; save();
+    this.ev("Accompagnement", "Début de l'accompagnement" + (S.plan ? ` · planning « ${S.plan.name} » (${S.plan.steps.length} activités)` : ""), "info");
+    this.bar(); if(S.plan){ Plan.launch(0); return; } goHash(then || "suivi");
+  },
+  ev(mod, act, st){ const S = this.cur(); if(!S) return; S.ev.push({t:Date.now(), mod, act:String(act).slice(0, 220), st:st || ""}); if(S.ev.length > 3000) S.ev.splice(0, S.ev.length - 3000); S.last = Date.now(); this.saveSoon(); },
+  res(r){ const S = this.cur(); if(!S) return; S.res.push(Object.assign({t:Date.now()}, r)); S.last = Date.now(); this.saveSoon(); Plan.onRes(r); },
+  saveSoon(){ clearTimeout(this._sv); this._sv = setTimeout(() => { if(P) save(); }, 700); if(location.hash === "#suivi" && Suivi.tab === "seance") Suivi.renderSoon(); },
+  stop(why){
+    const S = this.cur(); if(!S) return;
+    if(why === "idle" && !S.res.length && S.ev.length <= 2){ P.sess = P.sess.filter(x => x !== S); P.sessCur = null; save(); this.bar(); if(location.hash === "#suivi") Suivi.render(); return; }
+    this.ev("Accompagnement", why === "idle" ? `Fin automatique après ${AcmpCfg.get().idle} min sans activité` : "Fin de l'accompagnement", "info");
+    S.end = new Date(why === "idle" ? S.last : Date.now()).toISOString(); S.sum = this.summary(S); P.sessCur = null; save(); this.bar();
+    Rapport.finish(S, P, why);
+  },
+  summary(S){
+    const R = S.res, n = R.length, ok = R.filter(r => /^Réussi|Victoire|^✓/.test(r.result || "") || (r.score || 0) >= 80).length;
+    const mods = {}; R.forEach(r => { const m = mods[r.module] = mods[r.module] || {n:0, ok:0, err:0, score:0, ms:0}; m.n++; m.err += r.errors || 0; m.score += r.score || 0; m.ms += r.ms || 0; if((r.score || 0) >= 80) m.ok++; });
+    Object.values(mods).forEach(m => m.avg = m.n ? Math.round(m.score / m.n) : 0);
+    const dur = (S.end ? Date.parse(S.end) : Date.now()) - Date.parse(S.start);
+    return {n, ok, rate:n ? Math.round(ok / n * 100) : 0, score:n ? Math.round(R.reduce((a, r) => a + (r.score || 0), 0) / n) : 0, err:R.reduce((a, r) => a + (r.errors || 0), 0), dur, mods, plan:S.plan ? {name:S.plan.name, done:S.plan.steps.filter(x => x.state === "done").length, total:S.plan.steps.length} : null};
+  },
+  tick(){
+    if(this._t) return; this._t = setInterval(() => {
+      const S = this.cur(); if(!S) return; const c = AcmpCfg.get();
+      if(c.idle && Date.now() - (S.last || Date.parse(S.start)) > c.idle * 60000){ this.stop("idle"); return; }
+      const el = $("acmpClock"); if(el) el.textContent = fmtDur(Date.now() - Date.parse(S.start));
+    }, 1000);
+    ["click", "keydown"].forEach(k => document.addEventListener(k, () => { const S = this.cur(); if(S) S.last = Date.now(); }, true));
+  },
+  bar(){
+    const el = $("acmpBar"); if(!el) return;
+    if(!P || isT()){ el.hidden = true; return; } el.hidden = false; const S = this.cur();
+    if(!S){ el.className = "acmp-bar off"; el.innerHTML = `<span class="lbl">Pas d'accompagnement en cours.</span><button data-acmp="go">▶ Début de l'accompagnement</button>`; return; }
+    const pl = S.plan, st = pl && pl.steps[pl.i];
+    el.className = "acmp-bar on"; el.innerHTML = `<span class="lbl"><span class="dot"></span><span class="lg">Accompagnement en cours · </span><b id="acmpClock">${fmtDur(Date.now() - Date.parse(S.start))}</b>${pl ? ` · activité ${Math.min(pl.i + 1, pl.steps.length)} / ${pl.steps.length}${st ? " : " + esc(Plan.stepLabel(st)) : " : planning terminé"}` : " · séance libre"}</span><a class="go" href="#suivi">Voir le suivi</a><button data-acmp="stop" title="Terminer l'accompagnement">■ Fin<span class="lg"> de l'accompagnement</span></button>`;
+  },
+  init(){
+    $("acmpBar").onclick = e => { const b = e.target.closest("[data-acmp]"); if(!b) return; if(b.dataset.acmp === "go"){ Suivi.tab = "seance"; goHash("suivi"); }
+      if(b.dataset.acmp === "stop"){ if(b.dataset.c){ this.stop(); } else { b.dataset.c = 1; b.textContent = "Confirmer : terminer"; setTimeout(() => { if(b.isConnected){ delete b.dataset.c; b.innerHTML = "■ Fin<span class=\"lg\"> de l'accompagnement</span>"; } }, 4000); } } };
+    this.tick();
+  },
+  onLogin(){ const S = this.cur(); if(S && AcmpCfg.get().idle && Date.now() - (S.last || 0) > AcmpCfg.get().idle * 60000) this.stop("idle"); this.bar(); }
+};
+/* ---------------- Planning du coach ---------------- */
+const PLAN_KINDS = {
+  op:{t:"Ouvertures", mod:"Ouvertures", d:"Réviser ou s'entraîner sur des lignes"},
+  fin:{t:"Finales", mod:"Finales", d:"Une série d'exercices de finale"},
+  puz:{t:"Exercices", mod:"Exercices", d:"Des exercices de tactique"},
+  learn:{t:"Apprentissage", mod:"Apprentissage", d:"Une partie avec Scan, WIN, DANGER"},
+  play:{t:"Partie", mod:"Partie", d:"Une partie contre l'ordinateur"},
+  lesson:{t:"Leçon", mod:"Leçons", d:"Une leçon de la page Apprendre"}
+};
+const Plan = {
+  all(){ return (Acc.data && Acc.data.plans) || []; },
+  save(L){ Acc.data.plans = L; Acc.save(); },
+  get(id){ return this.all().find(x => x.id === id); },
+  forUser(u){ return this.all().filter(p => p.assign === "all" || (Array.isArray(p.assign) && p.assign.includes(u.id))); },
+  today(u){ const d = new Date().toISOString().slice(0, 10), done = (u.planDone || {}); return this.forUser(u).filter(p => done[p.id] !== d).sort((a, b) => (b.created || "").localeCompare(a.created || ""))[0] || null; },
+  stepLabel(st){
+    if(st.k === "op"){ const it = st.src && st.src.startsWith("pgn:") ? PgnLib.get(st.src.slice(4)) : null, F = st.src && st.src.startsWith("db:") ? REPDB[+st.src.slice(3)] : null;
+      return `${st.mode === "rev" ? "Réviser" : "S'entraîner sur"} ${st.n || "toutes les"} ligne${st.n > 1 || !st.n ? "s" : ""} · ${it ? it.name : F ? F.fr : "ouverture"}${st.mode !== "rev" ? ` · ${st.side === "both" ? "les deux camps" : st.side === "b" ? "Noirs" : "Blancs"}${st.reps > 1 ? " · ×" + st.reps : ""}` : ""}`; }
+    if(st.k === "fin"){ const S = FinStore.get(st.src); return `Finales : ${st.n || "toute la série"}${st.n ? " exercice" + (st.n > 1 ? "s" : "") : ""} · ${S ? S.name : "série"}`; }
+    if(st.k === "puz") return `${st.n || 5} exercice${(st.n || 5) > 1 ? "s" : ""} de tactique`;
+    if(st.k === "learn") return `Apprentissage : ${st.n || 5} coups contre l'ordinateur niveau ${st.lvl || 1}, profondeur ${st.depth || 3}`;
+    if(st.k === "play") return `Une partie contre l'ordinateur niveau ${st.lvl || 1}`;
+    if(st.k === "lesson"){ const L = LESSONS[+st.src || 0]; return `Leçon : ${L ? L.name : ""}`; }
+    return "Activité";
+  },
+  need(st){ if(st.k === "op") return st.mode === "rev" ? 1 : (st.n || 1) * (st.reps || 1); if(st.k === "fin") return st.n || 1; if(st.k === "puz") return st.n || 5; if(st.k === "learn") return st.n || 5; return 1; },
+  cur(){ const S = Acmp.cur(); return S && S.plan && S.plan.steps[S.plan.i] ? S.plan.steps[S.plan.i] : null; },
+  onRes(r){
+    const S = Acmp.cur(); if(!S || !S.plan) return; const st = S.plan.steps[S.plan.i]; if(!st || st.state === "done") return;
+    if(PLAN_KINDS[st.k].mod !== r.module) return; st.state = "run"; st.got++; st.scores.push(r.score || 0);
+    if(st.got >= this.need(st)) this.stepDone();
+  },
+  stepDone(){
+    const S = Acmp.cur(), pl = S.plan, st = pl.steps[pl.i]; st.state = "done"; st.score = st.scores.length ? Math.round(st.scores.reduce((a, b) => a + b, 0) / st.scores.length) : 100;
+    Acmp.ev("Planning", `Activité ${pl.i + 1} terminée : ${this.stepLabel(st)} (${st.score} %)`, "ok"); pl.i++; save(); Acmp.bar();
+    const last = pl.i >= pl.steps.length;
+    if(last){ const u = P; u.planDone = u.planDone || {}; u.planDone[pl.id] = new Date().toISOString().slice(0, 10); save(); }
+    Suivi.modal(last ? {title:"🏁 Planning terminé !", text:`Bravo : les ${pl.steps.length} activités du planning « ${pl.name} » sont faites. Termine l'accompagnement pour recevoir ton bilan.`, btn:"Terminer l'accompagnement", act:() => Acmp.stop(), btn2:"Continuer librement"}
+      : {title:`✓ Activité ${pl.i} terminée (${st.score} %)`, text:`Activité suivante : ${this.stepLabel(pl.steps[pl.i])}.`, btn:"Commencer l'activité suivante", act:() => this.launch(pl.i), btn2:"Plus tard"});
+  },
+  launch(i){
+    const S = Acmp.cur(); if(!S || !S.plan) return; const pl = S.plan; pl.i = i; const st = pl.steps[i]; if(!st){ location.hash = "#suivi"; return; }
+    st.state = "run"; st.t0 = Date.now(); save(); Acmp.bar(); Acmp.ev("Planning", `Activité ${i + 1} : ${this.stepLabel(st)}`, "info");
+    if(st.k === "op"){
+      if(st.src && st.src.startsWith("pgn:")) Rp.openPgn(st.src.slice(4)); else Rp.openDb(+String(st.src || "db:0").slice(3));
+      Rp.side = st.side || "w"; Rp.board.orient = Rp.side === "b" ? "b" : "w";
+      const p = Rp.progress(), idx = Rp.lines.map((L, k) => [L, k]); let pick = idx.filter(([L]) => !(p[lineKey(L)] && p[lineKey(L)].s >= 3)).map(([, k]) => k); if(pick.length < (st.n || 1)) pick = idx.map(([, k]) => k);
+      Rp.sel = new Set(pick.slice(0, st.n || pick.length)); Rp.renderSel(); $("rpReps").value = String(st.reps || 1); $("rpChain").checked = true;
+      setTimeout(() => Rp.serStart(st.mode === "rev" ? "rev" : "train"), 300);
+      if(st.mode === "rev"){ const chk = setInterval(() => { const R = Rp.ser; if(!Acmp.on() || Plan.cur() !== st){ clearInterval(chk); return; } if(R && R.kind === "rev" && R.i >= R.q.length){ clearInterval(chk); Acmp.res({module:"Ouvertures", item:"Révision des lignes", source:Rp.title, camp:"", result:"Révision terminée", errors:0, moves:0, ms:Date.now() - st.t0, score:100}); } }, 1000); }
+      return; }
+    if(st.k === "fin"){ location.hash = "#finales"; Fin.openSet(st.src || "b-mats", false); return; }
+    if(st.k === "puz"){ location.hash = "#exercices"; return; }
+    if(st.k === "learn" || st.k === "play"){ Play.set.mode = st.k === "learn" ? "learn" : "free"; Play.set.opp = "ai"; Play.set.lvl = st.lvl || 1; if(st.k === "learn" && st.depth) Gd.depthSet(st.depth); goHash("jouer"); Play.syncSetup(); setTimeout(() => { const b = $("startBtn"); if(b) b.click(); }, 200); return; }
+    if(st.k === "lesson"){ location.hash = "#apprendre"; const L = LESSONS[+st.src || 0]; setTimeout(() => { try{ Learn.start(L, 0); }catch(e){} }, 200); return; }
+  }
+};
+/* ---------------- Rapport : bilan, PDF, e-mail ---------------- */
+const Rapport = {
+  pdfLib(){ if(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return Promise.resolve(window.jspdf.jsPDF);
+    const load = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    return (window.jspdf ? Promise.resolve() : load("jspdf.umd.min.js")).then(() => window.jspdf.jsPDF.API.autoTable ? null : load("jspdf.plugin.autotable.min.js")).then(() => window.jspdf.jsPDF); },
+  txt(t){ return String(t === undefined || t === null ? "" : t).replace(/[✓✔]/g, "OK").replace(/[✗✕]/g, "X").replace(/≈/g, "~").replace(/…/g, "...").replace(/[’‘]/g, "'").replace(/[«»]/g, '"').replace(/→/g, "->").replace(/œ/g, "oe").replace(/Œ/g, "OE").replace(/[^\x00-\xFF]/g, ""); },
+  fname(S, u){ const d = new Date(S.start), z = n => String(n).padStart(2, "0"); return `Bilan_${(u.name || "eleve").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_")}_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}.pdf`; },
+  async pdf(S, u){
+    const J = await this.pdfLib(), doc = new J({unit:"mm", format:"a4"}), T = t => this.txt(t), sum = S.sum || Acmp.summary(S), W = 210;
+    doc.setFillColor(21, 120, 27); doc.rect(0, 0, W, 26, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text(T("Échiquier Junior · Bilan d'accompagnement"), 12, 13);
+    doc.setFontSize(10.5); doc.setFont("helvetica", "normal"); doc.text(T(`${u.name} · ${new Date(S.start).toLocaleDateString("fr-FR")} · de ${fmtHM(S.start)} à ${S.end ? fmtHM(S.end) : "en cours"} · durée ${fmtDur(sum.dur)}`), 12, 21);
+    doc.setTextColor(30); let y = 36; const kpi = [["Activités", sum.n], ["Réussite", sum.rate + " %"], ["Score moyen", sum.score + " %"], ["Erreurs", sum.err], ["Durée", fmtDur(sum.dur)]];
+    kpi.forEach(([k, v], i) => { const x = 12 + i * 37.5; doc.setDrawColor(220); doc.setFillColor(246, 247, 245); doc.roundedRect(x, y - 7, 34, 18, 2, 2, "FD"); doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.text(T(String(v)), x + 17, y + 2, {align:"center"}); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.text(T(k), x + 17, y + 8, {align:"center"}); });
+    y += 20;
+    if(sum.plan){ doc.setFontSize(11); doc.setFont("helvetica", "bold"); doc.text(T(`Planning du coach : « ${sum.plan.name} » · ${sum.plan.done} / ${sum.plan.total} activités faites`), 12, y); y += 2;
+      doc.autoTable({startY:y + 2, head:[["N°", "Activité prévue", "Statut", "Score"]], body:S.plan.steps.map((st, i) => [i + 1, T(Plan.stepLabel(st)), st.state === "done" ? "Fait" : st.state === "run" ? "Commencé" : "Pas fait", st.score !== undefined ? st.score + " %" : "-"]), styles:{fontSize:8.5}, headStyles:{fillColor:[21, 120, 27]}, margin:{left:12, right:12}}); y = doc.lastAutoTable.finalY + 6; }
+    const mods = Object.entries(sum.mods);
+    if(mods.length){ doc.setFontSize(11); doc.setFont("helvetica", "bold"); doc.text(T("Répartition par module"), 12, y);
+      doc.autoTable({startY:y + 2, head:[["Module", "Activités", "Réussies", "Erreurs", "Score moyen", "Temps"]], body:mods.map(([m, v]) => [T(m), v.n, v.ok, v.err, v.avg + " %", fmtDur(v.ms)]), styles:{fontSize:9}, headStyles:{fillColor:[46, 120, 201]}, margin:{left:12, right:12}}); y = doc.lastAutoTable.finalY + 6; }
+    doc.setFontSize(11); doc.setFont("helvetica", "bold"); doc.text(T("Détail des exercices, variantes et parties"), 12, y);
+    doc.autoTable({startY:y + 2, head:[["Heure", "Module", "Exercice", "Camp", "Résultat", "Err.", "Coups", "Temps", "Score"]], body:S.res.length ? S.res.map(r => [fmtHM(r.t).slice(0, 5), T(r.module), T(r.item), T(r.camp), T(r.result), r.errors || 0, r.moves || "-", fmtDur(r.ms || 0), (r.score !== undefined ? r.score + " %" : "-")]) : [["", "", "Aucune activité terminée", "", "", "", "", "", ""]], styles:{fontSize:7.8, cellPadding:1.4}, headStyles:{fillColor:[60, 60, 60]}, columnStyles:{2:{cellWidth:52}}, margin:{left:12, right:12}});
+    y = doc.lastAutoTable.finalY + 6; if(y > 250){ doc.addPage(); y = 16; }
+    doc.setFontSize(11); doc.setFont("helvetica", "bold"); doc.text(T("Journal chronologique"), 12, y);
+    doc.autoTable({startY:y + 2, head:[["Heure", "Module", "Action / coup", "Statut"]], body:S.ev.map(e => [fmtHM(e.t), T(e.mod), T(e.act), T(e.st)]), styles:{fontSize:7.4, cellPadding:1.1}, headStyles:{fillColor:[120, 120, 120]}, columnStyles:{2:{cellWidth:110}}, margin:{left:12, right:12}});
+    const n = doc.getNumberOfPages(); for(let i = 1; i <= n; i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140); doc.text(T(`Échiquier Junior · ${u.name} · page ${i} / ${n}`), W / 2, 290, {align:"center"}); }
+    return doc;
+  },
+  async download(S, u){ const doc = await this.pdf(S, u); doc.save(this.fname(S, u)); return doc; },
+  body(S, u){ const s = S.sum || Acmp.summary(S); let t = `Bilan d'accompagnement · ${u.name}\n${new Date(S.start).toLocaleDateString("fr-FR")} · ${fmtHM(S.start)} → ${S.end ? fmtHM(S.end) : "en cours"} · durée ${fmtDur(s.dur)}\n\nActivités : ${s.n} · Réussite : ${s.rate} % · Score moyen : ${s.score} % · Erreurs : ${s.err}\n`;
+    if(s.plan) t += `Planning « ${s.plan.name} » : ${s.plan.done} / ${s.plan.total} activités faites\n`;
+    t += "\nPar module :\n" + Object.entries(s.mods).map(([m, v]) => `- ${m} : ${v.n} activité(s), ${v.avg} % de score moyen, ${v.err} erreur(s)`).join("\n");
+    t += "\n\nDétail :\n" + S.res.map(r => `${fmtHM(r.t).slice(0, 5)} · ${r.module} · ${r.item} · ${r.result} · ${r.errors || 0} err. · ${r.score !== undefined ? r.score + " %" : ""}`).join("\n");
+    return t + "\n\nLe rapport complet est en PDF (pièce jointe ou fichier téléchargé)."; },
+  async mail(S, u, manual){
+    const to = AcmpCfg.recipients(), c = AcmpCfg.get(); if(!to.length){ return {ok:false, msg:"Aucune adresse e-mail n'est renseignée (Suivi → Paramétrage)."}; }
+    const subject = `Échiquier Junior · bilan de ${u.name} · ${new Date(S.start).toLocaleDateString("fr-FR")}`, body = this.body(S, u);
+    if(c.gateway){
+      try{ const doc = await this.pdf(S, u), b64 = doc.output("datauristring").split(",")[1];
+        await fetch(c.gateway, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({to:to.join(","), subject, body, pdfBase64:b64, filename:this.fname(S, u), senderName:c.sender || "Échiquier Junior"})});
+        S.mailed = new Date().toISOString(); save(); return {ok:true, msg:`E-mail avec le PDF envoyé à ${to.join(", ")}.`}; }catch(e){ /* on passe au secours */ } }
+    let ok = 0; for(const a of to){ try{ const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(a), {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify({_subject:subject, _captcha:"false", _template:"box", Eleve:u.name, Bilan:body})}); if(r.ok) ok++; }catch(e){} }
+    if(ok){ S.mailed = new Date().toISOString(); save(); return {ok:true, msg:`Bilan envoyé par e-mail à ${to.join(", ")} (le PDF est téléchargé sur cet ordinateur).`}; }
+    return {ok:false, msg:"L'e-mail n'a pas pu partir (pas de connexion Internet ?). Le PDF est téléchargé : vous pouvez l'envoyer vous-même."};
+  },
+  async finish(S, u, why){
+    const c = AcmpCfg.get(); Suivi.bilan(S, u, why);
+    if(c.pdf){ try{ await this.download(S, u); Suivi.bilanNote("✓ Le PDF du bilan est téléchargé."); }catch(e){ Suivi.bilanNote("Le PDF n'a pas pu être créé."); } }
+    if(c.auto){ const r = await this.mail(S, u); Suivi.bilanNote((r.ok ? "✓ " : "⚠ ") + r.msg); }
+  }
+};
+/* ---------------- Page « Suivi » ---------------- */
+const Suivi = {
+  tab:"seance", sel:null, det:null,
+  enter(){ if(isT() && ["seance"].includes(this.tab)) this.tab = "eleves"; this.render(); },
+  renderSoon(){ clearTimeout(this._r); this._r = setTimeout(() => this.render(), 400); },
+  tabs(){ return isT() ? [["eleves", "Élèves et séances"], ["planning", "Planning"], ["param", "Paramétrage"]] : [["seance", "Séance"], ["histo", "Historique"]]; },
+  render(){
+    if(!P) return; const T = this.tabs(); if(!T.some(x => x[0] === this.tab)) this.tab = T[0][0];
+    let h = `<div class="sv-head"><div><span class="mk-tag">Accompagnement</span><h2 style="margin-top:6px">Suivi</h2></div><div class="seg" style="grid-template-columns:repeat(${T.length},auto)">${T.map(([k, t]) => `<button data-sv="tab" data-v="${k}" aria-pressed="${this.tab === k}">${t}</button>`).join("")}</div></div>`;
+    if(this.tab === "seance") h += this.seanceHtml();
+    if(this.tab === "histo") h += this.histoHtml(P);
+    if(this.tab === "eleves") h += this.elevesHtml();
+    if(this.tab === "planning") h += this.planHtml();
+    if(this.tab === "param") h += this.paramHtml();
+    $("svBody").innerHTML = h; this.bind();
+  },
+  kpis(s){ return `<div class="sv-kpi"><div><b>${s.n}</b><small>Activités traitées</small></div><div><b>${s.rate} %</b><small>Taux de réussite</small></div><div><b>${s.score} %</b><small>Score moyen</small></div><div><b>${s.err}</b><small>Erreurs totales</small></div><div><b>${fmtDur(s.dur)}</b><small>Durée</small></div></div>`; },
+  resTable(R){ return R.length ? `<div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Heure</th><th>Module</th><th>Exercice</th><th>Camp</th><th>Résultat</th><th>Err.</th><th>Coups</th><th>Temps</th><th>Score</th></tr></thead><tbody>${R.slice().reverse().map(r => `<tr><td>${fmtHM(r.t).slice(0, 5)}</td><td>${MOD_ICON[r.module] || ""} ${esc(r.module)}</td><td>${esc(r.item || "")}</td><td>${esc(r.camp || "")}</td><td>${esc(r.result || "")}</td><td>${r.errors || 0}</td><td>${r.moves || "–"}</td><td>${fmtDur(r.ms || 0)}</td><td><b>${r.score !== undefined ? r.score + " %" : "–"}</b></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state">Aucun exercice terminé pour le moment.</div>`; },
+  evTable(E, max){ const L = E.slice().reverse().slice(0, max || 1e9); return L.length ? `<div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Heure</th><th>Module</th><th>Action / coup</th><th>Statut</th></tr></thead><tbody>${L.map(e => `<tr><td>${fmtHM(e.t)}</td><td>${MOD_ICON[e.mod] || ""} ${esc(e.mod)}</td><td>${esc(e.act)}</td><td><span class="sv-st ${/erreur|à revoir|vu/.test(e.st) ? "bad" : e.st === "ok" ? "ok" : ""}">${esc(e.st)}</span></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty-state">Aucun événement enregistré.</div>`; },
+  planSteps(pl, live){ return `<ol class="sv-steps">${pl.steps.map((st, i) => `<li class="${st.state || "todo"}${live && i === pl.i && st.state !== "done" ? " cur" : ""}"><span class="ic">${st.state === "done" ? "✓" : i + 1}</span><div><b>${esc(Plan.stepLabel(st))}</b><small>${st.state === "done" ? `fait · ${st.score} %` : st.state === "run" ? `en cours · ${st.got || 0} / ${Plan.need(st)}` : "à faire"}</small></div>${live && i === pl.i && st.state !== "done" ? `<button class="btn primary small" data-sv="launch" data-v="${i}">${st.state === "run" ? "Reprendre" : "Commencer"}</button>` : ""}</li>`).join("")}</ol>`; },
+  seanceHtml(){
+    const S = Acmp.cur();
+    if(!S){ const pl = Plan.today(P), back = this.back ? ` pour ouvrir « ${esc(this.back)} »` : "";
+      return `<div class="sv-start"><div class="big">♟</div><h3>Bonjour ${esc(P.name)}, prêt pour la séance ?</h3><p>Démarre l'accompagnement${back} : le chronomètre se lance et tout ce que tu fais est enregistré (coups, exercices, parties). À la fin, ton bilan part en PDF à ton professeur.</p>
+        ${pl ? `<div class="sv-plan"><p class="cx-h" style="margin:0">🗓 Planning du jour préparé par ton professeur : « ${esc(pl.name)} »</p>${this.planSteps({steps:pl.steps.map(x => Object.assign({state:"todo"}, x)), i:-1}, false)}<button class="btn primary" data-sv="start" data-v="${pl.id}">▶ Début de l'accompagnement avec le planning</button></div>` : ""}
+        <button class="btn ${pl ? "ghost" : "primary"}" data-sv="start">▶ Début de l'accompagnement${pl ? " (séance libre)" : ""}</button></div>` + (P.sess && P.sess.length ? `<p class="small-note" style="text-align:center">Dernière séance : ${new Date(P.sess[P.sess.length - 1].start).toLocaleString("fr-FR")}. Voir l'onglet « Historique ».</p>` : ""); }
+    const s = Acmp.summary(S);
+    return `<div class="sv-live"><span class="dot"></span>Accompagnement en cours · ${esc(P.name)} · début ${fmtHM(S.start).slice(0, 5)}</div>${this.kpis(s)}
+      ${S.plan ? `<div class="sv-sec"><p class="cx-h">🗓 Planning « ${esc(S.plan.name)} » · ${S.plan.steps.filter(x => x.state === "done").length} / ${S.plan.steps.length}</p>${this.planSteps(S.plan, true)}</div>` : `<div class="sv-sec"><p class="cx-h">Séance libre</p><p class="small-note" style="margin:0">Va dans Jouer, Ouvertures, Finales, Exercices… : tout est enregistré ici.</p></div>`}
+      <div class="sv-sec"><p class="cx-h">🏆 Détail des exercices, variantes et parties</p>${this.resTable(S.res)}</div>
+      <div class="sv-sec"><p class="cx-h">🕒 Journal chronologique (${S.ev.length} événement${S.ev.length > 1 ? "s" : ""})</p>${this.evTable(S.ev, 60)}</div>
+      <div class="btnrow"><button class="btn ghost" data-sv="pdfnow">📄 Télécharger le PDF (bilan provisoire)</button><button class="btn primary sv-stop" data-sv="stop">■ Fin de l'accompagnement</button></div>`;
+  },
+  histoHtml(u){
+    const L = (u.sess || []).filter(s => s.end).slice().reverse();
+    const pts = L.slice(0, 20).reverse().map(s => (s.sum || Acmp.summary(s)).score);
+    let h = L.length > 1 ? `<div class="sv-sec"><p class="cx-h">📈 Évolution du score moyen (${pts.length} dernières séances)</p><div class="sv-spark" id="svSpark"></div></div>` : "";
+    h += L.length ? `<div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Date</th><th>Durée</th><th>Activités</th><th>Réussite</th><th>Score</th><th>Planning</th><th></th></tr></thead><tbody>${L.map(s => { const m = s.sum || Acmp.summary(s); return `<tr><td>${new Date(s.start).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})}</td><td>${fmtDur(m.dur)}</td><td>${m.n}</td><td>${m.rate} %</td><td><b>${m.score} %</b></td><td>${m.plan ? `${m.plan.done}/${m.plan.total}` : "–"}</td><td class="sv-acts"><button class="btn ghost small" data-sv="det" data-u="${u.id}" data-v="${s.id}">Voir</button><button class="btn ghost small" data-sv="pdf" data-u="${u.id}" data-v="${s.id}">PDF</button><button class="btn ghost small" data-sv="mail" data-u="${u.id}" data-v="${s.id}">E-mail${s.mailed ? " ✓" : ""}</button></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty-state">Aucune séance terminée pour l'instant.</div>`;
+    if(this.det && this.det.u === u.id){ const s = (u.sess || []).find(x => x.id === this.det.s); if(s){ const m = s.sum || Acmp.summary(s); h += `<div class="sv-sec sv-det"><p class="cx-h">Séance du ${new Date(s.start).toLocaleString("fr-FR")}</p>${this.kpis(m)}${s.plan ? this.planSteps(s.plan, false) : ""}<p class="cx-h">Détail</p>${this.resTable(s.res)}<p class="cx-h">Journal</p>${this.evTable(s.ev, 200)}</div>`; } }
+    this._spark = pts; return h;
+  },
+  elevesHtml(){
+    const S = Acc.list("student");
+    let h = `<p class="small-note" style="margin:0">Chaque élève a son historique : toutes ses séances, avec le détail et le journal. Cliquez sur un élève.</p><div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Élève</th><th>Séances</th><th>Dernière séance</th><th>Score moyen</th><th>En cours</th><th></th></tr></thead><tbody>${S.map(u => { const L = (u.sess || []).filter(s => s.end), sc = L.length ? Math.round(L.reduce((a, s) => a + (s.sum || Acmp.summary(s)).score, 0) / L.length) : null, cur = u.sessCur ? "● oui" : "–";
+      return `<tr class="${this.sel === u.id ? "sel" : ""}"><td><b>${esc(u.name)}</b></td><td>${L.length}</td><td>${L.length ? new Date(L[L.length - 1].start).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"}) : "–"}</td><td>${sc !== null ? sc + " %" : "–"}</td><td>${cur}</td><td><button class="btn ghost small" data-sv="seluser" data-v="${u.id}">Voir</button></td></tr>`; }).join("")}</tbody></table></div>`;
+    if(this.sel){ const u = Acc.data.users[this.sel]; if(u) h += `<div class="sv-sec"><p class="cx-h">Historique de ${esc(u.name)}</p>${this.histoHtml(u)}</div>`; }
+    return h;
+  },
+  planHtml(){
+    const L = Plan.all(), E = this.pe;
+    let h = `<p class="small-note" style="margin:0">Préparez le planning du jour : l'élève clique sur « Début de l'accompagnement » et les activités s'enchaînent toutes seules. Le rapport final dit ce qui a été fait.</p>`;
+    if(!E){ h += L.length ? `<div class="sv-plans">${L.map(p => `<div class="sv-pcard"><div class="grow"><b>${esc(p.name)}</b><small>${p.steps.length} activité${p.steps.length > 1 ? "s" : ""} · pour ${p.assign === "all" ? "toute la classe" : (p.assign || []).map(id => (Acc.data.users[id] || {}).name).filter(Boolean).join(", ") || "personne"}</small>${this.planSteps({steps:p.steps.map(x => Object.assign({state:"todo"}, x)), i:-1}, false)}</div><div class="fn-setb"><button class="btn ghost small" data-sv="pedit" data-v="${p.id}">Modifier</button><button class="btn ghost small" data-sv="pdel" data-v="${p.id}">Supprimer</button></div></div>`).join("")}</div>` : `<div class="empty-state">Aucun planning pour l'instant.</div>`;
+      return h + `<button class="btn primary" data-sv="pnew">+ Nouveau planning</button>`; }
+    const opt = (v, cur, t) => `<option value="${esc(v)}" ${String(cur) === String(v) ? "selected" : ""}>${esc(t)}</option>`;
+    const srcOp = st => `<select data-pf="src">${PgnLib.list().map(it => opt("pgn:" + it.id, st.src, "Fichier : " + it.name)).join("")}${REPDB.map((F, i) => opt("db:" + i, st.src, "Base : " + F.fr)).join("")}</select>`;
+    const stepForm = (st, i) => { let f = "";
+      if(st.k === "op") f = `${srcOp(st)}<select data-pf="mode">${opt("train", st.mode, "S'entraîner")}${opt("rev", st.mode, "Réviser (lecture)")}</select><select data-pf="side">${opt("w", st.side, "Blancs")}${opt("b", st.side, "Noirs")}${opt("both", st.side, "Les deux")}</select><label>Lignes <input type="number" min="1" max="50" data-pf="n" value="${st.n || 3}"></label><label>Répétitions <input type="number" min="1" max="5" data-pf="reps" value="${st.reps || 1}"></label>`;
+      if(st.k === "fin") f = `<select data-pf="src">${FinStore.all().map(S => opt(S.id, st.src, S.name)).join("")}</select><label>Exercices <input type="number" min="1" max="40" data-pf="n" value="${st.n || 3}"></label>`;
+      if(st.k === "puz") f = `<label>Exercices <input type="number" min="1" max="30" data-pf="n" value="${st.n || 5}"></label>`;
+      if(st.k === "learn") f = `<label>Niveau <input type="number" min="1" max="10" data-pf="lvl" value="${st.lvl || 1}"></label><label>Coups <input type="number" min="1" max="40" data-pf="n" value="${st.n || 5}"></label><label>Profondeur <input type="number" min="1" max="20" data-pf="depth" value="${st.depth || 3}"></label>`;
+      if(st.k === "play") f = `<label>Niveau <input type="number" min="1" max="10" data-pf="lvl" value="${st.lvl || 1}"></label>`;
+      if(st.k === "lesson") f = `<select data-pf="src">${LESSONS.map((L, k) => opt(k, st.src, (k + 1) + ". " + L.name)).join("")}</select>`;
+      return `<div class="sv-step" data-i="${i}"><b>${i + 1}. ${PLAN_KINDS[st.k].t}</b><div class="sv-pf">${f}</div><div class="sv-sb"><button class="btn ghost small" data-sv="sup" data-v="${i}" ${i ? "" : "disabled"}>↑</button><button class="btn ghost small" data-sv="sdown" data-v="${i}" ${i < E.steps.length - 1 ? "" : "disabled"}>↓</button><button class="btn ghost small" data-sv="sdel" data-v="${i}">✕</button></div></div>`; };
+    const studs = Acc.list("student");
+    h += `<div class="sv-sec"><label class="sv-lab">Nom du planning <input type="text" id="svPName" value="${esc(E.name)}" placeholder="Exemple : Séance du lundi"></label>
+      <p class="cx-h">Activités (dans l'ordre)</p>${E.steps.map(stepForm).join("") || `<p class="small-note">Ajoutez une première activité.</p>`}
+      <div class="btnrow">${Object.entries(PLAN_KINDS).map(([k, v]) => `<button class="btn ghost small" data-sv="sadd" data-v="${k}" title="${esc(v.d)}">+ ${v.t}</button>`).join("")}</div>
+      <p class="cx-h">Pour qui ?</p><label class="chk"><input type="checkbox" id="svAll" ${E.assign === "all" ? "checked" : ""}> Toute la classe</label>
+      <div class="sv-who">${studs.map(u => `<label class="chk"><input type="checkbox" data-who="${u.id}" ${Array.isArray(E.assign) && E.assign.includes(u.id) ? "checked" : ""} ${E.assign === "all" ? "disabled" : ""}> ${esc(u.name)}</label>`).join("")}</div>
+      <p class="err" id="svPErr"></p><div class="btnrow"><button class="btn primary" data-sv="psave">Enregistrer le planning</button><button class="btn ghost" data-sv="pcancel">Annuler</button></div></div>`;
+    return h;
+  },
+  paramHtml(){
+    const c = AcmpCfg.get(), rec = AcmpCfg.recipients();
+    return `<div class="sv-sec"><p class="cx-h">👤 Séance</p>
+      <label class="chk"><input type="checkbox" id="pfForce" ${c.force ? "checked" : ""}> L'élève doit démarrer l'accompagnement avant d'utiliser le logiciel (tout est suivi)</label>
+      <label class="sv-lab">Fin automatique après <input type="number" id="pfIdle" min="0" max="240" value="${c.idle}" style="width:70px"> minutes sans activité (0 = jamais)</label></div>
+      <div class="sv-sec"><p class="cx-h">📧 Rapport de fin de séance</p>
+      <label class="chk"><input type="checkbox" id="pfPdf" ${c.pdf ? "checked" : ""}> Télécharger le PDF du bilan à la fin de la séance</label>
+      <label class="chk"><input type="checkbox" id="pfAuto" ${c.auto ? "checked" : ""}> Envoyer le bilan par e-mail automatiquement à la fin de la séance</label>
+      <label class="sv-lab">E-mail du professeur (coach) <input type="email" id="pfProf" value="${esc(LearnRep.email())}" placeholder="prof@exemple.com"></label>
+      <label class="sv-lab">Autres destinataires (parents…), séparés par des virgules <input type="text" id="pfTo" value="${esc(c.to || "")}" placeholder="parent1@exemple.com, parent2@exemple.com"></label>
+      <label class="sv-lab">Nom de l'expéditeur <input type="text" id="pfSender" value="${esc(c.sender || "")}"></label>
+      <p class="small-note" style="margin:0">Destinataires actuels : ${rec.length ? rec.map(esc).join(", ") : "aucun"}.</p></div>
+      <div class="sv-sec"><p class="cx-h">📎 Envoi du PDF en pièce jointe (passerelle Gmail, gratuite)</p>
+      <p class="small-note" style="margin:0">Sans passerelle, l'e-mail part avec le bilan écrit et le PDF est téléchargé sur l'ordinateur. Avec la passerelle Google Apps Script (10 minutes, une seule fois), le PDF part en pièce jointe depuis votre Gmail.</p>
+      <label class="sv-lab">Adresse de la passerelle (URL de l'application Web Google Apps Script) <input type="url" id="pfGw" value="${esc(c.gateway || "")}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <details><summary class="label" style="cursor:pointer">Voir le script à copier et les étapes</summary><ol class="small-note"><li>Ouvrez script.google.com avec le compte Gmail qui enverra les rapports, puis « Nouveau projet ».</li><li>Effacez tout et collez le script ci-dessous.</li><li>« Déployer » → « Nouveau déploiement » → type « Application Web » ; Exécuter en tant que : Moi ; Accès : Tout le monde.</li><li>Autorisez, copiez l'URL donnée, collez-la ci-dessus et enregistrez.</li></ol><pre class="sv-code" id="pfScript">${esc(GAS_SCRIPT)}</pre><button class="btn ghost small" data-sv="copyscript">Copier le script</button></details></div>
+      <div class="sv-sec"><p class="cx-h">💾 Sauvegarde des données</p><p class="small-note" style="margin:0">Les comptes, séances et plannings sont enregistrés dans ce navigateur. Faites une sauvegarde pour les garder ou les mettre sur un autre ordinateur.</p>
+      <div class="btnrow"><button class="btn ghost small" data-sv="backup">Télécharger une sauvegarde</button><label class="btn ghost small" style="cursor:pointer">Restaurer une sauvegarde<input type="file" id="pfRestore" accept=".json" hidden></label></div></div>
+      <p class="err" id="pfMsg"></p><div class="btnrow"><button class="btn primary" data-sv="psaveCfg">Enregistrer le paramétrage</button><button class="btn ghost" data-sv="ptest">Tester l'envoi d'un e-mail</button></div>`;
+  },
+  bind(){
+    const el = $("svBody");
+    el.onclick = async e => {
+      const b = e.target.closest("[data-sv]"); if(!b) return; const a = b.dataset.sv, v = b.dataset.v;
+      if(a === "tab"){ this.tab = v; this.det = null; this.pe = null; this.render(); return; }
+      if(a === "start"){ const back = this.backR; this.back = null; this.backR = null; Acmp.start(v || null, back); return; }
+      if(a === "stop"){ if(b.dataset.c) Acmp.stop(); else { b.dataset.c = 1; b.textContent = "Confirmer : terminer la séance"; } return; }
+      if(a === "launch"){ Plan.launch(+v); return; }
+      if(a === "pdfnow"){ const S = Acmp.cur(); if(S) await Rapport.download(S, P); return; }
+      if(a === "det"){ this.det = this.det && this.det.s === v ? null : {u:b.dataset.u, s:v}; this.render(); return; }
+      if(a === "pdf" || a === "mail"){ const u = Acc.data.users[b.dataset.u], S = (u.sess || []).find(x => x.id === v); if(!S) return; if(a === "pdf") await Rapport.download(S, u); else { b.textContent = "Envoi…"; const r = await Rapport.mail(S, u, true); b.textContent = r.ok ? "Envoyé ✓" : "Échec"; b.title = r.msg; } return; }
+      if(a === "seluser"){ this.sel = this.sel === v ? null : v; this.det = null; this.render(); return; }
+      if(a === "pnew"){ this.pe = {id:null, name:"", steps:[], assign:"all"}; this.render(); return; }
+      if(a === "pedit"){ const p = Plan.get(v); this.pe = JSON.parse(JSON.stringify(p)); this.render(); return; }
+      if(a === "pdel"){ if(b.dataset.c){ Plan.save(Plan.all().filter(x => x.id !== v)); this.render(); } else { b.dataset.c = 1; b.textContent = "Confirmer"; } return; }
+      if(a === "pcancel"){ this.pe = null; this.render(); return; }
+      if(a === "sadd"){ this.readPlan(); const d = {k:v}; if(v === "op"){ const f = PgnLib.list()[0]; d.src = f ? "pgn:" + f.id : "db:0"; d.mode = "train"; d.side = "w"; d.n = 3; d.reps = 1; } if(v === "fin"){ d.src = "b-mats"; d.n = 3; } if(v === "puz") d.n = 5; if(v === "learn"){ d.lvl = 1; d.n = 5; d.depth = 3; } if(v === "play") d.lvl = 1; if(v === "lesson") d.src = 0; this.pe.steps.push(d); this.render(); return; }
+      if(a === "sdel"){ this.readPlan(); this.pe.steps.splice(+v, 1); this.render(); return; }
+      if(a === "sup" || a === "sdown"){ this.readPlan(); const i = +v, j = a === "sup" ? i - 1 : i + 1, S = this.pe.steps; [S[i], S[j]] = [S[j], S[i]]; this.render(); return; }
+      if(a === "psave"){ this.readPlan(); const E = this.pe; if(!E.name.trim()){ $("svPErr").textContent = "Donnez un nom au planning."; return; } if(!E.steps.length){ $("svPErr").textContent = "Ajoutez au moins une activité."; return; }
+        const L = Plan.all(); if(E.id){ const i = L.findIndex(x => x.id === E.id); L[i] = E; } else { E.id = "pl" + Date.now().toString(36); E.created = new Date().toISOString(); E.by = P.id; L.unshift(E); } Plan.save(L); this.pe = null; this.render(); return; }
+      if(a === "copyscript"){ copyText(GAS_SCRIPT, b, "Script copié"); return; }
+      if(a === "backup"){ const blob = new Blob([JSON.stringify({app:"echiquier-junior", v:1, date:new Date().toISOString(), accounts:Acc.data, pgnlib:PgnLib.list(), finsets:FinStore.sets(), finTpl:store.get("finTpl", [])})], {type:"application/json"}); const a2 = document.createElement("a"); a2.href = URL.createObjectURL(blob); a2.download = `sauvegarde-echiquier-junior-${new Date().toISOString().slice(0, 10)}.json`; a2.click(); return; }
+      if(a === "psaveCfg" || a === "ptest"){ const c = AcmpCfg.get(); c.force = $("pfForce").checked; c.idle = Math.max(0, +$("pfIdle").value || 0); c.pdf = $("pfPdf").checked; c.auto = $("pfAuto").checked; c.to = $("pfTo").value.trim(); c.sender = $("pfSender").value.trim(); c.gateway = $("pfGw").value.trim(); AcmpCfg.set(c); LearnRep.setEmail($("pfProf").value);
+        if(a === "psaveCfg"){ $("pfMsg").textContent = "✓ Paramétrage enregistré."; $("pfMsg").style.color = "var(--good, #15781B)"; return; }
+        const demo = {id:"test", start:new Date(Date.now() - 600000).toISOString(), end:new Date().toISOString(), ev:[{t:Date.now(), mod:"Accompagnement", act:"Test d'envoi", st:"info"}], res:[{t:Date.now(), module:"Finales", item:"Exemple", source:"Test", camp:"Blancs", result:"Réussi sans erreur", errors:0, moves:3, ms:42000, score:100}]}; demo.sum = Acmp.summary(demo);
+        $("pfMsg").textContent = "Envoi en cours…"; const r = await Rapport.mail(demo, {name:"Test"}, true); $("pfMsg").textContent = r.msg; $("pfMsg").style.color = r.ok ? "#15781B" : ""; return; }
+    };
+    el.onchange = e => { if(e.target.id === "svAll"){ el.querySelectorAll("[data-who]").forEach(c => c.disabled = e.target.checked); }
+      if(e.target.id === "pfRestore"){ const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try{ const d = JSON.parse(String(r.result)); if(d.app !== "echiquier-junior" || !d.accounts || !d.accounts.users) throw 0; Acc.data = d.accounts; Acc.save(); if(d.pgnlib) store.set("pgnlib", d.pgnlib); if(d.finsets) store.set("finsets", d.finsets); if(d.finTpl) store.set("finTpl", d.finTpl); $("pfMsg").textContent = "✓ Sauvegarde restaurée. La page va se recharger."; setTimeout(() => location.reload(), 1200); }catch(err){ $("pfMsg").textContent = "Ce fichier n'est pas une sauvegarde d'Échiquier Junior."; } }; r.readAsText(f); } };
+    if(this._spark && $("svSpark")){ try{ spark($("svSpark"), this._spark); }catch(e){} }
+  },
+  readPlan(){ const E = this.pe; if(!E) return; const n = $("svPName"); if(n) E.name = n.value;
+    document.querySelectorAll("#svBody .sv-step").forEach(row => { const st = E.steps[+row.dataset.i]; row.querySelectorAll("[data-pf]").forEach(f => { const k = f.dataset.pf; st[k] = f.type === "number" ? +f.value : f.value; }); });
+    const all = $("svAll"); if(all){ E.assign = all.checked ? "all" : [...document.querySelectorAll("#svBody [data-who]")].filter(c => c.checked).map(c => c.dataset.who); } },
+  modal(m){
+    let el = $("svModal"); if(!el){ el = document.createElement("div"); el.id = "svModal"; el.className = "sv-modal"; document.body.appendChild(el); }
+    el.hidden = false; el.innerHTML = `<div class="sv-mbox"><h3>${esc(m.title)}</h3>${m.html || `<p>${esc(m.text || "")}</p>`}<div id="svNote"></div><div class="btnrow">${m.btn ? `<button class="btn primary" id="svMOk">${esc(m.btn)}</button>` : ""}${m.btn2 ? `<button class="btn ghost" id="svMNo">${esc(m.btn2)}</button>` : ""}</div></div>`;
+    if($("svMOk")) $("svMOk").onclick = () => { el.hidden = true; if(m.act) m.act(); };
+    if($("svMNo")) $("svMNo").onclick = () => { el.hidden = true; if(m.act2) m.act2(); };
+  },
+  bilan(S, u, why){
+    const s = S.sum || Acmp.summary(S), mods = Object.entries(s.mods);
+    this.modal({title:"🏁 Bilan de fin d'accompagnement", html:`<p class="small-note" style="margin:0 0 8px">${esc(u.name)} · ${new Date(S.start).toLocaleDateString("fr-FR")} · ${fmtHM(S.start).slice(0, 5)} → ${fmtHM(S.end).slice(0, 5)}${why === "idle" ? " · fin automatique (inactivité)" : ""}</p>${this.kpis(s)}
+      ${S.plan ? `<p class="cx-h">Planning « ${esc(S.plan.name)} » : ${s.plan.done} / ${s.plan.total} activités faites</p>${this.planSteps(S.plan, false)}` : ""}
+      ${mods.length ? `<p class="cx-h">Répartition par module</p><div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Module</th><th>Activités</th><th>Réussies</th><th>Erreurs</th><th>Score moyen</th></tr></thead><tbody>${mods.map(([m, v]) => `<tr><td>${MOD_ICON[m] || ""} ${esc(m)}</td><td>${v.n}</td><td>${v.ok}</td><td>${v.err}</td><td><b>${v.avg} %</b></td></tr>`).join("")}</tbody></table></div>` : ""}
+      <p class="cx-h">Aperçu du journal (10 derniers événements)</p>${this.evTable(S.ev, 10)}`,
+      btn:"📄 Télécharger le PDF", act:() => Rapport.download(S, u), btn2:"Fermer"});
+    const ok = $("svMOk"); if(ok){ ok.onclick = () => Rapport.download(S, u); }
+    const box = $("svModal").querySelector(".btnrow"); const mb = document.createElement("button"); mb.className = "btn ghost"; mb.textContent = "✉ Envoyer le rapport par e-mail"; mb.onclick = async () => { mb.textContent = "Envoi…"; const r = await Rapport.mail(S, u, true); this.bilanNote((r.ok ? "✓ " : "⚠ ") + r.msg); mb.textContent = "✉ Envoyer le rapport par e-mail"; }; box.insertBefore(mb, box.lastChild);
+    if(location.hash === "#suivi") this.render();
+  },
+  bilanNote(t){ const n = $("svNote"); if(n){ const p = document.createElement("p"); p.className = "small-note"; p.textContent = t; n.appendChild(p); } }
+};
+const GAS_SCRIPT = `function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var options = { name: data.senderName || 'Échiquier Junior' };
+    if (data.pdfBase64) {
+      var bytes = Utilities.base64Decode(data.pdfBase64);
+      options.attachments = [Utilities.newBlob(bytes, 'application/pdf', data.filename || 'Bilan.pdf')];
+    }
+    GmailApp.sendEmail(data.to, data.subject, data.body, options);
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
 function onLogin(){
   Play.started = false; Puz.g = null; Op.op = null; Cls.sel = null;
   $("learnHome").hidden = false; $("learnStudy").hidden = true; $("opHome").hidden = false; $("opStudy").hidden = true;
-  updateMe(); route();
+  updateMe(); Acmp.onLogin(); route();
 }
 window.addEventListener("hashchange", route);
 Acc.load();
 if(Acc.data.current && Acc.data.users[Acc.data.current]) P = Acc.data.users[Acc.data.current];
-Engine.init(); Play.init(); Scan.init(); Et.init(); Rev.init(); Rp.init(); Fin.init(); OpTabs.init(); Gd.init(); Learn.init(); Puz.init(); Op.init(); Cls.init(); Auth.init(); updateMe(); route();
+Engine.init(); Play.init(); Scan.init(); Et.init(); Rev.init(); Rp.init(); Fin.init(); Acmp.init(); OpTabs.init(); Gd.init(); Learn.init(); Puz.init(); Op.init(); Cls.init(); Auth.init(); updateMe(); route();
 </script>
 
 </body></html>
