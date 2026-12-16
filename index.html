@@ -626,6 +626,10 @@ main{max-width:1320px;margin:18px auto 0}
 .rp-path .num{color:var(--muted)}
 .bmsg{position:absolute;left:8%;right:8%;top:30%;z-index:30;background:rgba(20,24,31,.9);color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);border-left:5px solid #F5C542;font-size:14px;line-height:1.4}.bmsg.low{top:auto;bottom:6%}.bmsg.ok{border-left-color:#30A46C}.bmsg.bad{border-left-color:#E5534B}
 .bmsg b{display:block;font-size:15px;margin-bottom:3px}.bmsg p{margin:2px 0 0}.bmsg .bmsg-ok{margin-top:10px;float:right;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:800;background:#F5C542;color:#1B1F27;cursor:pointer}
+.fn-set{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.fn-set .t{font-weight:800}.fn-set small{color:var(--muted)}.fn-setb{display:flex;flex-direction:column;gap:6px}
+.fn-imp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fn-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.fn-tags .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--surface-2)}.fn-tags .tag.goal{background:#E7F4E4;color:#15781B}
+.fn-photo{display:flex;gap:10px;align-items:flex-start}.fn-photo img{width:190px;cursor:zoom-in;border-radius:6px;border:1px solid var(--line)}
 .rp-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rp-kpi div{background:var(--surface-2);border-radius:8px;padding:6px 4px;text-align:center}.rp-kpi b{display:block;font-size:17px}.rp-kpi small{font-size:11px;color:var(--muted)}
 .rp-ser{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}.rp-ser summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--link)}
 .rp-selbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rp-lines{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
@@ -1089,6 +1093,12 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     </aside>
   </div>
 </section>
+<section class="view" id="v-finales" hidden>
+  <div class="study">
+    <div><div class="bwrap"><div id="fnBoard"></div></div><div class="palette" id="fnPal" hidden></div></div>
+    <aside class="card panel" id="fnPanel"></aside>
+  </div>
+</section>
 <section class="view" id="v-analyser" hidden>
   <div class="study">
     <div><div class="anrow"><div class="evalbar" id="anBar" hidden><span id="anBarT" style="top:3px;color:#ddd"></span><i id="anBarF" style="height:50%"></i><span id="anBarB" style="bottom:3px;color:#403D39"></span></div><div class="bwrap"><div id="anBoard"></div></div></div>
@@ -1108,6 +1118,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
         <div class="btnrow" style="margin-top:6px"><button class="btn ghost small" id="anLoad">Charger la position</button><button class="btn ghost small" id="anLoadRev">Analyser toute la partie</button></div>
       </details>
       <button class="btn primary" id="anGo">Scanner la position</button>
+      <div class="btnrow"><button class="btn ghost small" id="anPlayAi">Jouer cette position contre l'ordinateur</button><button class="btn ghost small" id="anToFin">Créer un exercice de finale</button></div>
       <label class="toggle">Scanner après chaque coup <input type="checkbox" id="anAuto" checked></label>
       <p class="err" id="anErr"></p>
       <div id="anRes"></div>
@@ -2112,6 +2123,366 @@ const Auth = {
   }
 };
 
+/* =====================================================================================
+   FINALES : exercices (intégrés, PGN, photos JPG, positions posées à la main),
+   règle des 2 erreurs, indice, solution, rejouer les erreurs, défense jouée par Stockfish.
+   ===================================================================================== */
+const FIN_BASE = [
+  {id:"b-mats", name:"Les mats de base", d:"Dame, tour, deux tours : mater le roi seul.", items:[
+    {t:"Mat en 1 : la tour sur la dernière rangée", fen:"6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1"},
+    {t:"Mat en 1 : la dame sur la dernière rangée", fen:"7k/8/6K1/8/8/8/8/1Q6 w - - 0 1"},
+    {t:"Dame et roi contre roi", fen:"8/8/8/4k3/8/8/8/4K2Q w - - 0 1"},
+    {t:"Les deux tours (l'escalier)", fen:"8/8/3k4/8/8/8/8/RR2K3 w - - 0 1"},
+    {t:"Tour et roi contre roi", fen:"8/8/8/3k4/8/8/8/R3K3 w - - 0 1"}]},
+  {id:"b-pion", name:"Roi et pion", d:"L'opposition, le carré du pion, la case clé.", items:[
+    {t:"Le roi devant son pion", fen:"8/8/8/4k3/8/4K3/4P3/8 w - - 0 1"},
+    {t:"L'opposition : défendre", fen:"8/8/8/8/8/4k3/4P3/4K3 b - - 0 1"},
+    {t:"La case clé", fen:"8/8/8/2k5/8/2PK4/8/8 w - - 0 1"},
+    {t:"La règle du carré", fen:"8/8/8/8/1k6/8/7P/7K w - - 0 1"},
+    {t:"Le pion passé éloigné", fen:"8/p4k2/8/8/8/8/P4KP1/8 w - - 0 1"}]},
+  {id:"b-tour", name:"Finales de tours", d:"Lucena, Philidor, la tour active.", items:[
+    {t:"Position de Lucena : faire le pont", fen:"1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"},
+    {t:"Tour sur la 7e rangée", fen:"6k1/1R6/8/8/8/8/5PPP/r5K1 w - - 0 1"},
+    {t:"Tour derrière le pion passé", fen:"8/P5k1/8/8/8/8/5K2/R6r w - - 0 1"},
+    {t:"Défendre avec la tour active", fen:"8/8/4k3/8/3PK3/8/8/r6R b - - 0 1"}]},
+  {id:"b-mineures", name:"Pièces mineures", d:"Fou, cavalier, pions.", items:[
+    {t:"Le fou contre les pions", fen:"8/6k1/8/2B5/8/5K2/7p/8 w - - 0 1"},
+    {t:"Cavalier et pion", fen:"8/8/4k3/8/3NP3/4K3/8/8 w - - 0 1"},
+    {t:"Fou et pion : la bonne case de promotion", fen:"8/8/8/5k2/8/2B5/4P3/4K3 w - - 0 1"}]}
+];
+const FinStore = {
+  sets(){ return store.get("finsets", []); },
+  save(L){ store.set("finsets", L); },
+  add(name, src, items){ const L = this.sets(); const S = {id:"u" + Date.now().toString(36), name, src, items, added:new Date().toISOString()}; L.unshift(S); this.save(L); return S; },
+  remove(id){ this.save(this.sets().filter(x => x.id !== id)); },
+  all(){ return FIN_BASE.map(x => Object.assign({base:true}, x)).concat(this.sets()); },
+  get(id){ return this.all().find(x => x.id === id); },
+  update(S){ const L = this.sets(), i = L.findIndex(x => x.id === S.id); if(i >= 0){ L[i] = S; this.save(L); } }
+};
+const Fin = {
+  board:null, view:"home", tab:"sets", set:null, list:[], k:0, g:null, ex:null, errOnly:false, pick:"wQ", edit:null, busy:false, msg:"", tone:"",
+  init(){
+    Play.startFromFen = FIN_PLAYFEN;
+    this.board = new Board($("fnBoard"), {
+      interactive: () => this.view === "solve" && this.ex && !this.ex.done && !this.busy && this.g && this.g.turn() === this.ex.me,
+      movable: sq => { const p = this.g.get(sq); return !!p && p.color === this.g.turn(); },
+      dests: sq => this.g.moves({square:sq, verbose:true}).map(m => m.to), showDests: () => Play.set.dest,
+      onMove: (f, t, anim) => this.user(f, t, anim),
+      onSquare: sq => { if(this.view !== "edit") return false; this.place(sq); return true; }
+    });
+    const pal = ["wK","wQ","wR","wB","wN","wP","x","bK","bQ","bR","bB","bN","bP"];
+    $("fnPal").innerHTML = pal.map(p => p === "x" ? `<button data-p="x" aria-label="Gomme" title="Gomme">✕</button>` : `<button data-p="${p}" aria-label="${p}" style="background-image:url(${PI[p]})"></button>`).join("");
+    $("fnPal").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.pick = b.dataset.p; this.drawEdit(); };
+    $("fnPanel").onclick = e => this.click(e);
+    $("fnPanel").onchange = e => this.change(e);
+  },
+  enter(){ if(this.view === "solve" && this.ex) this.render(); else if(this.view === "edit") this.drawEdit(); else this.home(); },
+  prog(){ P.fin = P.fin || {}; return P.fin; },
+  res(setId){ const F = this.prog(); return F[setId] = F[setId] || {}; },
+  /* ---------------- accueil ---------------- */
+  home(){
+    this.view = "home"; boardMsg($("fnBoard"), null); $("fnPal").hidden = true; this.board.set(fenToPos(this.homeFen || "8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"), {});
+    const tabs = [["sets", "Exercices"], ["import", "Importer"], ["edit", "Éditeur de position"]];
+    let h = `<div><span class="mk-tag">Coaching</span><h2 style="margin-top:6px">Finales</h2></div>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr)" id="fnTabs">${tabs.map(([k, t]) => `<button data-a="tab" data-v="${k}" aria-pressed="${this.tab === k}">${t}</button>`).join("")}</div>`;
+    if(this.tab === "sets"){
+      h += `<p class="small-note" style="margin:0">Trouve le meilleur coup. <b>Règle des 2 erreurs</b> : à la 1re erreur, un indice ; à la 2e, le logiciel montre le bon coup. Stockfish joue la défense.</p>`;
+      h += FinStore.all().map(S => { const R = this.res(S.id), n = S.items.length, ok = Object.values(R).filter(r => r.r === "ok").length, bad = Object.values(R).filter(r => r.r !== "ok").length, chk = S.items.filter(x => x.check).length;
+        return `<div class="fn-set"><div class="grow"><div class="t">${esc(S.name)}</div><small>${S.base ? esc(S.d) : S.src === "jpg" ? "Photos JPG" : S.src === "pgn" ? "Fichier PGN" : "Mes positions"} · ${n} exercice${n > 1 ? "s" : ""} · ${ok} réussi${ok > 1 ? "s" : ""}${bad ? ` · ${bad} à revoir` : ""}${chk ? ` · <b style="color:#B8860B">${chk} photo${chk > 1 ? "s" : ""} à vérifier</b>` : ""}</small><div class="bar mini" style="margin-top:6px"><i style="width:${n ? ok / n * 100 : 0}%"></i></div></div>
+          <div class="fn-setb"><button class="btn primary small" data-a="open" data-id="${S.id}">S'entraîner</button>${bad ? `<button class="btn ghost small" data-a="openerr" data-id="${S.id}">Rejouer les erreurs (${bad})</button>` : ""}${S.base ? "" : `<button class="btn ghost small" data-a="del" data-id="${S.id}">Supprimer</button>`}</div></div>`; }).join("");
+    }
+    if(this.tab === "import"){
+      h += `<div class="fn-imp"><p class="cx-h">Un fichier PGN de finales</p><p class="small-note" style="margin:0">Chaque partie du fichier devient un exercice : la position de départ (balise FEN) et la suite des coups (la solution).</p>
+        <label class="btn primary small" style="cursor:pointer">Choisir un fichier .pgn<input type="file" id="fnPgn" accept=".pgn,.txt" hidden></label>
+        <details><summary class="label" style="cursor:pointer">Ou coller le texte PGN</summary><textarea id="fnPgnTxt" rows="4" style="width:100%;margin-top:6px"></textarea><button class="btn ghost small" data-a="pgnpaste">Importer le texte</button></details></div>
+        <div class="fn-imp"><p class="cx-h">Des photos de diagrammes (.jpg, .png)</p><p class="small-note" style="margin:0">Choisis une ou plusieurs photos, ou tout un dossier. Le logiciel reconnaît les pièces ; tu vérifies chaque position dans l'éditeur avant de jouer. Plus tu corriges, plus il reconnaît bien les diagrammes du même livre.</p>
+        <div class="btnrow"><label class="btn primary small" style="cursor:pointer">Choisir des photos<input type="file" id="fnJpg" accept="image/*" multiple hidden></label><label class="btn ghost small" style="cursor:pointer">Choisir un dossier<input type="file" id="fnDir" webkitdirectory multiple hidden></label></div>
+        <label class="small-note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fnJpgBlack"> Les Noirs sont en bas sur les photos</label></div>
+        <p class="err" id="fnErr">${esc(this.err || "")}</p>`;
+    }
+    if(this.tab === "edit"){ this.openEdit(); return; }
+    $("fnPanel").innerHTML = h;
+    if(this.tab === "import"){ $("fnPgn").onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => this.importPgn(f.name.replace(/\.(pgn|txt)$/i, ""), String(r.result)); r.readAsText(f); e.target.value = ""; };
+      const imgs = e => { const fs = [...e.target.files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name)); if(fs.length) FinJpg.importFiles(fs, $("fnJpgBlack").checked); e.target.value = ""; };
+      $("fnJpg").onchange = imgs; $("fnDir").onchange = imgs; }
+  },
+  importPgn(name, text){
+    this.err = ""; let games = []; try{ games = parsePGN(text); }catch(e){}
+    const items = games.map((gm, i) => { const sol = []; let n = gm.root; while(n.children && n.children.length){ n = n.children[0]; sol.push(n.uci); } const h = gm.headers || {};
+      return {t:h.Event && h.Event !== "?" ? h.Event + (games.length > 1 ? ` (${i + 1})` : "") : `Exercice ${i + 1}`, fen:gm.root.fen, sol:sol.length ? sol : null}; }).filter(x => x.fen);
+    if(!items.length){ this.err = "Ce fichier ne contient aucune partie lisible."; this.home(); return; }
+    const S = FinStore.add(name || "Mes finales PGN", "pgn", items); Track.ev("Finales", `Import PGN « ${S.name} » : ${items.length} exercice${items.length > 1 ? "s" : ""}`, "info");
+    this.tab = "sets"; this.home();
+  },
+  click(e){
+    const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a;
+    if(a === "tab"){ this.tab = b.dataset.v; this.err = ""; this.home(); return; }
+    if(a === "open" || a === "openerr"){ this.openSet(b.dataset.id, a === "openerr"); return; }
+    if(a === "del"){ if(b.dataset.c){ FinStore.remove(b.dataset.id); this.home(); } else { b.dataset.c = 1; b.textContent = "Confirmer"; } return; }
+    if(a === "pgnpaste"){ this.importPgn("Finales collées", $("fnPgnTxt").value); return; }
+    if(a === "back"){ this.stopAll(); this.home(); return; }
+    if(a === "hint"){ this.hint(); return; }
+    if(a === "sol"){ this.showSol(); return; }
+    if(a === "restart"){ this.load(this.k); return; }
+    if(a === "flip"){ this.board.orient = this.board.orient === "w" ? "b" : "w"; this.draw(); return; }
+    if(a === "prev"){ if(this.k > 0) this.load(this.k - 1); return; }
+    if(a === "next"){ if(this.k < this.list.length - 1) this.load(this.k + 1); else this.summary(); return; }
+    if(a === "erronly"){ this.errOnly = !this.errOnly; this.buildList(); this.load(0); return; }
+    if(a === "playai"){ const fen = this.g.fen(); this.stopAll(); location.hash = "#jouer"; Play.startFromFen(fen, this.ex ? this.ex.me : new Chess(fen).turn(), "Finale : " + (this.ex ? this.ex.t : "position")); return; }
+    if(a === "verify"){ this.openEdit(this.cur(), this.set.id, this.list[this.k]); return; }
+    /* éditeur */
+    if(a === "ed-start"){ this.edit.pos = fenToPos(START_FEN); this.edit.turn = "w"; this.drawEdit(); return; }
+    if(a === "ed-clear"){ this.edit.pos = {}; this.drawEdit(); return; }
+    if(a === "ed-kings"){ this.edit.pos = {e1:"wK", e8:"bK"}; this.drawEdit(); return; }
+    if(a === "ed-turn"){ this.edit.turn = b.dataset.v; this.drawEdit(); return; }
+    if(a === "ed-flip"){ this.board.orient = this.board.orient === "w" ? "b" : "w"; this.drawEdit(); return; }
+    if(a === "ed-fen"){ const t = ($("fnFen").value || "").trim(); const g = new Chess(); if(!t || !g.load(t)){ this.edit.err = "Cette position (FEN) n'est pas valide."; this.drawEdit(); return; } this.edit.pos = fenToPos(g.fen()); this.edit.turn = g.turn(); this.edit.err = ""; this.drawEdit(); return; }
+    if(a === "ed-play" || a === "ed-ex" || a === "ed-an" || a === "ed-ok"){ const fen = this.editFen(); if(!fen) return this.drawEdit();
+      if(a === "ed-play"){ location.hash = "#jouer"; Play.startFromFen(fen, new Chess(fen).turn(), "Position de l'éditeur"); return; }
+      if(a === "ed-an"){ Scan.loadFen(fen, this.board.orient); location.hash = "#analyser"; return; }
+      if(a === "ed-ok"){ const E = this.edit, S = FinStore.get(E.setId); if(S && !S.base){ const it = S.items[E.idx]; it.fen = fen; it.check = false; if(E.learn) FinJpg.learn(E.learn, fen, it.flip); delete it.cells; FinStore.update(S); Track.ev("Finales", `Photo vérifiée : ${it.t}`, "ok"); this.openSet(S.id, false, E.idx); } return; }
+      let S = FinStore.sets().find(x => x.id === "u-mine"); const L = FinStore.sets();
+      if(!S){ S = {id:"u-mine", name:"Mes positions", src:"edit", items:[], added:new Date().toISOString()}; L.unshift(S); }
+      else S = L.find(x => x.id === "u-mine");
+      S.items.push({t:`Ma position ${S.items.length + 1}`, fen}); FinStore.save(L); Track.ev("Finales", "Exercice créé depuis l'éditeur", "info"); this.openSet("u-mine", false, S.items.length - 1); return; }
+  },
+  change(e){},
+  /* ---------------- éditeur de position ---------------- */
+  openEdit(fen, setId, idx){
+    this.stopAll(); this.view = "edit"; const g = new Chess(); if(fen) g.load(fen);
+    const it = setId ? (FinStore.get(setId) || {items:[]}).items[idx] : null;
+    this.edit = {pos:fen ? fenToPos(fen) : (this.edit && this.edit.pos) || fenToPos(START_FEN), turn:fen ? (fen.split(" ")[1] || "w") : (this.edit && this.edit.turn) || "w", setId:setId || null, idx, img:it && it.img, learn:it && it.cells ? it.cells : null, err:""};
+    if(it && it.flip) this.board.orient = "b"; $("fnPal").hidden = false; this.drawEdit();
+  },
+  place(sq){ const E = this.edit; if(!E) return; if(this.pick === "x" || E.pos[sq] === this.pick) delete E.pos[sq]; else { if(this.pick[1] === "K") for(const s in E.pos) if(E.pos[s] === this.pick) delete E.pos[s]; E.pos[sq] = this.pick; } this.drawEdit(); },
+  editFen(){
+    const E = this.edit, rows = []; for(let r = 8; r >= 1; r--){ let row = "", n = 0; for(const f of "abcdefgh"){ const p = E.pos[f + r]; if(!p){ n++; continue; } if(n){ row += n; n = 0; } row += p[0] === "w" ? p[1] : p[1].toLowerCase(); } if(n) row += n; rows.push(row); }
+    const kc = c => Object.values(E.pos).filter(p => p === c + "K").length;
+    if(kc("w") !== 1 || kc("b") !== 1){ E.err = "Il faut exactement un roi blanc et un roi noir."; return null; }
+    if(Object.entries(E.pos).some(([s, p]) => p[1] === "P" && (s[1] === "1" || s[1] === "8"))){ E.err = "Un pion ne peut pas être sur la 1re ou la 8e rangée."; return null; }
+    let cs = ""; if(E.pos.e1 === "wK"){ if(E.pos.h1 === "wR") cs += "K"; if(E.pos.a1 === "wR") cs += "Q"; } if(E.pos.e8 === "bK"){ if(E.pos.h8 === "bR") cs += "k"; if(E.pos.a8 === "bR") cs += "q"; }
+    const fen = rows.join("/") + " " + E.turn + " " + (cs || "-") + " - 0 1", g = new Chess();
+    if(!g.load(fen)){ E.err = "Cette position n'est pas possible aux échecs."; return null; }
+    const g2 = new Chess(fen.replace(" " + E.turn + " ", " " + (E.turn === "w" ? "b" : "w") + " ")); if(g2.in_check()){ E.err = `Le roi ${E.turn === "w" ? "noir" : "blanc"} est en échec alors que c'est aux ${E.turn === "w" ? "Blancs" : "Noirs"} de jouer : impossible.`; return null; }
+    E.err = ""; return fen;
+  },
+  drawEdit(){
+    const E = this.edit; if(!E) return; this.board.set(E.pos, {});
+    $("fnPal").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === this.pick));
+    const fix = !!E.setId;
+    let h = `<button class="back" data-a="back">← Retour aux finales</button><div><span class="mk-tag">${fix ? "Vérifier la photo" : "Éditeur"}</span><h2 style="margin-top:6px">${fix ? "Vérifie la position" : "Éditeur de position"}</h2></div>`;
+    if(E.img) h += `<div class="fn-photo"><img src="${E.img}" alt="Photo du diagramme"><p class="small-note" style="margin:0">Compare avec la photo. Corrige les cases fausses : choisis une pièce sous l'échiquier puis clique sur la case (✕ = effacer).</p></div>`;
+    else h += `<p class="small-note" style="margin:0">Choisis une pièce sous l'échiquier, puis clique sur une case. Clique à nouveau pour l'enlever. ✕ = gomme.</p>`;
+    h += `<div class="btnrow small3"><button class="btn ghost small" data-a="ed-start">Position de départ</button><button class="btn ghost small" data-a="ed-clear">Vider</button><button class="btn ghost small" data-a="ed-kings">Rois seuls</button><button class="btn ghost small" data-a="ed-flip">Tourner</button></div>
+      <div><p class="label">Trait</p><div class="seg" style="grid-template-columns:1fr 1fr"><button data-a="ed-turn" data-v="w" aria-pressed="${E.turn === "w"}">Aux Blancs</button><button data-a="ed-turn" data-v="b" aria-pressed="${E.turn === "b"}">Aux Noirs</button></div></div>
+      <details><summary class="label" style="cursor:pointer">Charger une position (FEN)</summary><div class="field" style="margin-top:6px"><textarea id="fnFen" rows="2" placeholder="8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"></textarea></div><button class="btn ghost small" data-a="ed-fen">Charger</button></details>
+      <p class="err">${esc(E.err || "")}</p>`;
+    h += fix ? `<button class="btn primary" data-a="ed-ok">✔ Valider la position et jouer l'exercice</button>`
+      : `<button class="btn primary" data-a="ed-play">✔ Valider et jouer contre l'ordinateur</button><button class="btn ghost" data-a="ed-ex">Créer un exercice de finale</button><button class="btn ghost" data-a="ed-an">Analyser cette position</button>`;
+    $("fnPanel").innerHTML = h;
+  },
+  /* ---------------- résoudre ---------------- */
+  openSet(id, errOnly, at){ const S = FinStore.get(id); if(!S) return; this.set = S; this.errOnly = !!errOnly; this.buildList(); this.t0 = Date.now(); this.sres = {}; Track.ev("Finales", `Ouvre « ${S.name} »${errOnly ? " (erreurs seulement)" : ""}`, "info");
+    let k = 0; if(at !== undefined){ k = this.list.indexOf(at); if(k < 0){ this.errOnly = false; this.buildList(); k = Math.max(0, this.list.indexOf(at)); } } this.load(k); },
+  buildList(){ const R = this.res(this.set.id); this.list = this.set.items.map((_, i) => i).filter(i => !this.errOnly || (R[i] && R[i].r !== "ok")); if(!this.list.length){ this.errOnly = false; this.list = this.set.items.map((_, i) => i); } },
+  cur(){ return this.set.items[this.list[this.k]].fen; },
+  stopAll(){ this.tok = (this.tok || 0) + 1; clearTimeout(this.timer); this.busy = false; boardMsg($("fnBoard"), null); },
+  async load(k){
+    this.stopAll(); this.view = "solve"; $("fnPal").hidden = true; this.k = k; const it = this.set.items[this.list[k]];
+    if(it.check){ this.openEdit(it.fen, this.set.id, this.list[k]); return; }
+    this.g = new Chess(it.fen); const me = this.g.turn();
+    const other = new Chess(it.fen.replace(" " + me + " ", " " + (me === "w" ? "b" : "w") + " ")); if(!this.g.load(it.fen) || other.in_check()){ this.ex = {t:it.t, me, done:true, errors:0, hints:0}; this.msg = "Cette position n'est pas possible aux échecs (le roi qui n'a pas le trait est en échec). Corrige-la dans l'éditeur."; this.tone = "bad"; this.render(); return; }
+    this.ex = {t:it.t, me, sol:it.sol ? it.sol.slice() : null, onSol:true, ply:0, errors:0, wrong:0, hints:0, fail:false, done:false, goal:null, need:0, made:0, t0:Date.now(), best:null};
+    this.board.orient = me; this.msg = "Le moteur prépare l'exercice…"; this.tone = ""; this.render();
+    const tok = this.tok, A = await getAN().analyse(it.fen, {multipv:2, movetime:900, depth:18}); if(tok !== this.tok) return;
+    const L = A && A.lines[0], sgn = me === "w" ? 1 : -1, cp = L ? sgn * L.w : 0, mate = L && L.mate !== null ? sgn * L.mate : null;
+    const E = this.ex; E.best = A;
+    if(mate !== null && mate > 0){ E.goal = "mate"; E.need = mate; E.label = `Mat en ${mate}`; }
+    else if(cp >= 250){ E.goal = "win"; E.need = it.sol ? Math.ceil(it.sol.length / 2) : 6; E.label = "Gagner"; }
+    else if(cp > -250){ E.goal = "draw"; E.need = it.sol ? Math.ceil(it.sol.length / 2) : 5; E.label = "Faire nulle"; }
+    else { E.goal = "hold"; E.need = it.sol ? Math.ceil(it.sol.length / 2) : 5; E.label = "Résister au mieux"; }
+    if(it.sol && E.goal !== "mate") E.need = Math.max(1, Math.ceil(it.sol.length / 2));
+    this.msg = `À toi de jouer (${me === "w" ? "Blancs" : "Noirs"}) : ${E.label === "Gagner" ? `gagne — joue ${E.need} bons coups de suite` : E.label === "Faire nulle" ? `fais nulle — joue ${E.need} bons coups de suite` : E.label}. 2 essais par coup.`; this.render();
+  },
+  score(){ const R = this.res(this.set.id); let s = 0, n = 0; this.list.forEach(i => { if(R[i]){ n++; s += R[i].r === "ok" ? 3 : R[i].r === "ok1" ? 2 : 0; } }); return {s, max:this.list.length * 3, n}; },
+  render(anim){
+    const E = this.ex, g = this.g; if(!E || !g) return;
+    let arrows = [], marks = {}; if(E.hintSq) marks[E.hintSq] = {c:"#F5C542", k:"fill"}; if(E.arrow) arrows = [[E.arrow.slice(0, 2), E.arrow.slice(2, 4), "#15781B", .22]];
+    const last = E.last ? [E.last.slice(0, 2), E.last.slice(2, 4)] : null;
+    this.board.set(fenToPos(g.fen()), {last, bad:E.bad, arrows, marks, check:g.in_check() ? kingSq(g.fen(), g.turn()) : null}, anim);
+    const sc = this.score(), R = this.res(this.set.id), nerr = this.set.items.filter((_, i) => R[i] && R[i].r !== "ok").length, sec = Math.round((Date.now() - (this.t0 || Date.now())) / 1000);
+    $("fnPanel").innerHTML = `<button class="back" data-a="back">← Retour aux finales</button>
+      <div><p class="label">${esc(this.set.name)} · exercice ${this.k + 1} / ${this.list.length}${this.errOnly ? " · erreurs seulement" : ""}</p><h2>${esc(E.t)}</h2>
+      <div class="fn-tags"><span class="tag">${E.me === "w" ? "Trait aux Blancs" : "Trait aux Noirs"}</span>${E.label ? `<span class="tag goal">${E.label}</span>` : ""}${E.goal && E.goal !== "mate" ? `<span class="tag">${E.made} / ${E.need} coups</span>` : ""}</div></div>
+      <div class="rp-kpi"><div><b>${sc.s} / ${sc.max}</b><small>Score</small></div><div><b>${E.errors}</b><small>Erreurs (exo)</small></div><div><b>${E.hints}</b><small>Indices</small></div><div><b>${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}</b><small>Temps</small></div></div>
+      <div class="status ${this.tone}" style="border:0;padding:0">${esc(this.msg)}</div>
+      <div class="btnrow"><button class="btn ghost small" data-a="hint" ${E.done ? "disabled" : ""}>💡 Indice</button><button class="btn ghost small" data-a="sol" ${E.done ? "disabled" : ""}>👁 Voir la solution</button><button class="btn ghost small" data-a="restart">↻ Recommencer</button><button class="btn ghost small" data-a="flip">⇅ Retourner</button></div>
+      <div class="btnrow"><button class="btn ghost" data-a="prev" ${this.k ? "" : "disabled"}>« Précédent</button><button class="btn primary" data-a="next">${this.k < this.list.length - 1 ? "Suivant »" : "Terminer la série"}</button></div>
+      ${nerr ? `<button class="btn ghost" data-a="erronly">${this.errOnly ? "Revenir à tous les exercices" : `Rejouer uniquement les erreurs (${nerr})`}</button>` : ""}
+      <button class="btn ghost" data-a="playai">Jouer cette position contre l'ordinateur</button>
+      ${this.set.src === "jpg" ? `<button class="btn ghost" data-a="verify">Corriger la position de la photo</button>` : ""}
+      <div id="fnSum">${this.sumHtml || ""}</div>`;
+  },
+  async judge(u){
+    /* le coup de l'élève est-il bon ? → {ok, best, why} */
+    const E = this.ex, fb = this.g.fen(), me = E.me, sgn = me === "w" ? 1 : -1;
+    if(E.sol && E.onSol && E.sol[E.ply] && (E.sol[E.ply] === u || E.sol[E.ply].slice(0, 4) === u.slice(0, 4))) return {ok:true, sol:true};
+    const B = E.best && E.best.fen === fb ? E.best : await getAN().analyse(fb, {multipv:2, movetime:700, depth:16});
+    const best = B && B.lines[0]; if(!best) return {ok:true};
+    const g = new Chess(fb); g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"});
+    if(g.in_checkmate()) return {ok:true, best:best.pv[0]};
+    if(g.in_draw() || g.in_stalemate()) return {ok:E.goal === "draw" || E.goal === "hold", best:best.pv[0], why:g.in_stalemate() ? "pat : la partie est nulle" : "la partie devient nulle"};
+    if(best.pv[0] === u) return {ok:true, best:u};
+    const A = await getAN().analyse(g.fen(), {multipv:1, movetime:500, depth:15}); const L = A && A.lines[0]; if(!L) return {ok:true};
+    const cpB = sgn * best.w, cpU = sgn * L.w, mB = best.mate !== null ? sgn * best.mate : null, mU = L.mate !== null ? sgn * L.mate : null;
+    if(E.goal === "mate") return {ok:mU !== null && mU > 0 && mU <= (mB || 99) + (mB > 4 ? 2 : 0), best:best.pv[0], why:mU !== null && mU > 0 ? "le mat est plus loin" : "tu perds le mat"};
+    if(E.goal === "win") return {ok:(mU !== null && mU > 0) || (cpU >= 200 && winPct(cpU) >= winPct(Math.min(cpB, 1000)) - 6), best:best.pv[0], why:cpU < 200 ? "le gain s'envole" : "il y avait plus fort"};
+    if(E.goal === "draw") return {ok:cpU > -120 && !(mU !== null && mU < 0), best:best.pv[0], why:"tu vas perdre la finale"};
+    return {ok:winPct(cpU) >= winPct(cpB) - 8, best:best.pv[0], why:"tu perds plus vite"};
+  },
+  async user(f, t){
+    const E = this.ex; if(!E || E.done || this.busy) return;
+    const m0 = new Chess(this.g.fen()).move({from:f, to:t, promotion:"q"}); if(!m0) return; const u = m0.from + m0.to + (m0.promotion || "");
+    this.busy = true; E.bad = null; E.arrow = null; const tok = this.tok;
+    this.board.set(Object.assign(fenToPos(this.g.fen()), {}), {last:[f, t]}); const J = await this.judge(u); if(tok !== this.tok) return; this.busy = false;
+    if(J.ok){ boardMsg($("fnBoard"), null); this.play(u, J.sol); return; }
+    E.errors++; E.wrong++; E.bad = [f, t]; sound("capture"); const bm = J.best ? uciToMove(this.g.fen(), J.best) : null, bs = bm ? frSan(bm.san) : "";
+    if(E.wrong === 1){ E.hintSq = J.best ? J.best.slice(0, 2) : null; this.tone = "warn"; this.msg = `Erreur 1/2 : ${frSan(m0.san)} n'est pas bon (${J.why || "il y a mieux"}). Indice : la pièce à jouer est éclairée.`;
+      boardMsg($("fnBoard"), {tone:"warn", low:true, title:`Erreur 1/2 : ${frSan(m0.san)} n'est pas le bon coup`, text:`${this.cap(J.why || "il y a mieux")}. Indice : la pièce à jouer est éclairée en jaune. Réessaie !`});
+      Track.ev("Finales", `${E.t} : ${frSan(m0.san)} (${J.why || "pas le meilleur"})`, "erreur 1"); this.render(); setTimeout(() => { if(this.ex === E){ E.bad = null; this.render(); } }, 900); return; }
+    E.fail = true; E.hintSq = null; E.arrow = J.best; this.tone = "bad"; this.msg = `Erreur 2/2 : le bon coup était ${bs}.`; this.busy = true;
+    Track.ev("Finales", `${E.t} : ${frSan(m0.san)} au lieu de ${bs}`, "erreur 2 - auto-corrigé"); this.render();
+    boardMsg($("fnBoard"), {tone:"bad", low:true, title:`Erreur 2/2 : le bon coup était ${bs}`, text:`Regarde la flèche verte. ${this.cap(J.why || "il y avait mieux")} avec ${frSan(m0.san)}. Le logiciel joue le bon coup pour toi ; continue ensuite l'exercice.`, btn:"J'ai compris", onOk:() => { this.busy = false; if(this.ex === E && J.best) this.play(J.best, false); }});
+  },
+  cap(t){ return t ? t[0].toUpperCase() + t.slice(1) : t; },
+  async play(u, onSol){
+    const E = this.ex, m = this.g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); if(!m) return;
+    if(!onSol) E.onSol = false; E.ply++; E.made++; E.wrong = 0; E.hintSq = null; E.arrow = null; E.last = u; sound(m.captured ? "capture" : "move");
+    Track.ev("Finales", `${E.t} : ${frSan(m.san)}`, "ok");
+    if(this.g.game_over() || (E.goal !== "mate" && E.made >= E.need)) return this.finish();
+    this.tone = ""; this.msg = "L'adversaire réfléchit…"; this.busy = true; this.render({from:u.slice(0, 2), to:u.slice(2, 4)});
+    const tok = this.tok; let r = null;
+    if(E.sol && E.onSol && E.sol[E.ply]) r = E.sol[E.ply];
+    else { const A = await getAN().analyse(this.g.fen(), {multipv:1, movetime:600, depth:16}); if(tok !== this.tok) return; r = A && A.lines[0] ? A.lines[0].pv[0] : null; }
+    if(tok !== this.tok) return;
+    if(!r){ this.busy = false; return this.finish(); }
+    await new Promise(res => this.timer = setTimeout(res, 350)); if(tok !== this.tok) return;
+    const m2 = this.g.move({from:r.slice(0, 2), to:r.slice(2, 4), promotion:r[4] || "q"}); E.ply++; E.last = r; sound(m2 && m2.captured ? "capture" : "move");
+    E.best = await getAN().analyse(this.g.fen(), {multipv:2, movetime:700, depth:16}); if(tok !== this.tok) return; this.busy = false;
+    if(this.g.game_over()) return this.finish();
+    this.msg = `${m2 ? frSan(m2.san) : "L'adversaire a joué"}. À toi : trouve le meilleur coup${E.goal !== "mate" ? ` (${E.made} / ${E.need})` : ""}.`; this.render({from:r.slice(0, 2), to:r.slice(2, 4)});
+  },
+  finish(){
+    const E = this.ex; E.done = true; this.busy = false; const g = this.g, mated = g.in_checkmate() && g.turn() !== E.me;
+    const lost = g.in_checkmate() && g.turn() === E.me;
+    const r = E.fail || lost ? "fail" : E.errors || E.hints ? "ok1" : "ok", R = this.res(this.set.id), i = this.list[this.k];
+    const ms = Date.now() - E.t0; if(!isT()){ const o = R[i]; R[i] = {r:o && o.r === "ok" && r !== "ok" ? "ok1" : r, e:E.errors, t:Math.round(ms / 1000), d:new Date().toISOString(), n:((o && o.n) || 0) + 1}; save(); }
+    const res = r === "ok" ? "Réussi sans erreur" : r === "ok1" ? `Réussi (${E.errors} erreur${E.errors > 1 ? "s" : ""}${E.hints ? `, ${E.hints} indice${E.hints > 1 ? "s" : ""}` : ""})` : "Échoué / auto-complété (2 erreurs)";
+    Track.res({module:"Finales", item:E.t, source:this.set.name, camp:E.me === "w" ? "Blancs" : "Noirs", result:res, errors:E.errors, moves:E.made, ms, score:r === "ok" ? 100 : r === "ok1" ? 67 : 0});
+    this.tone = r === "fail" ? "bad" : "good"; this.msg = `${mated ? "Échec et mat ! " : ""}${res}.`;
+    boardMsg($("fnBoard"), {tone:r === "fail" ? "bad" : "ok", title:mated ? "Échec et mat !" : r === "fail" ? "Exercice à revoir" : "Bravo, exercice réussi !", text:`${res}. ${this.k < this.list.length - 1 ? "Passe à l'exercice suivant." : "C'était le dernier exercice de la série."}`, btn:this.k < this.list.length - 1 ? "Exercice suivant" : "Voir le bilan", onOk:() => this.k < this.list.length - 1 ? this.load(this.k + 1) : this.summary()});
+    sound("notify"); this.render();
+  },
+  hint(){ const E = this.ex; if(!E || E.done || !E.best || !E.best.lines[0]) return; E.hints++; const u = E.best.lines[0].pv[0]; if(E.hintSq === u.slice(0, 2)){ E.arrow = u; this.msg = "Indice 2 : la flèche montre le bon coup."; } else { E.hintSq = u.slice(0, 2); this.msg = "Indice : la pièce à jouer est éclairée en jaune."; } this.tone = "warn"; Track.ev("Finales", `${E.t} : indice`, "indice"); this.render(); },
+  async showSol(){
+    const E = this.ex; if(!E || E.done) return; E.fail = true; E.done = true; this.busy = true; const tok = this.tok; Track.ev("Finales", `${E.t} : solution affichée`, "vu");
+    this.msg = "Solution : regarde bien les coups."; this.tone = ""; this.render();
+    let line = E.sol && E.onSol ? E.sol.slice(E.ply) : null;
+    if(!line){ const A = await getAN().analyse(this.g.fen(), {multipv:1, movetime:1200, depth:18}); if(tok !== this.tok) return; line = A && A.lines[0] ? A.lines[0].pv.slice(0, Math.min(12, (E.need - E.made) * 2 || 8)) : []; }
+    for(const u of line){ await new Promise(r => this.timer = setTimeout(r, 900)); if(tok !== this.tok) return; const m = this.g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); if(!m) break; E.last = u; sound(m.captured ? "capture" : "move"); this.render({from:u.slice(0, 2), to:u.slice(2, 4)}); }
+    this.busy = false; E.done = false; this.finish();
+  },
+  summary(){
+    this.stopAll(); const R = this.res(this.set.id), rows = this.list.map(i => [i, R[i]]), sc = this.score(), sec = Math.round((Date.now() - this.t0) / 1000);
+    const ok = rows.filter(([, r]) => r && r.r === "ok").length, bad = rows.filter(([, r]) => r && r.r !== "ok").length;
+    Track.ev("Finales", `Série « ${this.set.name} » terminée : ${ok} / ${rows.length} réussis sans erreur`, ok === rows.length ? "ok" : "à revoir");
+    this.sumHtml = `<div class="result ${bad ? "fail" : "win"}"><h3>Bilan : ${sc.s} / ${sc.max} points</h3><div style="color:var(--muted)">${ok} réussi${ok > 1 ? "s" : ""} sans erreur · ${bad} à revoir · ${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, "0")} s</div></div>
+      <table class="rp-sum"><thead><tr><th>N°</th><th>Exercice</th><th>Résultat</th><th>Err.</th><th>Temps</th></tr></thead><tbody>${rows.map(([i, r]) => `<tr><td>${i + 1}</td><td>${esc(this.set.items[i].t)}</td><td>${r ? (r.r === "ok" ? "✓ réussi" : r.r === "ok1" ? "≈ avec erreurs" : "✗ échoué") : "–"}</td><td>${r ? r.e : "–"}</td><td>${r ? r.t + " s" : "–"}</td></tr>`).join("")}</tbody></table>`;
+    this.render();
+  }
+};
+const FIN_PLAYFEN = function(fen, me, label){
+  this.set.opp = "ai"; this.set.col = me; this.syncSetup(); this.newGame(true);
+  this.g.load(fen); this.fens = [this.g.fen()]; this.hist = []; this.ply = 0; this.startFen = fen; this.armed = true; this.me = me; this.board.orient = me;
+  Gd.begin(null); this.layout(); this.render(); if(label) this.status(label + " · à toi de jouer.", "good");
+  Track.ev("Jouer", `Partie depuis une position : ${label || fen}`, "info");
+  if(this.g.turn() !== this.me) this.ai();
+};
+/* ---------- Lecture des photos de diagrammes : comparaison d'images, sans IA ---------- */
+const FinJpg = {
+  N:12,
+  loadImg(src){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); },
+  readFile(f){ return new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsDataURL(f); }); },
+  gray(ctx, w, h){ const d = ctx.getImageData(0, 0, w, h).data, g = new Float32Array(w * h); for(let i = 0; i < w * h; i++) g[i] = .299 * d[4 * i] + .587 * d[4 * i + 1] + .114 * d[4 * i + 2]; return g; },
+  /* trouve le carré de l'échiquier : on enlève les marges de la couleur du fond */
+  boardBox(g, w, h){
+    const bg = [g[0], g[w - 1], g[(h - 1) * w], g[h * w - 1]].sort((a, b) => a - b)[2];
+    const diff = v => Math.abs(v - bg) > 28;
+    const rowF = y => { let n = 0; for(let x = 0; x < w; x++) if(diff(g[y * w + x])) n++; return n / w; }, colF = x => { let n = 0; for(let y = 0; y < h; y++) if(diff(g[y * w + x])) n++; return n / h; };
+    let y0 = 0, y1 = h - 1, x0 = 0, x1 = w - 1; while(y0 < h / 3 && rowF(y0) < .25) y0++; while(y1 > h * 2 / 3 && rowF(y1) < .25) y1--; while(x0 < w / 3 && colF(x0) < .25) x0++; while(x1 > w * 2 / 3 && colF(x1) < .25) x1--;
+    let bw = x1 - x0 + 1, bh = y1 - y0 + 1; const s = Math.min(bw, bh); x0 += Math.floor((bw - s) / 2); y0 += Math.floor((bh - s) / 2);
+    return {x:x0, y:y0, s};
+  },
+  cellVec(ctx, x, y, s){
+    const N = this.N, c = document.createElement("canvas"); c.width = N; c.height = N; const cx = c.getContext("2d"); const m = s * .08;
+    cx.drawImage(ctx.canvas, x + m, y + m, s - 2 * m, s - 2 * m, 0, 0, N, N); const g = this.gray(cx, N, N);
+    return Array.from(g, v => Math.round(v));
+  },
+  norm(v){ const n = v.length; let mu = 0; for(const x of v) mu += x; mu /= n; let sd = 0; const o = v.map(x => x - mu); for(const x of o) sd += x * x; sd = Math.sqrt(sd / n) || 1; return {o:o.map(x => x / sd), sd, mu}; },
+  sim(a, b){ let s = 0; for(let i = 0; i < a.length; i++) s += a[i] * b[i]; return s / a.length; },
+  async baseTpl(){
+    if(this._base) return this._base; const out = [], N = this.N * 4;
+    for(const p of ["wK","wQ","wR","wB","wN","wP","bK","bQ","bR","bB","bN","bP"]){ const im = await this.loadImg(PI[p]); for(const par of [0, 1]){
+      const c = document.createElement("canvas"); c.width = N; c.height = N; const cx = c.getContext("2d"); cx.fillStyle = par ? "#B0B0B0" : "#FFFFFF"; cx.fillRect(0, 0, N, N); cx.drawImage(im, 0, 0, N, N);
+      out.push({p, par, v:this.cellVec(cx, 0, 0, N), base:true}); } }
+    return this._base = out;
+  },
+  async recognize(dataUrl, blackBottom){
+    const im = await this.loadImg(dataUrl), W = Math.min(800, im.width), H = Math.round(im.height * W / im.width);
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d"); ctx.drawImage(im, 0, 0, W, H);
+    const B = this.boardBox(this.gray(ctx, W, H), W, H), cs = B.s / 8, cells = [];
+    for(let r = 0; r < 8; r++) for(let f = 0; f < 8; f++) cells.push(this.cellVec(ctx, B.x + f * cs, B.y + r * cs, cs));
+    const T = (await this.baseTpl()).concat(store.get("finTpl", [])).map(t => Object.assign({n:this.norm(t.v)}, t));
+    /* case vide : peu de contraste par rapport aux cases de même couleur */
+    const N = cells.map(v => this.norm(v)), sds = N.map(x => x.sd), par = i => ((i >> 3) + (i & 7)) % 2;
+    const med = k => { const a = sds.filter((_, i) => par(i) === k).sort((x, y) => x - y); return a[Math.floor(a.length * .3)] || 0; }, md = [med(0), med(1)];
+    const pos = {}, kingBest = {wK:null, bK:null};
+    cells.forEach((v, i) => {
+      const r = i >> 3, f = i & 7, sq = blackBottom ? "abcdefgh"[7 - f] + (r + 1) : "abcdefgh"[f] + (8 - r);
+      const learnedEmpty = T.filter(t => t.p === "e" && t.par === par(i)).map(t => this.sim(N[i].o, t.n.o)); const eSim = learnedEmpty.length ? Math.max(...learnedEmpty) : -1;
+      if(N[i].sd < md[par(i)] + 12 && eSim < .85) return; if(eSim >= .85 && N[i].sd < md[par(i)] + 30) return;
+      let best = null, bs = -9; for(const t of T){ if(t.p === "e") continue; const s = this.sim(N[i].o, t.n.o) + (t.base ? 0 : .06); if(s > bs){ bs = s; best = t; } }
+      if(!best) return;
+      /* couleur de la pièce : clair ou foncé au centre de la case */
+      const ctr = v.filter((_, k) => { const x = k % this.N, y = Math.floor(k / this.N); return x > 3 && x < 8 && y > 3 && y < 9; }), mean = ctr.reduce((a, b) => a + b, 0) / ctr.length;
+      let p = best.p; if(best.base){ const col = mean < 110 ? "b" : "w"; p = col + p[1]; }
+      pos[sq] = p; if(p[1] === "K"){ const k = p; if(!kingBest[k] || bs > kingBest[k].s) kingBest[k] = {sq, s:bs}; }
+    });
+    for(const k of ["wK", "bK"]) for(const sq in pos) if(pos[sq] === k && kingBest[k] && kingBest[k].sq !== sq) pos[sq] = k[0] + "Q";
+    return {pos, cells, blackBottom};
+  },
+  learn(cells, fen, flip){
+    if(!cells) return; const pos = fenToPos(fen), T = store.get("finTpl", []);
+    cells.forEach((v, i) => { const r = i >> 3, f = i & 7, sq = flip ? "abcdefgh"[7 - f] + (r + 1) : "abcdefgh"[f] + (8 - r), p = pos[sq] || "e", par = (r + f) % 2; T.push({p, par, v}); });
+    while(T.length > 640) T.shift(); store.set("finTpl", T);
+  },
+  thumb(dataUrl){ return this.loadImg(dataUrl).then(im => { const W = Math.min(360, im.width), c = document.createElement("canvas"); c.width = W; c.height = Math.round(im.height * W / im.width); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .7); }); },
+  async importFiles(files, blackBottom){
+    Fin.err = `Lecture de ${files.length} photo${files.length > 1 ? "s" : ""}…`; Fin.home();
+    const items = [];
+    for(const f of files.slice(0, 60)){
+      try{ const url = await this.readFile(f), R = await this.recognize(url, blackBottom), th = await this.thumb(url);
+        const rows = []; for(let r = 8; r >= 1; r--){ let row = "", n = 0; for(const fl of "abcdefgh"){ const p = R.pos[fl + r]; if(!p){ n++; continue; } if(n){ row += n; n = 0; } row += p[0] === "w" ? p[1] : p[1].toLowerCase(); } if(n) row += n; rows.push(row); }
+        items.push({t:f.name.replace(/\.[a-z0-9]+$/i, ""), fen:rows.join("/") + " w - - 0 1", check:true, img:th, cells:R.cells, flip:blackBottom});
+      }catch(e){ }
+    }
+    if(!items.length){ Fin.err = "Aucune photo n'a pu être lue."; Fin.home(); return; }
+    const S = FinStore.add(`Photos du ${new Date().toLocaleDateString("fr-FR")}`, "jpg", items);
+    Track.ev("Finales", `Import de ${items.length} photo${items.length > 1 ? "s" : ""} de diagrammes`, "info");
+    Fin.err = ""; Fin.tab = "sets"; Fin.openSet(S.id, false, 0);
+  }
+};
+
 /* ---------- Navigation ---------- */
 function navItems(){
   if(!P) return [];
@@ -2121,6 +2492,7 @@ function navItems(){
     {r:"apprendre", t:"Apprendre", open:true},
     {r:"exercices", t:"Exercices", open:s >= 2},
     {r:"ouvertures", t:"Ouvertures", open:true},
+    {r:"finales", t:"Finales", open:true},
     {r:"analyser", t:"Analyser", open:true},
     {r:"etude", t:"Étude", open:true}
   ];
@@ -2923,6 +3295,8 @@ const Scan = {
     $("anFlip").onclick = () => { this.board.orient = this.board.orient === "w" ? "b" : "w"; this.draw(); };
     $("anUndo").onclick = () => { if(!this.stack.length) return; const f = this.stack.pop(); this.g = new Chess(f); this.after(); };
     $("anGo").onclick = () => this.scan();
+    $("anPlayAi").onclick = () => { const fen = this.g.fen(); location.hash = "#jouer"; Play.startFromFen(fen, this.g.turn(), "Position de l'analyse"); };
+    $("anToFin").onclick = () => { const fen = this.g.fen(); Fin.openEdit(fen); location.hash = "#finales"; };
     $("anLoad").onclick = () => this.loadText();
     $("anLoadRev").onclick = () => { const t = $("anIn").value.trim(); const g = new Chess(); if(!t || !g.load_pgn(t)) { $("anErr").textContent = "Collez d'abord une partie complète au format PGN."; return; }
       const h = g.header(); Rev.openRecord({id:"pgn", date:new Date().toISOString(), sans:g.history(), white:h.White || "Blancs", black:h.Black || "Noirs", both:true, color:"w"}, null); };
@@ -5298,7 +5672,7 @@ const Et = {
 };
 
 /* ---------- Routage ---------- */
-const VIEWS = ["compte","jouer","apprendre","exercices","ouvertures","repertoire","analyser","etude","revue","progression","classe"];
+const VIEWS = ["compte","jouer","apprendre","exercices","ouvertures","repertoire","finales","analyser","etude","revue","progression","classe"];
 function route(){
   let r = (location.hash || "").slice(1);
   if(!P) r = "compte";
@@ -5315,6 +5689,8 @@ function route(){
   if(r === "exercices" && gate("exercices")) Puz.enter();
   if(r === "ouvertures"){ $("gate-ouvertures").hidden = true; $("body-ouvertures").hidden = false; OpTabs.show(); }
   if(r === "repertoire") Rp.enter();
+  if(r === "finales") Fin.enter();
+  if(r !== "finales" && typeof Fin !== "undefined") Fin.stopAll();
   if(r === "progression") Prof.render();
   if(r === "classe") Cls.render();
   if(r === "analyser") Scan.enter();
@@ -5330,7 +5706,7 @@ function onLogin(){
 window.addEventListener("hashchange", route);
 Acc.load();
 if(Acc.data.current && Acc.data.users[Acc.data.current]) P = Acc.data.users[Acc.data.current];
-Engine.init(); Play.init(); Scan.init(); Et.init(); Rev.init(); Rp.init(); OpTabs.init(); Gd.init(); Learn.init(); Puz.init(); Op.init(); Cls.init(); Auth.init(); updateMe(); route();
+Engine.init(); Play.init(); Scan.init(); Et.init(); Rev.init(); Rp.init(); Fin.init(); OpTabs.init(); Gd.init(); Learn.init(); Puz.init(); Op.init(); Cls.init(); Auth.init(); updateMe(); route();
 </script>
 
 </body></html>
