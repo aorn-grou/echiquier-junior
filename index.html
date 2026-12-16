@@ -624,6 +624,16 @@ main{max-width:1320px;margin:18px auto 0}
 .rp-path button{border:0;background:transparent;padding:1px 3px;border-radius:4px;cursor:pointer;font-weight:600;font-size:13.5px}
 .rp-path button.cur{background:var(--link);color:#fff}
 .rp-path .num{color:var(--muted)}
+.bmsg{position:absolute;left:8%;right:8%;top:30%;z-index:30;background:rgba(20,24,31,.9);color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);border-left:5px solid #F5C542;font-size:14px;line-height:1.4}.bmsg.low{top:auto;bottom:6%}.bmsg.ok{border-left-color:#30A46C}.bmsg.bad{border-left-color:#E5534B}
+.bmsg b{display:block;font-size:15px;margin-bottom:3px}.bmsg p{margin:2px 0 0}.bmsg .bmsg-ok{margin-top:10px;float:right;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:800;background:#F5C542;color:#1B1F27;cursor:pointer}
+.rp-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rp-kpi div{background:var(--surface-2);border-radius:8px;padding:6px 4px;text-align:center}.rp-kpi b{display:block;font-size:17px}.rp-kpi small{font-size:11px;color:var(--muted)}
+.rp-ser{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}.rp-ser summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--link)}
+.rp-selbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rp-lines{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.rp-lines label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:4px 6px;border-radius:6px;cursor:pointer;border:1px solid transparent}.rp-lines label:hover{border-color:var(--line)}.rp-lines input{margin-top:2px}.rp-lines .st{margin-left:auto;font-weight:800;white-space:nowrap}
+.rp-opts{display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:13px}.rp-opts label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rp-opts select{padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit}
+.seg.mini{display:inline-grid;grid-template-columns:repeat(3,auto);gap:2px}.seg.mini button{padding:3px 8px;font-size:12px}
+.rp-sum{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}.rp-sum th{text-align:left;font-size:10.5px;text-transform:uppercase;color:var(--muted);padding:4px;border-bottom:1px solid var(--line)}.rp-sum td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.rp-rw{margin-top:8px;padding:8px 10px;border-radius:9px;background:#FFF7E6;border:1px solid #F0D49A;font-size:12.5px;color:#5a3d00}.rp-rw b{display:block;margin-bottom:3px}
 .rp-kids{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto}
 .rp-kids button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px;cursor:pointer;text-align:left}
 .rp-kids button:hover{border-color:var(--link)}
@@ -992,9 +1002,18 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     <aside class="card panel">
       <button class="back" id="rpBack">← Retour</button>
       <div><p class="label" id="rpSub"></p><h2 id="rpTitle"></h2></div>
-      <div class="seg" style="grid-template-columns:1fr 1fr" id="rpSide"><button data-v="w" id="rps-w">Je joue les Blancs</button><button data-v="b" id="rps-b">Je joue les Noirs</button></div>
+      <div class="seg" style="grid-template-columns:1fr 1fr 1fr" id="rpSide"><button data-v="w" id="rps-w">Blancs</button><button data-v="b" id="rps-b">Noirs</button><button data-v="both" id="rps-both">Les deux</button></div>
       <div class="seg" style="grid-template-columns:1fr 1fr" id="rpMode"><button data-v="rev" id="rpm-rev">1. Réviser</button><button data-v="train" id="rpm-train">2. M'entraîner</button></div>
       <div><p class="label">Lignes travaillées</p><div class="bar"><i id="rpBar" style="width:0"></i></div><p class="small-note" id="rpProg"></p></div>
+      <div class="rp-kpi" id="rpKpi" hidden></div>
+      <details class="rp-ser" id="rpSer"><summary>Mes lignes à travailler (<span id="rpSelN">0</span> cochées)</summary>
+        <div class="rp-selbar"><button class="btn ghost small" id="rpAll">Tout</button><button class="btn ghost small" id="rpNone">Aucun</button><button class="btn ghost small" id="rpErrSel">Seulement celles à revoir</button></div>
+        <div class="rp-lines" id="rpLines"></div>
+        <div class="rp-opts"><label>Vitesse de lecture <span class="seg mini" id="rpSpeed"><button data-v="2200">Lent</button><button data-v="1300">Normal</button><button data-v="600">Rapide</button></span></label>
+          <label>Répétitions <select id="rpReps"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></label>
+          <label class="chk"><input type="checkbox" id="rpChain" checked> Enchaîner automatiquement les lignes cochées</label></div>
+        <div class="btnrow"><button class="btn ghost" id="rpSerRev">▶ Lire les lignes cochées</button><button class="btn primary" id="rpSerTrain">🎯 M'entraîner sur les lignes cochées</button></div>
+      </details>
       <div class="status" id="rpStatus" style="border:0;padding:0;min-height:0"></div>
       <div id="rpVar" class="label" style="margin:0"></div>
       <div class="rp-path" id="rpPath"></div>
@@ -1004,6 +1023,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <div id="rpResult"></div>
       <div class="btnrow" id="rpRevBtns"><button class="btn ghost" id="rpPlayLine">Lire la ligne</button><button class="btn primary" id="rpGoTrain">M'entraîner sur ces lignes</button></div>
       <div class="btnrow" id="rpTrainBtns" hidden><button class="btn ghost" id="rpRetry">Recommencer la ligne</button><button class="btn primary" id="rpNextLine">Ligne suivante</button></div>
+      <div id="rpRework"></div>
       <button class="btn ghost" id="rpPlayOn">Continuer la partie contre l'ordinateur à partir d'ici</button>
     </aside>
   </div>
@@ -3180,17 +3200,41 @@ const OpTabs = {
 };
 
 /* ---------- RÉPERTOIRE : réviser puis s'entraîner sur toutes les lignes ---------- */
+/* Message sur l'échiquier (même style que l'apprentissage) : titre, texte, bouton « J'ai compris » */
+function boardMsg(host, m){
+  let el = host.querySelector(":scope > .bmsg"); if(!m){ if(el) el.remove(); return; }
+  if(getComputedStyle(host).position === "static") host.style.position = "relative";
+  if(!el){ el = document.createElement("div"); el.className = "bmsg"; host.appendChild(el); }
+  el.className = "bmsg " + (m.tone || "warn") + (m.low ? " low" : "");
+  el.innerHTML = `<b>${m.tone === "ok" ? "✓ " : "💡 "}${esc(m.title || "")}</b>${m.text ? `<p>${esc(m.text)}</p>` : ""}${m.btn ? `<button class="bmsg-ok">${esc(m.btn)}</button>` : ""}`;
+  const b = el.querySelector(".bmsg-ok"); if(b) b.onclick = e => { e.stopPropagation(); el.remove(); if(m.onOk) m.onOk(); };
+}
+/* Suivi d'activité : relayé à l'accompagnement quand une séance est ouverte */
+const Track = {
+  ev(mod, act, st, extra){ try{ if(typeof Acmp !== "undefined") Acmp.ev(mod, act, st, extra); }catch(e){} },
+  res(r){ try{ if(typeof Acmp !== "undefined") Acmp.res(r); }catch(e){} }
+};
 const Rp = {
   root:null, id:"", title:"", side:"w", mode:"rev", cur:null, lines:[], board:null, target:null, errors:0, wrong:0, bad:null, timer:null, big:false, back:"#ouvertures",
+  sel:null, speed:1300, ser:null, hint:null, mv:null,
   init(){
     this.board = new Board($("rpBoard"), {
-      interactive: () => this.mode === "train" && this.cur && this.cur.children.length && new Chess(this.cur.fen).turn() === this.side && !this.lineDone,
+      interactive: () => this.mode === "train" && this.cur && this.cur.children.length && (this.side === "both" || new Chess(this.cur.fen).turn() === this.side) && !this.lineDone && !this.autoFix,
       movable: sq => { const g = new Chess(this.cur.fen), p = g.get(sq); return !!p && p.color === g.turn(); },
       dests: sq => new Chess(this.cur.fen).moves({square:sq, verbose:true}).map(m => m.to), showDests: () => Play.set.dest,
       onMove: (f, t, anim) => this.user(f, t, anim)
     });
     $("rpBack").onclick = () => { this.stop(); location.hash = this.back; };
-    $("rpSide").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.side = b.dataset.v; this.board.orient = this.side; if(this.mode === "train") this.startLine(); else this.render(); };
+    $("rpSide").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.side = b.dataset.v; this.board.orient = this.side === "b" ? "b" : "w"; if(this.mode === "train") this.startLine(); else this.render(); };
+    $("rpSpeed").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.speed = +b.dataset.v; try{ localStorage.setItem("ej_rpspeed", this.speed); }catch(e){} this.renderSel(); };
+    try{ this.speed = +localStorage.getItem("ej_rpspeed") || 1300; }catch(e){}
+    $("rpAll").onclick = () => { this.sel = new Set(this.lines.map((_, i) => i)); this.renderSel(); };
+    $("rpNone").onclick = () => { this.sel = new Set(); this.renderSel(); };
+    $("rpErrSel").onclick = () => { const p = this.progress(); this.sel = new Set(this.lines.map((L, i) => [L, i]).filter(([L]) => !(p[lineKey(L)] && p[lineKey(L)].s >= 3)).map(([, i]) => i)); this.renderSel(); };
+    $("rpLines").onchange = e => { const c = e.target.closest("input[data-i]"); if(!c) return; c.checked ? this.sel.add(+c.dataset.i) : this.sel.delete(+c.dataset.i); this.renderSel(true); };
+    $("rpSerRev").onclick = () => this.serStart("rev");
+    $("rpSerTrain").onclick = () => this.serStart("train");
+    $("rpRework").onclick = e => { const b = e.target.closest("button[data-a]"); if(!b) return; if(b.dataset.a === "errs") this.serStart("train", this.ser ? this.ser.res.filter(r => r.err).map(r => r.li) : []); if(b.dataset.a === "again") this.serStart("train", this.ser ? this.ser.base : null); };
     $("rpMode").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.setMode(b.dataset.v); };
     $("rpGoTrain").onclick = () => this.setMode("train");
     $("rpFirst").onclick = () => this.goto(this.root); $("rpPrev").onclick = () => this.cur.parent && this.goto(this.cur.parent);
@@ -3222,14 +3266,48 @@ const Rp = {
     this.open();
   },
   open(q){
-    this.lines = treeLines(this.root); this.mode = "rev"; this.cur = this.root; this.board.orient = this.side; this.lineDone = false;
+    this.lines = treeLines(this.root); this.mode = "rev"; this.cur = this.root; this.board.orient = this.side === "b" ? "b" : "w"; this.lineDone = false; this.ser = null; $("rpRework").innerHTML = "";
+    this.sel = new Set(this.lines.map((_, i) => i).slice(0, 400)); this.renderSel();
+    Track.ev("Ouvertures", `Ouvre « ${this.title} » (${this.lines.length} lignes)`, "info");
     $("rpTreeBox").hidden = this.big; $("rpTreeBox").open = false;
     location.hash = "#repertoire";
     if(q){ const nq = q.toLowerCase(); let hit = null; (function w(n){ if(hit) return; if(n.names.some(x => x.toLowerCase().includes(nq))) hit = n; else n.children.forEach(w); })(this.root); if(hit) this.cur = hit; }
     this.render();
   },
-  stop(){ clearTimeout(this.timer); this.timer = null; },
-  setMode(m){ this.stop(); if(m === "train" && this.mode !== "train") this.focus = this.cur; this.mode = m; if(m === "train") this.startLine(); else { this.lineDone = false; $("rpResult").innerHTML = ""; this.render(); } },
+  stop(){ clearTimeout(this.timer); this.timer = null; clearTimeout(this.serT); this.serT = null; this.autoFix = false; if($("rpBoard")) boardMsg($("rpBoard"), null); },
+  setMode(m){ this.stop(); if(m === "train" && this.mode !== "train") this.focus = this.cur; this.mode = m; if(m === "train"){ this.ser = null; this.startLine(); } else { this.lineDone = false; this.ser = null; $("rpResult").innerHTML = ""; $("rpRework").innerHTML = ""; this.render(); } },
+  /* ---- la liste des lignes à cocher ---- */
+  lineLabel(L, i){ const P0 = this.lines[i - 1]; let dv = 0; if(P0) while(dv < L.length && dv < P0.length && L[dv] === P0[dv]) dv++; const pre = Math.max(this.prefix || 0, dv - 1), st = Math.max(0, Math.min(pre, L.length - 6)); const s = L.slice(st, st + 8).map((n, k) => { const ply = st + k; return (ply % 2 === 0 ? (ply / 2 + 1) + "." : k === 0 ? Math.ceil(ply / 2) + "…" : "") + frSan(n.san); }).join(" ");
+    const nm = this.nameAt(L[L.length - 1]); return `${nm ? `<b>${esc(nm)}</b> · ` : ""}${st ? "… " : ""}${esc(s)}${L.length > st + 8 ? " …" : ""} <small>(${Math.ceil(L.length / 2)} coups)</small>`; },
+  renderSel(keep){
+    if(!this.lines.length) return; if(!this.sel) this.sel = new Set();
+    let pre = 0; const L0 = this.lines[0]; if(this.lines.length > 1) while(pre < L0.length && this.lines.every(L => L[pre] === L0[pre])) pre++; this.prefix = pre;
+    $("rpSelN").textContent = this.sel.size;
+    $("rpSpeed").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === this.speed));
+    if(keep) return;
+    const p = this.progress();
+    $("rpLines").innerHTML = this.lines.slice(0, 400).map((L, i) => { const r = p[lineKey(L)]; const st = r ? (r.s >= 3 ? '<span class="st" style="color:#15781B">✓ sue</span>' : r.s >= 2 ? '<span class="st" style="color:#B8860B">≈ 1 erreur</span>' : '<span class="st" style="color:#C8463A">✗ à revoir</span>') : '<span class="st" style="color:var(--muted)">nouvelle</span>';
+      return `<label><input type="checkbox" data-i="${i}" ${this.sel.has(i) ? "checked" : ""}><span>Ligne ${i + 1} : ${this.lineLabel(L, i)}</span>${st}</label>`; }).join("") + (this.lines.length > 400 ? `<p class="small-note">Les 400 premières lignes sont affichées.</p>` : "");
+  },
+  /* ---- la série : lire ou s'entraîner sur les lignes cochées, avec répétitions ---- */
+  serStart(kind, only){
+    this.stop(); const base = only && only.length ? only.slice() : [...this.sel].sort((a, b) => a - b);
+    if(!base.length){ this.render(null, "Coche au moins une ligne dans « Mes lignes à travailler »."); $("rpSer").open = true; return; }
+    const reps = kind === "train" ? +$("rpReps").value || 1 : 1, q = []; for(let r = 0; r < reps; r++) base.forEach(i => q.push(i));
+    this.ser = {kind, base, q, i:0, reps, res:[], t0:Date.now(), fails:[], chain:$("rpChain").checked};
+    $("rpSer").open = false; $("rpRework").innerHTML = "";
+    Track.ev("Ouvertures", `${kind === "train" ? "Entraînement" : "Révision"} : ${base.length} ligne${base.length > 1 ? "s" : ""}${reps > 1 ? " × " + reps : ""} (${this.side === "both" ? "les deux camps" : this.side === "w" ? "Blancs" : "Noirs"})`, "info");
+    if(kind === "rev"){ this.mode = "rev"; this.serRevLine(); } else { this.mode = "train"; this.focus = null; this.startLine(this.lines[q[0]]); }
+  },
+  serRevLine(){
+    const S = this.ser; if(!S) return; const L = this.lines[S.q[S.i]]; this.cur = this.root; S.msg = `Révision : ligne ${S.q[S.i] + 1} (${S.i + 1} / ${S.q.length}). Regarde bien chaque coup.`; this.render();
+    let k = 0; const step = () => { if(this.ser !== S || this.mode !== "rev") return; if(k >= L.length){ S.i++; if(S.i < S.q.length && S.chain){ this.serT = setTimeout(() => this.serRevLine(), Math.max(900, this.speed)); } else { S.msg = S.i < S.q.length ? "Ligne lue. Clique « ▶ Lire les lignes cochées » pour continuer." : `Révision terminée : ${S.q.length} ligne${S.q.length > 1 ? "s" : ""} lue${S.q.length > 1 ? "s" : ""}. Passe maintenant à l'entraînement (🎯).`; this.render(); if(S.i >= S.q.length) Track.ev("Ouvertures", `Révision terminée (${S.q.length} lignes)`, "ok"); else { S.base = S.q.slice(S.i); } } return; }
+      this.goto(L[k], true); k++; this.timer = setTimeout(step, this.speed); };
+    this.timer = setTimeout(step, 500);
+  },
+  kpi(){ const S = this.ser, el = $("rpKpi"); if(!S || S.kind !== "train"){ el.hidden = true; return; } el.hidden = false;
+    const pts = S.res.reduce((a, r) => a + r.pts, 0) + (this.lpts || 0), max = S.res.reduce((a, r) => a + r.max, 0) + (this.lmax || 0), err = S.res.reduce((a, r) => a + r.errors, 0) + (this.lineDone ? 0 : this.errors), sec = Math.round((Date.now() - S.t0) / 1000);
+    el.innerHTML = `<div><b>${Math.min(S.i + 1, S.q.length)} / ${S.q.length}</b><small>Ligne${S.reps > 1 ? ` (×${S.reps})` : ""}</small></div><div><b>${max ? Math.round(pts / max * 100) : 100} %</b><small>Score</small></div><div><b>${err}</b><small>Erreurs</small></div><div><b>${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}</b><small>Temps</small></div>`; },
   nameAt(n){ while(n){ if(n.names && n.names.length) return n.names[n.names.length - 1]; n = n.parent; } return ""; },
   goto(n, anim){ if(!n) return; this.stop(); const prev = this.cur; this.cur = n; this.render(anim && n.parent === prev ? {from:n.uci.slice(0, 2), to:n.uci.slice(2, 4)} : null); if(anim && n.san) sound(/x/.test(n.san) ? "capture" : "move"); },
   playLine(){
@@ -3245,13 +3323,13 @@ const Rp = {
     return pool[0];
   },
   startLine(L){
-    this.stop(); this.mode = "train"; this.target = L || this.pickLine(); this.lineStart = this.target; this.cur = this.root; this.errors = 0; this.wrong = 0; this.bad = null; this.lineDone = false;
+    this.stop(); this.mode = "train"; this.target = L || this.pickLine(); this.lineStart = this.target; this.cur = this.root; this.errors = 0; this.wrong = 0; this.bad = null; this.lineDone = false; this.hint = null; this.lpts = 0; this.lmax = 0; this.lt0 = Date.now(); this.lfails = [];
     $("rpResult").innerHTML = ""; this.render(); this.auto();
   },
   auto(){
     if(this.mode !== "train" || this.lineDone) return;
     if(!this.cur.children.length) return this.finishLine();
-    if(new Chess(this.cur.fen).turn() !== this.side){
+    if(this.side !== "both" && new Chess(this.cur.fen).turn() !== this.side){
       this.timer = setTimeout(() => {
         const nxt = this.target[this.cur.ply] && this.target[this.cur.ply].parent === this.cur ? this.target[this.cur.ply] : this.bestChild(this.cur);
         this.cur = nxt; this.wrong = 0; sound(/x/.test(nxt.san) ? "capture" : "move"); this.render({from:nxt.uci.slice(0, 2), to:nxt.uci.slice(2, 4)}); this.auto();
@@ -3266,11 +3344,23 @@ const Rp = {
     if(hit && fo && this.cur.ply < fo.ply && pathOf(fo)[this.cur.ply] !== hit){ this.errors++; this.wrong++; this.bad = [m.from, m.to]; sound("capture"); this.render(null, "C'est une autre variante. Ici, tu travailles : " + (this.nameAt(fo) || "la branche choisie") + "."); setTimeout(() => { this.bad = null; this.render(); }, 900); return; }
     if(hit){
       if(!(this.target[hit.ply - 1] === hit)){ const p = this.progress(); this.target = this.lines.find(L => L[hit.ply - 1] === hit && !(p[lineKey(L)] && p[lineKey(L)].s >= 2)) || this.lines.find(L => L[hit.ply - 1] === hit); }
-      this.cur = hit; this.wrong = 0; this.bad = null; sound(m.captured ? "capture" : "move"); this.render(anim ? {from:f, to:t} : null); this.auto();
+      this.lmax += 2; this.lpts += this.wrong === 0 ? 2 : 1;
+      Track.ev("Ouvertures", `${this.title} · coup ${Math.ceil(hit.ply / 2)}${hit.color === "w" ? "." : "…"} ${frSan(hit.san)}`, this.wrong === 0 ? "ok" : "erreur 1 corrigée");
+      boardMsg($("rpBoard"), null); this.cur = hit; this.wrong = 0; this.bad = null; this.hint = null; sound(m.captured ? "capture" : "move"); this.render(anim ? {from:f, to:t} : null, this.wrong === 0 ? "" : ""); this.auto(); this.kpi();
     } else {
       this.errors++; this.wrong++; this.bad = [f, t]; sound("capture");
-      this.render(null, this.wrong >= 2 ? "La flèche verte montre le coup de la théorie. Joue-le !" : "Ce n'est pas le coup de la théorie ici. Réfléchis et essaie encore.");
-      setTimeout(() => { if(this.bad && this.bad[1] === t){ this.bad = null; this.render(); } }, 900);
+      const nx = this.target[this.cur.ply] || this.cur.children[0], exp = nx ? frSan(nx.san) : "";
+      if(this.wrong === 1){ this.hint = nx ? nx.uci.slice(0, 2) : null; this.render(null, `Erreur 1/2 : ${frSan(m.san)} n'est pas le coup prévu dans cette ligne. Indice : la pièce à jouer est éclairée. Réessaie !`);
+        boardMsg($("rpBoard"), {tone:"warn", low:true, title:`Erreur 1/2 : ${frSan(m.san)} n'est pas le coup prévu`, text:"Indice : la pièce à jouer est éclairée en jaune. Réessaie !"});
+        Track.ev("Ouvertures", `${this.title} · ${frSan(m.san)} joué au lieu de ${exp}`, "erreur 1");
+        setTimeout(() => { if(this.bad && this.bad[1] === t){ this.bad = null; this.render(null, `Erreur 1/2 : réessaie. Indice : la pièce à jouer est éclairée.`); } }, 900); }
+      else { this.lmax += 2; this.lfails.push({ply:this.cur.ply + 1, exp, got:frSan(m.san)}); this.autoFix = true; this.hint = null;
+        this.render(null, `Erreur 2/2 : le coup prévu était ${exp} (flèche verte). Retiens-le !`);
+        Track.ev("Ouvertures", `${this.title} · ${frSan(m.san)} joué au lieu de ${exp}`, "erreur 2 - auto-corrigé");
+        const go = () => { this.autoFix = false; boardMsg($("rpBoard"), null); if(!nx || this.cur !== nx.parent) return; this.cur = nx; this.wrong = 0; this.bad = null; sound(/x/.test(nx.san) ? "capture" : "move"); this.render({from:nx.uci.slice(0, 2), to:nx.uci.slice(2, 4)}); this.auto(); this.kpi(); };
+        const cmt = nx && nx.comment ? " " + nx.comment.trim().slice(0, 160) : "";
+        boardMsg($("rpBoard"), {tone:"bad", low:true, title:`Erreur 2/2 : le coup prévu était ${exp}`, text:`Regarde la flèche verte : c'est le coup de la ligne.${cmt} Le logiciel le joue pour toi, retiens-le pour la prochaine fois.`, btn:"J'ai compris", onOk:go}); }
+      this.kpi();
     }
   },
   finishLine(){
@@ -3280,9 +3370,27 @@ const Rp = {
     const st = repStats(P, this.id, this.lines);
     $("rpResult").innerHTML = `<div class="result ${sc >= 2 ? "win" : "fail"}"><h3>${sc === 3 ? "Ligne parfaite !" : sc === 2 ? "Ligne réussie" : "Ligne à revoir"}</h3><div class="bigstars">${[0,1,2].map(i => starIcon(i < sc)).join("")}</div><div style="color:var(--muted)">${this.errors} erreur${this.errors > 1 ? "s" : ""} · ${L.length} demi-coups · ${st.done} / ${st.total} lignes maîtrisées${sc < 2 ? " · cette ligne reviendra en premier" : ""}</div></div>`;
     sound("notify"); this.render();
+    const S = this.ser, ms = Date.now() - (this.lt0 || Date.now()), pct = this.lmax ? Math.round(this.lpts / this.lmax * 100) : 100, li = this.lines.indexOf(this.lineStart);
+    const res = this.lfails.length ? `À revoir (${this.lfails.length} coup${this.lfails.length > 1 ? "s" : ""} corrigé${this.lfails.length > 1 ? "s" : ""})` : this.errors ? `Réussi (${this.errors} erreur${this.errors > 1 ? "s" : ""})` : "Réussi sans erreur";
+    Track.res({module:"Ouvertures", item:`${this.title} · ligne ${li + 1}`, source:this.id.startsWith("pgn:") ? "Fichier PGN" : "Base d'ouvertures", camp:this.side === "both" ? "Les deux" : this.side === "w" ? "Blancs" : "Noirs", result:res, errors:this.errors, moves:Math.ceil(pathOf(this.cur).length / 2), ms, score:pct});
+    if(S && S.kind === "train"){ S.res.push({li, pts:this.lpts, max:this.lmax, errors:this.errors, err:this.errors > 0, ms, pct, res, fails:this.lfails.slice()}); this.lfails.forEach(f => S.fails.push(Object.assign({li}, f))); S.i++; this.lpts = 0; this.lmax = 0; this.kpi();
+      if(S.i < S.q.length){ if(S.chain){ $("rpTrainBtns").hidden = true; this.serT = setTimeout(() => this.startLine(this.lines[S.q[S.i]]), 1600); } else $("rpNextLine").onclick = () => this.startLine(this.lines[S.q[S.i]]); }
+      else this.serEnd(); }
+    else $("rpNextLine").onclick = () => this.startLine();
+    this.renderSel();
+  },
+  serEnd(){
+    const S = this.ser; if(!S) return; const tot = S.res.reduce((a, r) => a + r.pts, 0), max = S.res.reduce((a, r) => a + r.max, 0), pct = max ? Math.round(tot / max * 100) : 100, err = S.res.reduce((a, r) => a + r.errors, 0), sec = Math.round((Date.now() - S.t0) / 1000), bad = S.res.filter(r => r.err);
+    Track.ev("Ouvertures", `Série terminée : ${S.res.length} lignes, ${pct} %, ${err} erreur${err > 1 ? "s" : ""}`, pct >= 80 ? "ok" : "à revoir");
+    $("rpTrainBtns").hidden = true;
+    $("rpRework").innerHTML = `<div class="result ${pct >= 80 ? "win" : "fail"}"><h3>Série terminée : ${pct} %</h3><div style="color:var(--muted)">${S.res.length} ligne${S.res.length > 1 ? "s" : ""} · ${err} erreur${err > 1 ? "s" : ""} · ${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, "0")} s</div></div>
+      <table class="rp-sum"><thead><tr><th>Ligne</th><th>Résultat</th><th>Err.</th><th>Temps</th><th>Score</th></tr></thead><tbody>${S.res.map(r => `<tr><td>${r.li + 1}</td><td>${esc(r.res)}</td><td>${r.errors}</td><td>${Math.round(r.ms / 1000)} s</td><td><b>${r.pct} %</b></td></tr>`).join("")}</tbody></table>
+      ${S.fails.length ? `<div class="rp-rw"><b>Coups à retravailler</b>${S.fails.map(f => `Ligne ${f.li + 1}, coup ${Math.ceil(f.ply / 2)} : il fallait <b style="display:inline">${esc(f.exp)}</b> (tu as joué ${esc(f.got)})`).join("<br>")}</div>` : ""}
+      <div class="btnrow" style="margin-top:8px">${bad.length ? `<button class="btn primary" data-a="errs">Rejouer uniquement les erreurs (${bad.length})</button>` : ""}<button class="btn ghost" data-a="again">Recommencer la série</button></div>`;
   },
   render(anim, msg){
     if(!this.root) return;
+    if(!msg && this.ser && this.ser.kind === "rev" && this.mode === "rev" && this.ser.msg) msg = this.ser.msg;
     const n = this.cur, g = new Chess(n.fen);
     $("rpTitle").textContent = this.title; $("rpSub").textContent = this.sub;
     $("rpSide").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === this.side));
@@ -3295,6 +3403,7 @@ const Rp = {
     let arrows = [], marks = {};
     if(!train){ arrows = n.cal.slice(); n.csl.forEach(([sq, c]) => marks[sq] = {c, k:"fill"}); n.children.slice(0, 6).forEach((c, i) => arrows.push([c.uci.slice(0, 2), c.uci.slice(2, 4), i ? "#2E78C9" : "#15781B", i ? .12 : .17])); if(n.cal.length) arrows = n.cal.slice(); }
     else if(this.wrong >= 2 && !this.lineDone){ const nx = this.target[n.ply]; if(nx) arrows = [[nx.uci.slice(0, 2), nx.uci.slice(2, 4), "#15781B", .2]]; }
+    if(train && this.hint && !this.lineDone) marks[this.hint] = {c:"#F5C542", k:"fill"};
     this.board.set(fenToPos(n.fen), {last:n.uci ? [n.uci.slice(0, 2), n.uci.slice(2, 4)] : null, bad:this.bad, arrows, marks, check:g.in_check() ? kingSq(n.fen, g.turn()) : null}, anim);
     const path = pathOf(n), line = train ? this.target : null;
     let ph = "";
@@ -3313,7 +3422,8 @@ const Rp = {
     }
     const s = $("rpStatus");
     s.className = "status " + (msg && this.wrong ? "warn" : "");
-    s.textContent = msg || (train ? (this.lineDone ? "Ligne terminée." : !n.children.length ? "" : g.turn() === this.side ? `À toi : joue le coup ${Math.ceil((n.ply + 1) / 2)} de la théorie.` : "L'adversaire joue…") : "Révision : avance coup par coup, lis les commentaires, puis entraîne-toi.");
+    s.textContent = msg || (train ? (this.lineDone ? "Ligne terminée." : !n.children.length ? "" : (this.side === "both" || g.turn() === this.side) ? `À toi : joue le coup ${Math.ceil((n.ply + 1) / 2)} de la théorie${this.side === "both" ? (g.turn() === "w" ? " (Blancs)" : " (Noirs)") : ""}.` : "L'adversaire joue…") : "Révision : avance coup par coup, ou coche des lignes et clique « ▶ Lire les lignes cochées ». Puis entraîne-toi.");
+    this.kpi();
     $("rpRevBtns").hidden = train; $("rpTrainBtns").hidden = !train || !this.lineDone;
   },
   treeHtml(root, cur){
