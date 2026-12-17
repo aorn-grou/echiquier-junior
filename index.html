@@ -2580,7 +2580,7 @@ function updateMe(){
 $("logoutBtn").onclick = () => Acc.logout();
 function gate(view){
   const el = $("gate-" + view), body = $("body-" + view); if(!el) return true;
-  const need = view === "exercices" ? 2 : 3, s = stageOf(P), open = s >= need;
+  const need = view === "exercices" ? 2 : 3, s = stageOf(P), st = Plan.cur(), open = s >= need || !!(st && view === "exercices" && st.k === "puz");
   el.hidden = open; body.hidden = !open;
   if(!open){
     const L = lessonsCount(P), Z = puzCount(P);
@@ -5902,6 +5902,10 @@ const Plan = {
 };
 /* ---------------- Rapport : bilan, PDF, e-mail ---------------- */
 const Rapport = {
+  prev(S, u){ const L = (u.sess || []).filter(x => x.end && x.id !== S.id && Date.parse(x.start) < Date.parse(S.start)); return L.length ? L[L.length - 1] : null; },
+  cmp(S, u){ const q = this.prev(S, u); if(!q) return "Première séance enregistrée : elle servira de point de départ."; const a = (q.sum || Acmp.summary(q)).score, b = (S.sum || Acmp.summary(S)).score, d = b - a;
+    return `Séance précédente (${new Date(q.start).toLocaleDateString("fr-FR")}) : ${a} % → aujourd'hui : ${b} % · ${d > 2 ? "en progrès (+" + d + " points)" : d < -2 ? "en baisse (" + d + " points)" : "stable"}.`; },
+  todo(S){ const seen = new Set(); return S.res.filter(r => (r.errors || 0) > 0 || (r.score !== undefined && r.score < 80)).filter(r => { const k = r.module + r.item; if(seen.has(k)) return false; seen.add(k); return true; }).map(r => `${r.module} : ${r.item} (${r.result})`); },
   pdfLib(){ if(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return Promise.resolve(window.jspdf.jsPDF);
     const load = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
     return (window.jspdf ? Promise.resolve() : load("jspdf.umd.min.js")).then(() => window.jspdf.jsPDF.API.autoTable ? null : load("jspdf.plugin.autotable.min.js")).then(() => window.jspdf.jsPDF); },
@@ -5919,6 +5923,9 @@ const Rapport = {
     const mods = Object.entries(sum.mods);
     if(mods.length){ doc.setFontSize(11); doc.setFont("helvetica", "bold"); doc.text(T("Répartition par module"), 12, y);
       doc.autoTable({startY:y + 2, head:[["Module", "Activités", "Réussies", "Erreurs", "Score moyen", "Temps"]], body:mods.map(([m, v]) => [T(m), v.n, v.ok, v.err, v.avg + " %", fmtDur(v.ms)]), styles:{fontSize:9}, headStyles:{fillColor:[46, 120, 201]}, margin:{left:12, right:12}}); y = doc.lastAutoTable.finalY + 6; }
+    doc.setFontSize(10); doc.setFont("helvetica", "bold"); doc.text(T("Évolution"), 12, y); doc.setFont("helvetica", "normal"); doc.text(doc.splitTextToSize(T(this.cmp(S, u)), 160), 36, y); y += 8;
+    { const td = this.todo(S); doc.setFont("helvetica", "bold"); doc.text(T("Points à travailler"), 12, y); doc.setFont("helvetica", "normal");
+      const lines = td.length ? td.slice(0, 12).map(x => "- " + T(x)) : [T("Rien à signaler : tout est réussi.")]; lines.forEach(l => { const w = doc.splitTextToSize(l, 186); doc.text(w, 12, y + 5); y += 4.6 * w.length; }); y += 8; if(y > 250){ doc.addPage(); y = 16; } }
     doc.setFontSize(11); doc.setFont("helvetica", "bold"); doc.text(T("Détail des exercices, variantes et parties"), 12, y);
     doc.autoTable({startY:y + 2, head:[["Heure", "Module", "Exercice", "Camp", "Résultat", "Err.", "Coups", "Temps", "Score"]], body:S.res.length ? S.res.map(r => [fmtHM(r.t).slice(0, 5), T(r.module), T(r.item), T(r.camp), T(r.result), r.errors || 0, r.moves || "-", fmtDur(r.ms || 0), (r.score !== undefined ? r.score + " %" : "-")]) : [["", "", "Aucune activité terminée", "", "", "", "", "", ""]], styles:{fontSize:7.8, cellPadding:1.4}, headStyles:{fillColor:[60, 60, 60]}, columnStyles:{2:{cellWidth:52}}, margin:{left:12, right:12}});
     y = doc.lastAutoTable.finalY + 6; if(y > 250){ doc.addPage(); y = 16; }
@@ -5930,6 +5937,7 @@ const Rapport = {
   async download(S, u){ const doc = await this.pdf(S, u); doc.save(this.fname(S, u)); return doc; },
   body(S, u){ const s = S.sum || Acmp.summary(S); let t = `Bilan d'accompagnement · ${u.name}\n${new Date(S.start).toLocaleDateString("fr-FR")} · ${fmtHM(S.start)} → ${S.end ? fmtHM(S.end) : "en cours"} · durée ${fmtDur(s.dur)}\n\nActivités : ${s.n} · Réussite : ${s.rate} % · Score moyen : ${s.score} % · Erreurs : ${s.err}\n`;
     if(s.plan) t += `Planning « ${s.plan.name} » : ${s.plan.done} / ${s.plan.total} activités faites\n`;
+    t += "\n" + this.cmp(S, u) + "\n"; const td = this.todo(S); t += "\nPoints à travailler :\n" + (td.length ? td.map(x => "- " + x).join("\n") : "- Rien à signaler : tout est réussi.") + "\n";
     t += "\nPar module :\n" + Object.entries(s.mods).map(([m, v]) => `- ${m} : ${v.n} activité(s), ${v.avg} % de score moyen, ${v.err} erreur(s)`).join("\n");
     t += "\n\nDétail :\n" + S.res.map(r => `${fmtHM(r.t).slice(0, 5)} · ${r.module} · ${r.item} · ${r.result} · ${r.errors || 0} err. · ${r.score !== undefined ? r.score + " %" : ""}`).join("\n");
     return t + "\n\nLe rapport complet est en PDF (pièce jointe ou fichier téléchargé)."; },
@@ -6086,6 +6094,7 @@ const Suivi = {
   bilan(S, u, why){
     const s = S.sum || Acmp.summary(S), mods = Object.entries(s.mods);
     this.modal({title:"🏁 Bilan de fin d'accompagnement", html:`<p class="small-note" style="margin:0 0 8px">${esc(u.name)} · ${new Date(S.start).toLocaleDateString("fr-FR")} · ${fmtHM(S.start).slice(0, 5)} → ${fmtHM(S.end).slice(0, 5)}${why === "idle" ? " · fin automatique (inactivité)" : ""}</p>${this.kpis(s)}
+      <p class="small-note" style="margin:6px 0 0">📈 ${esc(Rapport.cmp(S, u))}</p>${(td => `<p class="cx-h">🎯 Points à travailler</p>${td.length ? `<ul class="small-note" style="margin:0;padding-left:18px">${td.slice(0, 8).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="small-note" style="margin:0">Rien à signaler : tout est réussi.</p>`}`)(Rapport.todo(S))}
       ${S.plan ? `<p class="cx-h">Planning « ${esc(S.plan.name)} » : ${s.plan.done} / ${s.plan.total} activités faites</p>${this.planSteps(S.plan, false)}` : ""}
       ${mods.length ? `<p class="cx-h">Répartition par module</p><div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Module</th><th>Activités</th><th>Réussies</th><th>Erreurs</th><th>Score moyen</th></tr></thead><tbody>${mods.map(([m, v]) => `<tr><td>${MOD_ICON[m] || ""} ${esc(m)}</td><td>${v.n}</td><td>${v.ok}</td><td>${v.err}</td><td><b>${v.avg} %</b></td></tr>`).join("")}</tbody></table></div>` : ""}
       <p class="cx-h">Aperçu du journal (10 derniers événements)</p>${this.evTable(S.ev, 10)}`,
