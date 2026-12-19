@@ -388,6 +388,7 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .cx-note .mv i.ok small{color:#15781B}.cx-note .mv i.mid small{color:#B07A12}.cx-note .mv i.bad{background:#FDECEA}.cx-note .mv i.bad small{color:#C8463A}
 .cx-note .nt{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:4px}
 .cx-note .nt.aid b{color:#C8463A}.cx-note .nt.tot{border-top:1.5px solid var(--fg);font-size:13.5px}.cx-note .nt.tot b{font-size:15px}
+.rp-path button.ext{font-style:italic;color:var(--muted)}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3755,7 +3756,7 @@ const Rp = {
   capP(){ return this.nC ? this.nC * 2 : 1e9; },
   capLine(L){ return this.nC ? L.slice(0, this.capP()) : L; },
   init(){
-    $("rpLen").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.nC = +b.dataset.v; this.lenSet = true; this.renderLen(); if(this.mode === "train" && !this.ser) this.startLine(); };
+    $("rpLen").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.nC = +b.dataset.v; this.lenSet = true; this.renderLen(); const sc = $("rpLines").scrollTop; this.renderSel(); $("rpLines").scrollTop = sc; this.render(); if(this.mode === "train" && !this.ser) this.startLine(); };
     this.board = new Board($("rpBoard"), {
       interactive: () => this.mode === "train" && this.cur && (this.cur.children.length || this.extOn()) && !this.extBusy && (this.side === "both" || new Chess(this.cur.fen).turn() === this.side) && !this.lineDone && !this.autoFix,
       movable: sq => { const g = new Chess(this.cur.fen), p = g.get(sq); return !!p && p.color === g.turn(); },
@@ -3844,7 +3845,9 @@ const Rp = {
   setMode(m){ this.stop(); if(m === "train" && this.mode !== "train") this.focus = this.cur; this.mode = m; if(m === "train"){ this.ser = null; this.startLine(); } else { this.lineDone = false; this.ser = null; $("rpResult").innerHTML = ""; $("rpRework").innerHTML = ""; this.render(); } },
   /* ---- la liste des lignes à cocher ---- */
   lineLabel(L, i){ const P0 = this.lines[i - 1]; let dv = 0; if(P0) while(dv < L.length && dv < P0.length && L[dv] === P0[dv]) dv++; const pre = Math.max(this.prefix || 0, dv - 1), st = Math.max(0, Math.min(pre, L.length - 6)); const s = L.slice(st, st + 8).map((n, k) => { const ply = st + k; return (ply % 2 === 0 ? (ply / 2 + 1) + "." : k === 0 ? Math.ceil(ply / 2) + "…" : "") + frSan(n.san); }).join(" ");
-    const nm = this.nameAt(L[L.length - 1]); return `${nm ? `<b>${esc(nm)}</b> · ` : ""}${st ? "… " : ""}${esc(s)}${L.length > st + 8 ? " …" : ""} <small>(${Math.ceil(L.length / 2)} coups)</small>`; },
+    const nm = this.nameAt(L[L.length - 1]); return `${nm ? `<b>${esc(nm)}</b> · ` : ""}${st ? "… " : ""}${esc(s)}${L.length > st + 8 ? " …" : ""} <small>(${this.lenTxt(L)})</small>`; },
+  lenTxt(L){ const th = Math.ceil(L.length / 2), n = this.nC; if(!n) return `${th} coup${th > 1 ? "s" : ""}`;
+    return th >= n ? `${n} coups${th > n ? ` sur ${th}` : ""}` : `${n} coups : ${th} de théorie + ${n - th} de l'ordinateur`; },
   renderSel(keep){
     if(!this.lines.length) return; if(!this.sel) this.sel = new Set();
     let pre = 0; const L0 = this.lines[0]; if(this.lines.length > 1) while(pre < L0.length && this.lines.every(L => L[pre] === L0[pre])) pre++; this.prefix = pre;
@@ -3866,9 +3869,17 @@ const Rp = {
     if(kind === "rev"){ this.mode = "rev"; this.serRevLine(); } else { this.mode = "train"; this.focus = null; this.startLine(this.lines[q[0]]); }
   },
   serRevLine(){
-    const S = this.ser; if(!S) return; const L = this.capLine(this.lines[S.q[S.i]]); this.cur = this.root; S.msg = `Révision : ligne ${S.q[S.i] + 1} (${S.i + 1} / ${S.q.length}). Regarde bien chaque coup.`; this.render();
+    const S = this.ser; if(!S) return; let L = this.capLine(this.lines[S.q[S.i]]); this.cur = this.root; S.msg = `Révision : ligne ${S.q[S.i] + 1} (${S.i + 1} / ${S.q.length}). Regarde bien chaque coup.`; this.render();
+    const last = L[L.length - 1];
+    if(this.nC && last && L.length < this.capP() && !new Chess(last.fen).game_over() && !S.extDone){
+      S.msg = `Révision : ligne ${S.q[S.i] + 1}. L'ordinateur prépare la suite jusqu'au coup ${this.nC}…`; this.render();
+      LineExt.line(last.fen, this.capP() - L.length).then(ms => { if(this.ser !== S || this.mode !== "rev") return; let par = last; const X = []; for(const m of ms){ const n = this.extNode(par, m.from + m.to + (m.promotion || "")); if(!n) break; X.push(n); par = n; }
+        S.extDone = true; S.extL = L.concat(X); this.serRevLine(); }); return; }
+    if(S.extL){ L = S.extL; S.extL = null; } S.extDone = false;
     let k = 0; const step = () => { if(this.ser !== S || this.mode !== "rev") return; if(k >= L.length){ S.i++; if(S.i < S.q.length && S.chain){ this.serT = setTimeout(() => this.serRevLine(), Math.max(900, this.speed)); } else { S.msg = S.i < S.q.length ? "Ligne lue. Clique « ▶ Lire les lignes cochées » pour continuer." : `Révision terminée : ${S.q.length} ligne${S.q.length > 1 ? "s" : ""} lue${S.q.length > 1 ? "s" : ""}. Passe maintenant à l'entraînement (🎯).`; this.render(); if(S.i >= S.q.length) Track.ev("Ouvertures", `Révision terminée (${S.q.length} lignes)`, "ok"); else { S.base = S.q.slice(S.i); } } return; }
+      if(L[k].ext && !S.msgExt){ S.msgExt = true; S.msg = `Révision : ligne ${S.q[S.i] + 1}. Fin de la théorie : la suite est celle de l'ordinateur (jusqu'au coup ${this.nC}).`; }
       this.goto(L[k], true); k++; this.timer = setTimeout(step, this.speed); };
+    S.msgExt = false;
     this.timer = setTimeout(step, 500);
   },
   kpi(){ const S = this.ser, el = $("rpKpi"); if(!S || S.kind !== "train"){ el.hidden = true; return; } el.hidden = false;
@@ -3877,7 +3888,9 @@ const Rp = {
   nameAt(n){ while(n){ if(n.names && n.names.length) return n.names[n.names.length - 1]; n = n.parent; } return ""; },
   goto(n, anim){ if(!n) return; this.stop(); const prev = this.cur; this.cur = n; this.render(anim && n.parent === prev ? {from:n.uci.slice(0, 2), to:n.uci.slice(2, 4)} : null); if(anim && n.san) sound(/x/.test(n.san) ? "capture" : "move"); },
   playLine(){
-    this.stop(); const step = () => { const n = this.cur.children[0]; if(!n || this.cur.ply >= this.capP()) return; this.goto(n, true); this.timer = setTimeout(step, 1300); }; step();
+    this.stop(); const step = () => { const n = this.cur.children[0];
+      if(!n && this.extOn()){ const cur = this.cur; LineExt.line(cur.fen, 1).then(Lx => { if(this.cur !== cur || !Lx[0]) return; const x = this.extNode(cur, Lx[0].from + Lx[0].to + (Lx[0].promotion || "")); if(!x) return; this.goto(x, true); this.timer = setTimeout(step, 1300); }); return; }
+      if(!n || this.cur.ply >= this.capP()) return; this.goto(n, true); this.timer = setTimeout(step, 1300); }; step();
   },
   /* -- entraînement : chaque ligne de l'arbre, en commençant par celles à revoir -- */
   progress(){ return repProg(P, this.id); },
@@ -3966,7 +3979,7 @@ const Rp = {
     const st = repStats(P, this.id, this.lines);
     $("rpBar").style.width = (st.total ? st.done / st.total * 100 : 0) + "%";
     const fl = this.mode === "train" && this.focus && this.focus.ply ? this.lines.filter(L => L[this.focus.ply - 1] === this.focus) : null, fst = fl ? repStats(P, this.id, fl) : null;
-    $("rpProg").textContent = `${st.done} / ${st.total} lignes maîtrisées${st.err ? ` · ${st.err} à revoir` : ""} · lignes jusqu'à ${Math.ceil(Math.max(...this.lines.map(L => L.length)) / 2)} coups${fst ? ` · branche travaillée : ${fst.done} / ${fst.total}` : ""}`;
+    $("rpProg").textContent = `${st.done} / ${st.total} lignes maîtrisées${st.err ? ` · ${st.err} à revoir` : ""} · ${this.nC ? `travail sur ${this.nC} coups par ligne (l'ordinateur complète les lignes plus courtes)` : `lignes jusqu'à ${Math.ceil(Math.max(...this.lines.map(L => L.length)) / 2)} coups`}${fst ? ` · branche travaillée : ${fst.done} / ${fst.total}` : ""}`;
     const train = this.mode === "train";
     let arrows = [], marks = {};
     if(!train){ arrows = n.cal.slice(); n.csl.forEach(([sq, c]) => marks[sq] = {c, k:"fill"}); n.children.slice(0, 6).forEach((c, i) => arrows.push([c.uci.slice(0, 2), c.uci.slice(2, 4), i ? "#2E78C9" : "#15781B", i ? .12 : .17])); if(n.cal.length) arrows = n.cal.slice(); }
@@ -3976,7 +3989,7 @@ const Rp = {
     const path = pathOf(n), line = train ? this.target : null;
     let ph = "";
     const showUntil = train ? path.length : path.length;
-    path.forEach((x, i) => { if(i % 2 === 0) ph += `<span class="num">${(i / 2) + 1}.</span>`; else if(i === 0) ph += `<span class="num">1…</span>`; ph += `<button data-id="${x.id}" class="${x === n ? "cur" : ""}">${frSan(x.san)}${x.nags.map(k => NAG[k] || "").join("")}</button>`; });
+    path.forEach((x, i) => { if(i % 2 === 0) ph += `<span class="num">${(i / 2) + 1}.</span>`; else if(i === 0) ph += `<span class="num">1…</span>`; ph += `<button data-id="${x.id}" class="${x.ext ? "ext " : ""}${x === n ? "cur" : ""}">${frSan(x.san)}${x.nags.map(k => NAG[k] || "").join("")}</button>`; });
     if(!path.length) ph = `<span class="num">Position de départ</span>`;
     $("rpPath").innerHTML = ph; const cb = $("rpPath").querySelector(".cur"); if(cb) cb.scrollIntoView({block:"nearest"});
     const nm = this.nameAt(n); $("rpVar").textContent = nm ? "Variante : " + nm : "";
