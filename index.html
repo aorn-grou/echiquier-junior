@@ -378,6 +378,16 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .evb-row{display:flex;align-items:center;gap:10px;min-width:0}.evb-row>span:first-child{font-size:12.5px;font-weight:700;flex:0 0 78px}
 .op-len{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.op-len .seg{flex:1;min-width:180px}
 .opmoves span.ext{color:var(--muted);font-style:italic}
+.cx-note{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px}
+.cx-note .nx{margin:0;color:var(--muted);font-size:12px}
+.cx-note .nv{display:flex;flex-direction:column;gap:4px}.cx-note .nv>b{font-size:12.5px}
+.cx-note .mv{display:flex;flex-wrap:wrap;gap:4px}
+.cx-note .mv i{font-style:normal;font-weight:700;padding:2px 7px;border-radius:12px;border:1.5px solid transparent;background:var(--surface);font-size:12px}
+.cx-note .mv i small{font-weight:600;color:var(--muted);font-size:10.5px}
+.cx-note .mv i.me{border-color:#15781B55}.cx-note .mv i.op{border-color:#C8463A55}
+.cx-note .mv i.ok small{color:#15781B}.cx-note .mv i.mid small{color:#B07A12}.cx-note .mv i.bad{background:#FDECEA}.cx-note .mv i.bad small{color:#C8463A}
+.cx-note .nt{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:4px}
+.cx-note .nt.aid b{color:#C8463A}.cx-note .nt.tot{border-top:1.5px solid var(--fg);font-size:13.5px}.cx-note .nt.tot b{font-size:15px}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -5074,6 +5084,22 @@ const Gd = {
   lvEndFen(I, i){ const g = new Chess(I.start); for(const u of I.vars[i] || []) if(!g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"})) break; return g.fen(); },
   lvPairs(n){ return Math.floor(n / 2); },
   /* la note : le 1er essai, moins les aides reçues (correction −5, indice −10, solution −20 à chaque endroit) */
+  /* le détail de la note, coup par coup : ce que l'élève a bien fait et moins bien fait */
+  lvNoteHtml(I, kind){
+    if(!I || !I.res1) return "";
+    const W = {best:["meilleur coup", "ok"], exc:["excellent", "ok"], mate:["mat", "ok"], good:["bon coup", "ok"], inac:["imprécis", "mid"], mist:["erreur", "bad"], blun:["grosse erreur", "bad"]};
+    const AID = {1:"correction", 2:"indice", 3:"solution montrée"};
+    let h = `<div class="cx-note"><p class="cx-h" style="margin:0">Le détail de ta note ${kind === "d" ? "DANGER" : "WIN"}</p><p class="nx">Au premier essai, le professeur a noté chaque coup de tes variantes :</p>`;
+    I.res1.forEach((r, vi) => { if(!r.plies.length) return;
+      h += `<div class="nv"><b>Variante ${vi + 1} · ${r.score} %</b><span class="mv">${r.plies.map(x => { const w = W[x.c] || ["?", "mid"], t = x.out5 ? "pas dans les 5 meilleurs" : w[0], cl = x.out5 ? "bad" : w[1]; return `<i class="${cl} ${x.role === "WIN" ? "me" : "op"}" title="${x.role === "WIN" ? "ton coup" : "coup de l'adversaire"}">${esc(x.san)} <small>${t} · ${x.pts}</small></i>`; }).join("")}</span></div>`; });
+    const bad = I.res1.reduce((a, r) => a + r.plies.filter(x => ["inac", "mist", "blun"].includes(x.c) || x.out5).length, 0), all = I.res1.reduce((a, r) => a + r.plies.length, 0);
+    h += `<div class="nt"><span>Moyenne des ${all} coups : <b>${I.mv1} %</b> (${all - bad} bon${all - bad > 1 ? "s" : ""}, ${bad} à revoir) × 70 %</span><b>${Math.round(I.mv1 * .7)}</b></div>`;
+    h += `<div class="nt"><span>${kind === "d" ? "Plan de l'adversaire" : "Ton plan"} : ${I.planOk1 ? "juste ✓" : "pas juste ✗"}</span><b>+${I.planOk1 ? 30 : 0}</b></div>`;
+    h += `<div class="nt"><span>Note au premier essai</span><b>${I.score1} %</b></div>`;
+    (I.aids || []).forEach(a => { h += `<div class="nt aid"><span>Aide reçue : ${AID[a.k]} (${esc(a.where)})</span><b>−${a.pts}</b></div>`; });
+    h += `<div class="nt tot"><span>Ta note ${kind === "d" ? "DANGER" : "WIN"}</span><b>${this.lvNote(I)} %</b></div>`;
+    h += `<p class="nx">Points par coup : meilleur coup ou excellent 100 · bon coup 85 · imprécis 55 · erreur 25 · grosse erreur 0 (le 1er coup d'une variante qui n'est pas dans les 5 meilleurs : 60 au plus). Aides : correction −5, indice −10, solution −20.</p></div>`;
+    return h; },
   lvNote(I){ return !I || I.score1 === null || I.score1 === undefined ? null : Math.max(0, I.score1 - (I.pen || 0)); },
   lvFamD(){ const S = this.ls; return S && S.dset && S.dset.fam ? S.dset.fam : ["cen"]; },
   lvThreat(){ const R = this.res; if(!R) return []; if(R.famT) return R.famT; const nf = nullMoveFen(R.fen); if(!nf) return R.famT = ["tac", "roi"];
@@ -5149,7 +5175,7 @@ const Gd = {
     const all = res.flat(), mv = all.length ? Math.round(all.reduce((a, r) => a + this.lvPts(r), 0) / all.length) : 100;
     const sc = Math.round(mv * .7 + (planOk ? 30 : 0));
     I.res = res.map(pl => ({plies:pl, score:pl.length ? Math.round(pl.reduce((a, r) => a + this.lvPts(r), 0) / pl.length) : null, end:pl.length ? pl[pl.length - 1].me : null}));
-    I.plan = {id:plan, ok:planOk, truth}; I.mv = mv; I.score = sc; if(I.score1 === undefined){ I.score1 = sc; I.plan1 = planOk; I.planId1 = plan; I.depth = D; }
+    I.plan = {id:plan, ok:planOk, truth}; I.mv = mv; I.score = sc; if(I.score1 === undefined){ I.res1 = I.res.map(r => ({score:r.score, plies:r.plies.map(x => ({san:x.san, c:x.c, out5:x.out5, role:x.role, pts:this.lvPts(x)}))})); I.mv1 = mv; I.planOk1 = planOk; I.aids = []; I.score1 = sc; I.plan1 = planOk; I.planId1 = plan; I.depth = D; }
     if(kind === "d"){ S.dz.res = {plan:{ok:planOk}, score:I.score1, found:[]}; } else S.wres = {ok:planOk};
     S.step = kind === "d" ? "dres" : "wres"; S.hl = S.hl || {};
     this.lvReview(kind, true);
@@ -5175,7 +5201,7 @@ const Gd = {
     const p = P[0]; S.hl = S.hl || {}; S.hlT = S.hlT || {}; S.penL = S.penL || {}; S.sol = null;
     if(S.hlT[p.key] !== I.tries){ S.hl[p.key] = Math.min(3, (S.hl[p.key] || 0) + 1); S.hlT[p.key] = I.tries; }
     const lv = force ? 3 : S.hl[p.key]; I.ctries = (I.ctries || 0) + 1;
-    { const PEN = {1:5, 2:10, 3:20}; for(let k = (S.penL[p.key] || 0) + 1; k <= lv; k++) I.pen = (I.pen || 0) + PEN[k]; S.penL[p.key] = Math.max(S.penL[p.key] || 0, lv); }
+    { const PEN = {1:5, 2:10, 3:20}, where = p.kind === "plan" ? (kind === "d" ? "le plan de l'adversaire" : "ton plan") : `variante ${p.vi + 1}, coup ${this.lvPairs(p.j) + 1} (${p.r.san})`; for(let k = (S.penL[p.key] || 0) + 1; k <= lv; k++){ I.pen = (I.pen || 0) + PEN[k]; (I.aids = I.aids || []).push({k, pts:PEN[k], where}); } S.penL[p.key] = Math.max(S.penL[p.key] || 0, lv); }
     S.pending = p; S.cardMin = false;
     const head = ["", "1re erreur · correction", "2e erreur · indice", "3e erreur · la solution"][lv], tone = lv === 1 ? "warn" : "cold";
     if(p.kind === "plan"){
@@ -5240,6 +5266,7 @@ const Gd = {
     if(rk !== 0 && B.top[0]) h += `<p class="cx-none">Le n°1 était <b>${esc(B.top[0].san)}</b> : ${esc((B.top[0].txt || "").replace(/^[^:]*: /, ""))}</p>`;
     h += `<ol class="cx-top5">${B.top.map((w, i) => `<li class="${i === rk ? "me" : ""}"><span class="n">${i + 1}.</span> <b>${esc(w.san)}</b> <small>${w.ev}</small>${i === rk ? " ← ton coup" : ""}</li>`).join("")}</ol>`;
     h += `<div class="cx-bgrid"><span>Scan</span><b>${pct(l.scan)}</b><span>DANGER</span><b>${pct(l.danger)}</b><span>WIN</span><b>${pct(l.win)}</b><span>Coup joué</span><b>${pct(l.choice)}</b><span>Évaluation globale</span><b class="g">${pct(l.glob)}</b></div>`;
+    h += `<p class="cx-none" style="margin:4px 0 0;font-size:12px">Comment c'est calculé : Scan = tes réponses aux 3 questions et aux 5 critères (1er essai). DANGER et WIN = la note de l'étape (1er essai, moins les aides reçues${l.dpen || l.wpen ? ` : DANGER −${l.dpen || 0}, WIN −${l.wpen || 0}` : ""}). Coup joué = son rang parmi les 5 meilleurs coups de l'ordinateur (n°1 = 100, n°2 = 90, n°3 = 80, n°4 = 70, n°5 = 60), sinon selon sa qualité. Évaluation globale = la moyenne de ces 4 notes.</p>`;
     if(l.times) h += `<p class="cx-none" style="margin:6px 0 0">Temps : scan ${sec(l.times.scan)} · DANGER ${sec(l.times.danger)} · WIN ${sec(l.times.win)} · choix ${sec(l.times.conf)}</p>`;
     return h + `<button class="cx-next" data-a="bilanok">J'ai compris : nouveau scan →</button></div>`;
   },
@@ -5283,7 +5310,7 @@ const Gd = {
       const sc1 = I.score1, sc = I.score, pl = I.plan || {}, P = kind === "d" ? DP[pl.id] : WP[pl.id];
       const nt = this.lvNote(I);
       h += `<div class="cx-score${kind === "d" ? " bad" : ""}"><b>${nt} %</b><span>Note ${kind === "d" ? "DANGER" : "WIN"} · 1er essai ${sc1} % (profondeur ${I.depth || D})${I.pen ? ` · aides reçues −${I.pen}` : ""}</span></div>`;
-      h += `<details class="cx-how"><summary>Comment la note est calculée ?</summary><p>1) Au premier essai, chaque coup de tes 3 variantes reçoit des points : meilleur coup 100, bon coup 85, imprécis 55, erreur 25, grosse erreur 0. La moyenne compte pour 70 %, le bon plan pour 30 %.</p><p>2) Ensuite, chaque aide fait baisser la note : correction −5, indice −10, solution montrée −20 (à chaque endroit corrigé).</p></details>`;
+      h += this.lvNoteHtml(I, kind);
       if(P) h += `<div class="cx-grp ${pl.ok ? "ok" : "warn"}"><div class="hd">${pl.ok ? "✓" : "✗"} ${kind === "d" ? "Plan de l'adversaire" : "Mon plan"} : « ${esc(P.t)} »</div><span class="cx-none">${pl.ok ? "Bien vu : c'est ce que montrent les meilleures suites." : "Ce n'est pas ce que montrent les meilleures suites."}</span></div>`;
       h += this.lvVarsHtml(kind);
       if(I.res && I.res.some(r => r && r.end !== null && r.end !== undefined)) h += `<div class="evb-box"><p class="cx-h" style="margin:0">Où mènent mes variantes ? <small style="text-transform:none;font-weight:600">(évaluation de l'ordinateur à la fin)</small></p>${I.res.map((r, i) => r && r.end !== null && r.end !== undefined ? `<div class="evb-row"><span>Variante ${i + 1}</span>${evalBar(r.end, null)}</div>` : "").join("")}</div>`;
