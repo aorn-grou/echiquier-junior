@@ -3367,14 +3367,26 @@ const Prof = {
 };
 
 /* ---------- MA CLASSE (professeur) ---------- */
+/* Envoi d'e-mail (FormSubmit). La 1re fois, FormSubmit demande d'activer l'adresse : tant que ce n'est pas fait,
+   on ne renvoie rien automatiquement (sinon l'e-mail d'activation revient à chaque ouverture du logiciel). */
+async function fsPost(to, body){
+  try{
+    const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(to), {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify(body)});
+    const j = await r.json().catch(() => ({})), msg = String(j.message || "").toLowerCase(), act = /activ/.test(msg), ok = r.ok && !act && String(j.success) !== "false";
+    if(Acc.data){ Acc.data.fsAct = Acc.data.fsAct || {}; if(act) Acc.data.fsAct[to] = Date.now(); else if(ok) delete Acc.data.fsAct[to]; Acc.save(); }
+    return {ok, act, net:false};
+  }catch(e){ return {ok:false, act:false, net:true}; }
+}
+function fsPending(to){ return !!(Acc.data && Acc.data.fsAct && Acc.data.fsAct[to]); }
 const Cls = {
   sel:null,
   init(){
     $("pmEmail").value = LearnRep.email();
     $("pmSave").onclick = () => { const v = $("pmEmail").value.trim(); if(v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ $("pmMsg").textContent = "Cette adresse e-mail n'est pas valide."; return; } LearnRep.setEmail(v); $("pmMsg").textContent = v ? "Adresse enregistrée : les rapports seront envoyés à " + v + "." : "Adresse effacée : plus d'envoi automatique."; LearnRep.retry(); };
     $("pmTest").onclick = async () => { const v = $("pmEmail").value.trim(); if(!v){ $("pmMsg").textContent = "Écrivez d'abord l'adresse e-mail."; return; } LearnRep.setEmail(v); $("pmMsg").textContent = "Envoi en cours…";
-      try{ const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(v), {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify({_subject:"Échiquier Junior · e-mail de test", _captcha:"false", Message:"Les rapports d'apprentissage de vos élèves arriveront à cette adresse."})}); const j = await r.json().catch(() => ({}));
-        $("pmMsg").textContent = r.ok ? (String(j.message || "").toLowerCase().includes("activ") ? "Presque fini : ouvrez l'e-mail reçu et cliquez sur « Activate Form » pour autoriser les envois." : "E-mail de test envoyé à " + v + ".") : "L'envoi a échoué. Vérifiez la connexion Internet et réessayez."; }
+      try{ const r = await fsPost(v, {_subject:"Échiquier Junior · e-mail de test", _captcha:"false", Message:"Les rapports d'apprentissage de vos élèves arriveront à cette adresse."});
+        $("pmMsg").textContent = r.act ? "Presque fini : ouvrez l'e-mail « FormSubmit » reçu et cliquez une seule fois sur « Activate Form ». Ensuite, cliquez encore ici sur « Envoyer un e-mail de test »." : r.ok ? "E-mail de test envoyé à " + v + ". Les envois automatiques fonctionnent." : "L'envoi a échoué. Vérifiez la connexion Internet et réessayez.";
+        if(r.ok){ Acc.data.fsRetryT = 0; LearnRep.retry(); } }
       catch(e){ $("pmMsg").textContent = "Pas de connexion Internet : l'envoi se fera plus tard."; } };
     $("clCopy").onclick = () => { const c = P.classCode; const done = () => { $("clCopy").textContent = "Copié"; setTimeout(() => $("clCopy").textContent = "Copier", 1500); };
       try { navigator.clipboard.writeText(c).then(done, () => this.selCode()); } catch(e){ this.selCode(); } };
@@ -5732,14 +5744,17 @@ const LearnRep = {
   },
   async send(u, s, manual){
     const to = this.email(); if(!to) { s.sent = "noaddr"; save(); return "noaddr"; }
+    if(fsPending(to) && !manual){ s.sent = "act"; Acc.save(); return s.sent; }
+    s.tries = (s.tries || 0) + 1;
     try{
-      const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(to), {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"},
-        body:JSON.stringify({_subject:`Échiquier Junior · rapport de ${u.name} (${new Date(s.date).toLocaleDateString("fr-FR")})`, _template:"box", _captcha:"false", Eleve:u.name, Scan:s.scan + " %", Criteres:s.crit + " %", Danger:(s.danger === null || s.danger === undefined ? "–" : s.danger + " %"), Win:(s.win === null || s.win === undefined ? (s.cand === null ? "–" : s.cand + " %") : s.win + " %"), Coup_joue:(s.choice === null || s.choice === undefined ? "–" : s.choice + " %"), Evaluation_globale:(s.glob === null || s.glob === undefined ? "–" : s.glob + " %"), Qualite:(s.qual === null ? "–" : s.qual + " %"), Rapport:this.report(u, s)})});
-      s.sent = r.ok ? "ok" : "err";
+      const r = await fsPost(to, ({_subject:`Échiquier Junior · rapport de ${u.name} (${new Date(s.date).toLocaleDateString("fr-FR")})`, _template:"box", _captcha:"false", Eleve:u.name, Scan:s.scan + " %", Criteres:s.crit + " %", Danger:(s.danger === null || s.danger === undefined ? "–" : s.danger + " %"), Win:(s.win === null || s.win === undefined ? (s.cand === null ? "–" : s.cand + " %") : s.win + " %"), Coup_joue:(s.choice === null || s.choice === undefined ? "–" : s.choice + " %"), Evaluation_globale:(s.glob === null || s.glob === undefined ? "–" : s.glob + " %"), Qualite:(s.qual === null ? "–" : s.qual + " %"), Rapport:this.report(u, s)}));
+      s.sent = r.ok ? "ok" : r.act ? "act" : "err";
     }catch(e){ s.sent = "err"; }
     Acc.save(); return s.sent;
   },
-  retry(){ if(!this.email() || !Acc.data) return; Object.values(Acc.data.users || {}).forEach(u => (u.learn || []).slice(0, 10).forEach(s => { if(s.sent !== "ok" && !s.demo) this.send(u, s); })); },
+  /* renvoi des rapports pas encore partis (pas de connexion) : au plus toutes les 6 h, 3 essais par rapport, jamais tant que l'adresse attend son activation */
+  retry(){ const to = this.email(); if(!to || !Acc.data || fsPending(to)) return; if(Date.now() - (Acc.data.fsRetryT || 0) < 6 * 3600e3) return; Acc.data.fsRetryT = Date.now(); Acc.save();
+    Object.values(Acc.data.users || {}).forEach(u => (u.learn || []).slice(0, 10).forEach(s => { if(["err", "act"].includes(s.sent) && (s.tries || 0) < 3 && !s.demo) this.send(u, s); })); },
   html(u, teacher){
     const L = u.learn || [], pct = v => v === null || v === undefined ? "–" : v + " %";
     let h = `<div class="card sect" style="margin-top:14px" id="lrnCard-${u.id}"><h3>Apprentissage · rapports</h3>`;
@@ -5748,11 +5763,11 @@ const LearnRep = {
     const a = L[0];
     h += `<div class="tiles">${[["Évaluation globale", "glob", "#1B1F27"], ["Scan", "scan", "#9B3BC8"], ["Critères", "crit", "#2E78C9"], ["WIN", "cand", "#E68F00"], ["DANGER", "danger", "#C8463A"], ["Coup joué", "choice", "#2563EB"], ["Qualité des coups", "qual", "#15781B"]].filter(([, k]) => k !== "glob" && k !== "choice" || a[k] !== undefined).map(([t, k, c]) => `<div class="tile" style="background:var(--surface-2);border-radius:8px"><b>${pct(a[k])}</b><span>${t} (dernière séance)</span>${bar(k, c)}</div>`).join("")}</div>`;
     h += `<p class="small-note">Évolution sur les ${last.length} dernières séances (une barre = une séance).</p>`;
-    h += `<div class="lr-list">${L.slice(0, 12).map((s, i) => `<details><summary><b>${new Date(s.date).toLocaleDateString("fr-FR")}</b> · niveau ${s.lvl} · ${s.res} · scan ${pct(s.scan)} · DANGER ${pct(s.danger)} · WIN ${pct(s.cand)} <span class="lr-sent ${s.sent === "ok" ? "ok" : ""}">${s.demo ? "exemple" : s.sent === "ok" ? "envoyé au prof" : s.sent === "noaddr" ? "pas d'adresse e-mail" : "pas encore envoyé"}</span></summary><pre>${esc(this.report(u, s))}</pre>${teacher ? `<button class="btn ghost small" data-lr-send="${u.id}|${s.id}">Envoyer par e-mail</button> <a class="btn ghost small" href="mailto:${encodeURIComponent(this.email())}?subject=${encodeURIComponent("Rapport de " + u.name)}&body=${encodeURIComponent(this.report(u, s))}">Ouvrir dans ma messagerie</a>` : ""}</details>`).join("")}</div></div>`;
+    h += `<div class="lr-list">${L.slice(0, 12).map((s, i) => `<details><summary><b>${new Date(s.date).toLocaleDateString("fr-FR")}</b> · niveau ${s.lvl} · ${s.res} · scan ${pct(s.scan)} · DANGER ${pct(s.danger)} · WIN ${pct(s.cand)} <span class="lr-sent ${s.sent === "ok" ? "ok" : ""}">${s.demo ? "exemple" : s.sent === "ok" ? "envoyé au prof" : s.sent === "noaddr" ? "pas d'adresse e-mail" : s.sent === "act" ? "en attente : activer l'adresse (e-mail FormSubmit)" : "pas encore envoyé"}</span></summary><pre>${esc(this.report(u, s))}</pre>${teacher ? `<button class="btn ghost small" data-lr-send="${u.id}|${s.id}">Envoyer par e-mail</button> <a class="btn ghost small" href="mailto:${encodeURIComponent(this.email())}?subject=${encodeURIComponent("Rapport de " + u.name)}&body=${encodeURIComponent(this.report(u, s))}">Ouvrir dans ma messagerie</a>` : ""}</details>`).join("")}</div></div>`;
     return h;
   }
 };
-document.addEventListener("click", async e => { const b = e.target.closest("[data-lr-send]"); if(!b) return; const [uid, sid] = b.dataset.lrSend.split("|"), u = Acc.data.users[uid], s = u && (u.learn || []).find(x => x.id === sid); if(!s) return; b.textContent = "Envoi…"; const r = await LearnRep.send(u, s, true); b.textContent = r === "ok" ? "Envoyé ✓" : r === "noaddr" ? "Ajoute d'abord l'adresse du prof" : "Échec : réessaie plus tard"; });
+document.addEventListener("click", async e => { const b = e.target.closest("[data-lr-send]"); if(!b) return; const [uid, sid] = b.dataset.lrSend.split("|"), u = Acc.data.users[uid], s = u && (u.learn || []).find(x => x.id === sid); if(!s) return; b.textContent = "Envoi…"; const r = await LearnRep.send(u, s, true); b.textContent = r === "ok" ? "Envoyé ✓" : r === "noaddr" ? "Ajoute d'abord l'adresse du prof" : r === "act" ? "Active d'abord l'adresse (e-mail FormSubmit)" : "Échec : réessaie plus tard"; });
 
 
 function methodAgg(u){
@@ -6142,7 +6157,8 @@ const Rapport = {
       try{ const doc = await this.pdf(S, u), b64 = doc.output("datauristring").split(",")[1];
         await fetch(c.gateway, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({to:to.join(","), subject, body, pdfBase64:b64, filename:this.fname(S, u), senderName:c.sender || "Échiquier Junior"})});
         S.mailed = new Date().toISOString(); save(); return {ok:true, msg:`E-mail avec le PDF envoyé à ${to.join(", ")}.`}; }catch(e){ /* on passe au secours */ } }
-    let ok = 0; for(const a of to){ try{ const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(a), {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify({_subject:subject, _captcha:"false", _template:"box", Eleve:u.name, Bilan:body})}); if(r.ok) ok++; }catch(e){} }
+    let ok = 0, act = []; for(const a of to){ if(fsPending(a) && !manual){ act.push(a); continue; } const r = await fsPost(a, {_subject:subject, _captcha:"false", _template:"box", Eleve:u.name, Bilan:body}); if(r.ok) ok++; else if(r.act) act.push(a); }
+    if(act.length && !ok) return {ok:false, msg:`L'adresse ${act.join(", ")} n'est pas encore activée : ouvrez l'e-mail « FormSubmit » et cliquez une seule fois sur « Activate Form », puis faites « Tester l'envoi d'un e-mail » dans Paramétrage. Le PDF est téléchargé sur cet ordinateur.`};
     if(ok){ S.mailed = new Date().toISOString(); save(); return {ok:true, msg:`Bilan envoyé par e-mail à ${to.join(", ")} (le PDF est téléchargé sur cet ordinateur).`}; }
     return {ok:false, msg:"L'e-mail n'a pas pu partir (pas de connexion Internet ?). Le PDF est téléchargé : vous pouvez l'envoyer vous-même."};
   },
@@ -6270,7 +6286,7 @@ const Suivi = {
       if(a === "psaveCfg" || a === "ptest"){ const c = AcmpCfg.get(); c.force = $("pfForce").checked; c.idle = Math.max(0, +$("pfIdle").value || 0); c.pdf = $("pfPdf").checked; c.auto = $("pfAuto").checked; c.to = $("pfTo").value.trim(); c.sender = $("pfSender").value.trim(); c.gateway = $("pfGw").value.trim(); AcmpCfg.set(c); LearnRep.setEmail($("pfProf").value);
         if(a === "psaveCfg"){ $("pfMsg").textContent = "✓ Paramétrage enregistré."; $("pfMsg").style.color = "var(--good, #15781B)"; return; }
         const demo = {id:"test", start:new Date(Date.now() - 600000).toISOString(), end:new Date().toISOString(), ev:[{t:Date.now(), mod:"Accompagnement", act:"Test d'envoi", st:"info"}], res:[{t:Date.now(), module:"Finales", item:"Exemple", source:"Test", camp:"Blancs", result:"Réussi sans erreur", errors:0, moves:3, ms:42000, score:100}]}; demo.sum = Acmp.summary(demo);
-        $("pfMsg").textContent = "Envoi en cours…"; const r = await Rapport.mail(demo, {name:"Test"}, true); $("pfMsg").textContent = r.msg; $("pfMsg").style.color = r.ok ? "#15781B" : ""; return; }
+        $("pfMsg").textContent = "Envoi en cours…"; const r = await Rapport.mail(demo, {name:"Test"}, true); $("pfMsg").textContent = r.ok ? r.msg : (AcmpCfg.recipients().some(fsPending) ? "Presque fini : ouvrez l'e-mail « FormSubmit » reçu et cliquez une seule fois sur « Activate Form ». Ensuite, cliquez encore sur « Tester l'envoi d'un e-mail »." : r.msg); if(r.ok){ Acc.data.fsRetryT = 0; LearnRep.retry(); } $("pfMsg").style.color = r.ok ? "#15781B" : ""; return; }
     };
     el.onchange = e => { if(e.target.id === "svAll"){ el.querySelectorAll("[data-who]").forEach(c => c.disabled = e.target.checked); }
       if(e.target.id === "pfRestore"){ const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try{ const d = JSON.parse(String(r.result)); if(d.app !== "echiquier-junior" || !d.accounts || !d.accounts.users) throw 0; Acc.data = d.accounts; Acc.save(); if(d.pgnlib) store.set("pgnlib", d.pgnlib); if(d.finsets) store.set("finsets", d.finsets); if(d.finTpl) store.set("finTpl", d.finTpl); $("pfMsg").textContent = "✓ Sauvegarde restaurée. La page va se recharger."; setTimeout(() => location.reload(), 1200); }catch(err){ $("pfMsg").textContent = "Ce fichier n'est pas une sauvegarde d'Échiquier Junior."; } }; r.readAsText(f); } };
