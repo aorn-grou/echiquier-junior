@@ -389,6 +389,12 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .cx-note .nt{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:4px}
 .cx-note .nt.aid b{color:#C8463A}.cx-note .nt.tot{border-top:1.5px solid var(--fg);font-size:13.5px}.cx-note .nt.tot b{font-size:15px}
 .rp-path button.ext{font-style:italic;color:var(--muted)}
+.subnav{max-width:1320px;margin:10px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+.subnav[hidden]{display:none}
+.subnav a{padding:8px 14px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);text-decoration:none;color:var(--muted);font-weight:700;font-size:13px}
+.subnav a.on{background:var(--accent);color:var(--accent-fg)}
+@media (max-width:1360px){.subnav{margin:10px 20px 0}}
+@media (max-width:700px){.subnav{margin:8px 10px 0}.subnav a{padding:7px 11px;font-size:12.5px}}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -891,6 +897,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
   </div>
 </header>
 <div class="acmp-bar" id="acmpBar" hidden></div>
+<nav class="subnav" id="subNav" hidden aria-label="Sous-menu"></nav>
 
 <main>
 <!-- ============ CONNEXION ============ -->
@@ -1175,7 +1182,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
 <section class="view" id="v-etude" hidden>
   <div class="etude">
     <aside class="card et-lib">
-      <div><span class="mk-tag">Importer · étudier · exporter</span><h2 style="margin-top:6px" id="etTitle">Étude</h2></div>
+      <div><span class="mk-tag">Importer · étudier · exporter</span><h2 style="margin-top:6px" id="etTitle">Étudier une partie</h2></div>
       <div class="et-io">
         <label class="btn primary small et-file">Importer un PGN<input type="file" id="etFile" accept=".pgn,.txt,application/x-chess-pgn"></label>
         <button class="btn ghost small" id="etPasteBtn">Coller un PGN</button>
@@ -1213,7 +1220,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     <div><div class="anrow"><div class="evalbar" id="anBar" hidden><span id="anBarT" style="top:3px;color:#ddd"></span><i id="anBarF" style="height:50%"></i><span id="anBarB" style="bottom:3px;color:#403D39"></span></div><div class="bwrap"><div id="anBoard"></div></div></div>
       <div class="palette" id="anPal" hidden></div></div>
     <aside class="card panel">
-      <div><span class="mk-tag">Scanner une position</span><h2 style="margin-top:6px">Analyser</h2></div>
+      <div><span class="mk-tag">Étudier · scanner une position</span><h2 style="margin-top:6px">Analyser une position</h2></div>
       <div class="seg" style="grid-template-columns:1fr 1fr" id="anMode"><button data-v="play" id="anmP">Jouer les coups</button><button data-v="edit" id="anmE">Placer les pièces</button></div>
       <div class="btnrow small3">
         <button class="btn ghost small" id="anStart">Position de départ</button>
@@ -2551,9 +2558,30 @@ const FinJpg = {
     let bw = x1 - x0 + 1, bh = y1 - y0 + 1; const s = Math.min(bw, bh); x0 += Math.floor((bw - s) / 2); y0 += Math.floor((bh - s) / 2);
     return {x:x0, y:y0, s};
   },
-  cellVec(ctx, x, y, s){
-    const N = this.N, c = document.createElement("canvas"); c.width = N; c.height = N; const cx = c.getContext("2d"); const m = s * .08;
-    cx.drawImage(ctx.canvas, x + m, y + m, s - 2 * m, s - 2 * m, 0, 0, N, N); const g = this.gray(cx, N, N);
+  /* trouve la grille 8×8 sur une photo : les 9 lignes régulières où le contraste change (bords des cases) */
+  gridBox(g, w, h){
+    const gx = new Float32Array(w), gy = new Float32Array(h);
+    for(let y = 1; y < h; y++) for(let x = 1; x < w; x++){ const v = g[y * w + x]; gx[x] += Math.abs(v - g[y * w + x - 1]); gy[y] += Math.abs(v - g[(y - 1) * w + x]); }
+    const best = P => { const n = P.length, mean = P.reduce((a, b) => a + b, 0) / n || 1, pk = i => Math.max(P[i - 1] || 0, P[i] || 0, P[i + 1] || 0); let bs = -1, b = null;
+      for(let s = Math.max(10, n / 16); s <= (n - 2) / 8; s += .5) for(let x0 = 1; x0 + 8 * s < n - 1; x0++){ let sum = 0, lo = 1e18, mid = 0; for(let k = 0; k <= 8; k++){ const v = pk(Math.round(x0 + k * s)); sum += v; if(k > 0 && k < 8 && v < lo) lo = v; if(k < 8) mid += P[Math.round(x0 + (k + .5) * s)] || 0; }
+        const inner = sum - pk(Math.round(x0)) - pk(Math.round(x0 + 8 * s)), sc = inner + 7 * lo - 1.2 * mid; if(sc > bs){ bs = sc; b = {o:x0, s, q:(sum / 9) / mean}; } }
+      return b; };
+    const X = best(gx), Y = best(gy); this._last = [X, Y]; if(!X || !Y || X.q < 1.6 || Y.q < 1.6 || Math.abs(X.s - Y.s) > .12 * Math.max(X.s, Y.s)) return null;
+    /* la grille se répète : on choisit le décalage où le damier clair/foncé est le plus net (coins des cases, sans les pièces) */
+    const patch = (x, y, d) => { let t = 0, n = 0; const x0 = Math.max(0, Math.round(x)), y0 = Math.max(0, Math.round(y)); for(let yy = y0; yy < Math.min(h, y0 + d); yy++) for(let xx = x0; xx < Math.min(w, x0 + d); xx++){ t += g[yy * w + xx]; n++; } return n ? t / n : 0; };
+    let bc = -1, bx = X.o, by = Y.o;
+    for(let kx = -3; kx <= 3; kx++) for(let ky = -3; ky <= 3; ky++){ const x0 = X.o + kx * X.s, y0 = Y.o + ky * Y.s; if(x0 < -2 || y0 < -2 || x0 + 8 * X.s > w + 2 || y0 + 8 * Y.s > h + 2) continue;
+      let c = 0; const d = Math.max(2, Math.round(X.s * .1));
+      for(let r = 0; r < 8; r++) for(let f = 0; f < 8; f++){ const cx = x0 + f * X.s, cy = y0 + r * Y.s, i1 = X.s * .12, i2 = X.s * .78; const m = (patch(cx + i1, cy + i1, d) + patch(cx + i2, cy + i1, d) + patch(cx + i1, cy + i2, d) + patch(cx + i2, cy + i2, d)) / 4; c += (r + f) % 2 ? -m : m; }
+      c = Math.abs(c) / 64; if(c > bc){ bc = c; bx = x0; by = y0; } }
+    /* réglage fin au pixel près */
+    const fine = (P, o, sp) => { let bs = -1, r = [o, sp]; for(let s2 = sp - 1.5; s2 <= sp + 1.5; s2 += .25) for(let o2 = Math.round(o) - 3; o2 <= Math.round(o) + 3; o2++){ let t = 0; for(let k = 0; k <= 8; k++) t += P[Math.round(o2 + k * s2)] || 0; if(t > bs){ bs = t; r = [o2, s2]; } } return r; };
+    const [fx, fsx] = fine(gx, bx, X.s), [fy, fsy] = fine(gy, by, Y.s);
+    return {x:Math.max(0, fx), y:Math.max(0, fy), cw:fsx, ch:fsy, s:8 * Math.min(fsx, fsy), grid:true, chk:bc};
+  },
+  cellVec(ctx, x, y, s, sh){
+    const N = this.N, c = document.createElement("canvas"); c.width = N; c.height = N; const cx = c.getContext("2d"); const m = s * .08, mh = (sh || s) * .08;
+    cx.drawImage(ctx.canvas, x + m, y + mh, s - 2 * m, (sh || s) - 2 * mh, 0, 0, N, N); const g = this.gray(cx, N, N);
     return Array.from(g, v => Math.round(v));
   },
   norm(v){ const n = v.length; let mu = 0; for(const x of v) mu += x; mu /= n; let sd = 0; const o = v.map(x => x - mu); for(const x of o) sd += x * x; sd = Math.sqrt(sd / n) || 1; return {o:o.map(x => x / sd), sd, mu}; },
@@ -2568,8 +2596,8 @@ const FinJpg = {
   async recognize(dataUrl, blackBottom){
     const im = await this.loadImg(dataUrl), W = Math.min(800, im.width), H = Math.round(im.height * W / im.width);
     const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d"); ctx.drawImage(im, 0, 0, W, H);
-    const B = this.boardBox(this.gray(ctx, W, H), W, H), cs = B.s / 8, cells = [];
-    for(let r = 0; r < 8; r++) for(let f = 0; f < 8; f++) cells.push(this.cellVec(ctx, B.x + f * cs, B.y + r * cs, cs));
+    const G = this.gray(ctx, W, H), B = this.gridBox(G, W, H) || this.boardBox(G, W, H), cw = B.cw || B.s / 8, ch = B.ch || B.s / 8, cells = [];
+    for(let r = 0; r < 8; r++) for(let f = 0; f < 8; f++) cells.push(this.cellVec(ctx, B.x + f * cw, B.y + r * ch, cw, ch));
     const T = (await this.baseTpl()).concat(store.get("finTpl", [])).map(t => Object.assign({n:this.norm(t.v)}, t));
     /* case vide : peu de contraste par rapport aux cases de même couleur */
     const N = cells.map(v => this.norm(v)), sds = N.map(x => x.sd), par = i => ((i >> 3) + (i & 7)) % 2;
@@ -2616,20 +2644,22 @@ function navItems(){
   if(!P) return [];
   const s = stageOf(P);
   const base = [
-    {r:"jouer", t:"Jouer", open:true},
-    {r:"apprendre", t:"Apprendre", open:true},
+    {r:"apprendre", t:"Apprendre les bases", open:true},
     {r:"exercices", t:"Exercices", open:s >= 2},
     {r:"ouvertures", t:"Ouvertures", open:true},
+    {r:"jouer", t:"Calculer", open:true},
     {r:"finales", t:"Finales", open:true},
-    {r:"analyser", t:"Analyser", open:true},
-    {r:"etude", t:"Étude", open:true}
+    {r:"etude", t:"Étudier", open:true}
   ];
-  return isT() ? [{r:"classe", t:"Ma classe", open:true}, {r:"suivi", t:"Suivi", open:true}].concat(base) : [{r:"suivi", t:"Suivi", open:true}].concat(base, {r:"progression", t:"Ma progression", open:true});
+  return isT() ? [{r:"classe", t:"Ma classe", open:true}, {r:"suivi", t:"Suivi", open:true}].concat(base) : base.concat({r:"progression", t:"Ma progression", open:true});
 }
 function renderNav(){
   $("nav").innerHTML = navItems().map(i => `<a href="#${i.r}" data-r="${i.r}" class="${i.open ? "" : "locked"}">${i.open ? "" : LOCK}${i.t}</a>`).join("");
-  const r = (location.hash || "").slice(1);
+  const r0 = (location.hash || "").slice(1), r = ({analyser:"etude", repertoire:"ouvertures", revue:"jouer", suivi:P && !isT() ? "progression" : "suivi"})[r0] || r0;
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a.dataset.r === r));
+  /* sous-menu : Étudier (analyser + étude) et Ma progression (progression + séance d'accompagnement) */
+  const sn = $("subNav"); if(sn){ const G = [[["etude", "Étudier une partie"], ["analyser", "Analyser une position"]]].concat(P && !isT() ? [[["progression", "Ma progression"], ["suivi", "Séance d'accompagnement"]]] : []), g = G.find(x => x.some(y => y[0] === r0));
+    sn.hidden = !g; if(g) sn.innerHTML = g.map(([k, t]) => `<a href="#${k}" class="${k === r0 ? "on" : ""}">${t}</a>`).join(""); }
 }
 function updateMe(){
   if(!P){ $("me").hidden = true; return; }
@@ -5897,7 +5927,7 @@ const Et = {
     $("etList").innerHTML = L.length ? L.map(x => `<button data-id="${x.id}" aria-pressed="${x.id === this.id}"><b>${esc(x.name)}</b><small>${new Date(x.added).toLocaleDateString("fr-FR")}${x.demo ? " · exemple" : ""}</small></button>`).join("") : `<p class="cx-none">Aucune étude. Importez un fichier PGN.</p>`;
     $("etChap").innerHTML = this.games.length > 1 ? this.games.map((g, i) => `<button data-i="${i}" aria-pressed="${i === this.chap}"><b>${i + 1}. ${esc(g.headers.Event && g.headers.Event !== "?" ? g.headers.Event : "Chapitre " + (i + 1))}</b><small>${esc([g.headers.White, g.headers.Black].filter(x => x && x !== "?").join(" – ") || (g.headers.Opening || ""))}</small></button>`).join("") : "";
     $("etChapH").hidden = this.games.length < 2;
-    const it = PgnLib.get(this.id); $("etTitle").textContent = it ? it.name : "Étude"; $("etTools").hidden = !it;
+    const it = PgnLib.get(this.id); $("etTitle").textContent = it ? it.name : "Étudier une partie"; $("etTools").hidden = !it;
   },
   renderMoves(){
     const root = this.rootOf(), cur = this.node;
@@ -5964,7 +5994,7 @@ function route(){
   else if(!VIEWS.includes(r) || r === "compte") r = isT() ? "classe" : "jouer";
   if(P && r === "classe" && !isT()) r = "progression";
   if(P && r === "progression" && isT()) r = "classe";
-  if(P && Acmp.needed(r)){ const T = {jouer:"Jouer", apprendre:"Apprendre", exercices:"Exercices", ouvertures:"Ouvertures", repertoire:"Ouvertures", finales:"Finales", analyser:"Analyser", etude:"Étude"}; Suivi.back = T[r]; Suivi.backR = r; Suivi.tab = "seance"; r = "suivi"; history.replaceState(null, "", "#suivi"); }
+  if(P && Acmp.needed(r)){ const T = {jouer:"Calculer", apprendre:"Apprendre les bases", exercices:"Exercices", ouvertures:"Ouvertures", repertoire:"Ouvertures", finales:"Finales", analyser:"Étudier", etude:"Étudier"}; Suivi.back = T[r]; Suivi.backR = r; Suivi.tab = "seance"; r = "suivi"; history.replaceState(null, "", "#suivi"); }
   if(Op.op && r !== "ouvertures") Op.stop();
   Acmp.bar();
   document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + r);
@@ -6059,7 +6089,7 @@ const PLAN_KINDS = {
   puz:{t:"Exercices", mod:"Exercices", d:"Des exercices de tactique"},
   learn:{t:"Apprentissage", mod:"Apprentissage", d:"Une partie avec Scan, DANGER, WIN"},
   play:{t:"Partie", mod:"Partie", d:"Une partie contre l'ordinateur"},
-  lesson:{t:"Leçon", mod:"Leçons", d:"Une leçon de la page Apprendre"}
+  lesson:{t:"Leçon", mod:"Leçons", d:"Une leçon de la page Apprendre les bases"}
 };
 const Plan = {
   all(){ return (Acc.data && Acc.data.plans) || []; },
@@ -6176,7 +6206,7 @@ const Suivi = {
   tabs(){ return isT() ? [["eleves", "Élèves et séances"], ["planning", "Planning"], ["param", "Paramétrage"]] : [["seance", "Séance"], ["histo", "Historique"]]; },
   render(){
     if(!P) return; const T = this.tabs(); if(!T.some(x => x[0] === this.tab)) this.tab = T[0][0];
-    let h = `<div class="sv-head"><div><span class="mk-tag">Accompagnement</span><h2 style="margin-top:6px">Suivi</h2></div><div class="seg" style="grid-template-columns:repeat(${T.length},auto)">${T.map(([k, t]) => `<button data-sv="tab" data-v="${k}" aria-pressed="${this.tab === k}">${t}</button>`).join("")}</div></div>`;
+    let h = `<div class="sv-head"><div><span class="mk-tag">Accompagnement</span><h2 style="margin-top:6px">${isT() ? "Suivi" : "Séance d'accompagnement"}</h2></div><div class="seg" style="grid-template-columns:repeat(${T.length},auto)">${T.map(([k, t]) => `<button data-sv="tab" data-v="${k}" aria-pressed="${this.tab === k}">${t}</button>`).join("")}</div></div>`;
     if(this.tab === "seance") h += this.seanceHtml();
     if(this.tab === "histo") h += this.histoHtml(P);
     if(this.tab === "eleves") h += this.elevesHtml();
@@ -6196,7 +6226,7 @@ const Suivi = {
         <button class="btn ${pl ? "ghost" : "primary"}" data-sv="start">▶ Début de l'accompagnement${pl ? " (séance libre)" : ""}</button></div>` + (P.sess && P.sess.length ? `<p class="small-note" style="text-align:center">Dernière séance : ${new Date(P.sess[P.sess.length - 1].start).toLocaleString("fr-FR")}. Voir l'onglet « Historique ».</p>` : ""); }
     const s = Acmp.summary(S);
     return `<div class="sv-live"><span class="dot"></span>Accompagnement en cours · ${esc(P.name)} · début ${fmtHM(S.start).slice(0, 5)}</div>${this.kpis(s)}
-      ${S.plan ? `<div class="sv-sec"><p class="cx-h">🗓 Planning « ${esc(S.plan.name)} » · ${S.plan.steps.filter(x => x.state === "done").length} / ${S.plan.steps.length}</p>${this.planSteps(S.plan, true)}</div>` : `<div class="sv-sec"><p class="cx-h">Séance libre</p><p class="small-note" style="margin:0">Va dans Jouer, Ouvertures, Finales, Exercices… : tout est enregistré ici.</p></div>`}
+      ${S.plan ? `<div class="sv-sec"><p class="cx-h">🗓 Planning « ${esc(S.plan.name)} » · ${S.plan.steps.filter(x => x.state === "done").length} / ${S.plan.steps.length}</p>${this.planSteps(S.plan, true)}</div>` : `<div class="sv-sec"><p class="cx-h">Séance libre</p><p class="small-note" style="margin:0">Va dans Apprendre les bases, Exercices, Ouvertures, Calculer, Finales, Étudier… : tout est enregistré ici.</p></div>`}
       <div class="sv-sec"><p class="cx-h">🏆 Détail des exercices, variantes et parties</p>${this.resTable(S.res)}</div>
       <div class="sv-sec"><p class="cx-h">🕒 Journal chronologique (${S.ev.length} événement${S.ev.length > 1 ? "s" : ""})</p>${this.evTable(S.ev, 60)}</div>
       <div class="btnrow"><button class="btn ghost" data-sv="pdfnow">📄 Télécharger le PDF (bilan provisoire)</button><button class="btn primary sv-stop" data-sv="stop">■ Fin de l'accompagnement</button></div>`;
