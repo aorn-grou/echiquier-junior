@@ -366,6 +366,18 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .sv-mbox{background:var(--surface);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:20px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:10px}
 .sv-mbox>*{flex-shrink:0}
 .sv-mbox h3{margin:0;font-family:var(--display);font-size:22px}.sv-mbox p{margin:0}
+.cx-how{font-size:12.5px;color:var(--muted)}.cx-how summary{cursor:pointer;font-weight:700;color:var(--fg)}.cx-how p{margin:4px 0 0}
+.evb{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.evb .bar{flex:0 0 90px;height:10px;border-radius:5px;background:#2A2A2A;overflow:hidden;border:1px solid var(--line)}
+.evb .bar i{display:block;height:100%;background:#F4F4F0}
+.evb .lab{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evb .lab small{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.evb.w .lab{color:#15781B}.evb.l .lab{color:#C8463A}.evb.d .lab{color:var(--fg)}
+.evb.sm{display:flex;margin-top:4px}.evb.sm .bar{flex-basis:64px;height:8px}.evb.sm .lab{font-size:11.5px}
+.evb-box{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.evb-row{display:flex;align-items:center;gap:10px;min-width:0}.evb-row>span:first-child{font-size:12.5px;font-weight:700;flex:0 0 78px}
+.op-len{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.op-len .seg{flex:1;min-width:180px}
+.opmoves span.ext{color:var(--muted);font-style:italic}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -468,6 +480,15 @@ main{max-width:1320px;margin:18px auto 0}
 .pinrow{display:flex;gap:8px}
 .pinrow input{flex:1;min-width:0;letter-spacing:.5em;text-align:center;font-size:22px;font-weight:700}
 .auth-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.auth-actions[hidden],.accgrp[hidden],.auth-roles[hidden],.auth .hint[hidden]{display:none}
+.auth-roles{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:640px;width:100%;margin:6px auto 0}
+.auth-role{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px;border-radius:16px;border:2px solid transparent;background:var(--surface);box-shadow:var(--shadow);cursor:pointer;font:inherit;color:var(--fg);text-align:center}
+.auth-role .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;color:#fff;margin-bottom:4px}
+.auth-role.stu .ic{background:var(--accent)}.auth-role.tea .ic{background:#1F6FC5}
+.auth-role b{font-family:var(--display);font-size:22px;font-weight:600}.auth-role small{color:var(--muted);font-size:13px}
+.auth-role.stu:hover{border-color:var(--accent)}.auth-role.tea:hover{border-color:#1F6FC5}
+.auth-back{align-self:center}
+@media (max-width:520px){.auth-roles{grid-template-columns:1fr}.auth-role{padding:18px 12px}}
 .form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;width:100%;margin:0 auto}
 .form h2{grid-column:1/-1;font-family:var(--display);font-weight:600;font-size:22px}
 .form .full{grid-column:1/-1}
@@ -861,15 +882,20 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
 <!-- ============ CONNEXION ============ -->
 <section class="view" id="v-compte" hidden>
   <div class="auth">
-    <div class="auth-head"><img alt="" src="" id="authLogo"><h1>Qui joue aujourd'hui ?</h1><p>Choisis ton compte, puis tape ton code secret à 4 chiffres.</p></div>
-    <div class="accgrp"><p class="label">Élèves</p><div class="accs" id="accStu"></div></div>
-    <div class="accgrp"><p class="label">Professeurs</p><div class="accs" id="accTea"></div></div>
+    <div class="auth-head"><img alt="" src="" id="authLogo"><h1 id="authTitle">Bienvenue sur Échiquier Junior</h1><p id="authSub">Choisis ton type de compte.</p></div>
+    <div class="auth-roles" id="authRoles">
+      <button class="auth-role stu" id="roleStu"><span class="ic">♟</span><b>Compte élève</b><small>Je viens apprendre et m'entraîner</small></button>
+      <button class="auth-role tea" id="roleTea"><span class="ic">♛</span><b>Compte professeur</b><small>Je suis le coach : ma classe, le suivi, le planning</small></button>
+    </div>
+    <button class="btn ghost auth-back" id="authBack" hidden>← Retour au choix du compte</button>
+    <div class="accgrp" id="grpStu" hidden><p class="label">Élèves</p><div class="accs" id="accStu"></div></div>
+    <div class="accgrp" id="grpTea" hidden><p class="label">Professeurs</p><div class="accs" id="accTea"></div></div>
     <div class="card pinbox" id="pinBox" hidden>
       <p class="label" id="pinFor" style="margin:0"></p>
       <div class="pinrow field"><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code secret"><button class="btn primary" id="pinGo">Entrer</button></div>
       <p class="err" id="pinErr"></p>
     </div>
-    <div class="auth-actions"><button class="btn primary" id="newStu">Créer un compte élève</button><button class="btn blue" id="newTea">Créer un compte professeur</button></div>
+    <div class="auth-actions" id="authActs" hidden><button class="btn primary" id="newStu">Créer un compte élève</button><button class="btn blue" id="newTea">Créer un compte professeur</button></div>
     <form class="card form" id="fStu" hidden novalidate>
       <h2>Nouveau compte élève</h2>
       <div class="field"><label for="fsName">Prénom</label><input id="fsName" maxlength="20" autocomplete="off"></div>
@@ -888,7 +914,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <p class="err full" id="ftErr"></p>
       <div class="row"><button type="button" class="btn ghost" id="ftCancel">Annuler</button><button type="submit" class="btn blue">Créer la classe</button></div>
     </form>
-    <p class="hint">Comptes d'exemple pour la démonstration : code <b>1234</b> pour les élèves, <b>0000</b> pour le professeur. Dans cette démo, les comptes sont gardés sur cet appareil. Dans la version finale, ils seront enregistrés sur le serveur et accessibles partout.</p>
+    <p class="hint" id="authHint" hidden>Comptes d'exemple pour la démonstration : code <b>1234</b> pour les élèves, <b>0000</b> pour le professeur. Dans cette démo, les comptes sont gardés sur cet appareil. Dans la version finale, ils seront enregistrés sur le serveur et accessibles partout.</p>
   </div>
 </section>
 
@@ -1052,7 +1078,8 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
           <div><p class="label" id="opEco"></p><h2 id="opTitle"></h2></div>
           <div class="instr" id="opIdea"></div>
           <div><p class="label">Variantes</p><div class="vlist" id="opVars"></div></div>
-          <div><p class="label" id="opVarName"></p><div class="opmoves" id="opMoves"></div></div>
+          <div class="op-len"><span class="label" style="margin:0">Nombre de coups</span><div class="seg" style="grid-template-columns:1fr 1fr" id="opLen"><button data-v="10" id="opl-10">10 coups</button><button data-v="20" id="opl-20">20 coups</button></div></div>
+          <div><p class="label" id="opVarName"></p><div class="opmoves" id="opMoves"></div><p class="small-note" id="opExtNote" hidden></p></div>
           <div class="status" id="opStatus" style="border:0;padding:0;min-height:0"></div>
           <dl class="kv"><dt>Erreurs</dt><dd id="opErr">0</dd><dt>Meilleur résultat</dt><dd id="opBest">–</dd></dl>
           <div id="opResult"></div>
@@ -1073,6 +1100,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <button class="back" id="rpBack">← Retour</button>
       <div><p class="label" id="rpSub"></p><h2 id="rpTitle"></h2></div>
       <div class="seg" style="grid-template-columns:1fr 1fr 1fr" id="rpSide"><button data-v="w" id="rps-w">Blancs</button><button data-v="b" id="rps-b">Noirs</button><button data-v="both" id="rps-both">Les deux</button></div>
+      <div class="op-len"><span class="label" style="margin:0">Nombre de coups</span><div class="seg" style="grid-template-columns:repeat(4,1fr)" id="rpLen"><button data-v="5" id="rpl-5">5</button><button data-v="10" id="rpl-10">10</button><button data-v="20" id="rpl-20">20</button><button data-v="0" id="rpl-0">Tout</button></div></div>
       <div class="seg" style="grid-template-columns:1fr 1fr" id="rpMode"><button data-v="rev" id="rpm-rev">1. Réviser</button><button data-v="train" id="rpm-train">2. M'entraîner</button></div>
       <div><p class="label">Lignes travaillées</p><div class="bar"><i id="rpBar" style="width:0"></i></div><p class="small-note" id="rpProg"></p></div>
       <div class="rp-kpi" id="rpKpi" hidden></div>
@@ -1537,6 +1565,16 @@ class Analyzer {
 }
 
 /* Chances de gain (0-100) pour les Blancs, à partir de l'évaluation en centipions */
+/* Barre d'évaluation : cp et mat du point de vue de l'élève. Gagnant / perdant / nulle. */
+function evalBar(cp, mate, small){
+  if(cp === null || cp === undefined){ if(mate === null || mate === undefined) return ""; }
+  const m = mate !== null && mate !== undefined ? mate : (Math.abs(cp) >= 90000 ? (cp > 0 ? 1 : -1) : null);
+  const v = m !== null ? (m > 0 ? 1000 : -1000) : cp, pc = Math.round(winPct(v));
+  const lab = m !== null ? (m > 0 ? `Gagnant pour toi${Math.abs(m) < 50 && mate ? ` (mat en ${Math.abs(m)})` : " (mat)"}` : `Perdant pour toi${Math.abs(m) < 50 && mate ? ` (mat en ${Math.abs(m)})` : " (mat)"}`)
+    : v >= 150 ? "Gagnant pour toi" : v <= -150 ? "Perdant pour toi" : v >= 50 ? "Léger avantage pour toi" : v <= -50 ? "Léger avantage pour l'adversaire" : "Nulle (égalité)";
+  const tone = (m !== null ? m > 0 : v >= 150) ? "w" : (m !== null ? m < 0 : v <= -150) ? "l" : "d", num = m !== null ? (m > 0 ? "+M" : "−M") + Math.abs(m) : (v > 0 ? "+" : v < 0 ? "−" : "") + (Math.abs(v) / 100).toFixed(1).replace(".", ",");
+  return `<span class="evb ${tone}${small ? " sm" : ""}" title="Évaluation de l'ordinateur à la fin de la suite"><span class="bar"><i style="width:${pc}%"></i></span><span class="lab">${lab} <small>${num}</small></span></span>`;
+}
 function winPct(w){ const cp = Math.max(-1000, Math.min(1000, w)); return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1); }
 function moveAcc(loss){ return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669)); }
 function evalText(w, mate){
@@ -2132,7 +2170,7 @@ const Acc = {
   list(role){ return Object.values(this.data.users).filter(u => u.role === role).sort((a, b) => a.name.localeCompare(b.name)); },
   teacherByCode(code){ const c = (code || "").trim().toUpperCase(); return c ? Object.values(this.data.users).find(u => u.role === "teacher" && u.classCode === c) : null; },
   login(id){ this.data.current = id; P = this.data.users[id]; P.last = new Date().toISOString(); this.save(); onLogin(); },
-  logout(){ this.data.current = null; this.save(); P = null; this.pick = null; location.hash = "#compte"; route(); },
+  logout(){ this.data.current = null; this.save(); P = null; this.pick = null; Auth.role = null; location.hash = "#compte"; route(); },
   newCode(){ let c; do { c = "ECH-" + String(Math.floor(1000 + Math.random() * 9000)); } while(this.teacherByCode(c)); return c; }
 };
 function save(){ if(P) P.last = new Date().toISOString(); Acc.save(); updateMe(); }
@@ -2142,6 +2180,7 @@ const Auth = {
     $("pinGo").onclick = () => this.tryPin();
     $("pinIn").onkeydown = e => { if(e.key === "Enter") this.tryPin(); };
     $("newStu").onclick = () => this.form("fStu"); $("newTea").onclick = () => this.form("fTea");
+    $("roleStu").onclick = () => this.setRole("student"); $("roleTea").onclick = () => this.setRole("teacher"); $("authBack").onclick = () => this.setRole(null);
     $("fsCancel").onclick = () => this.form(null); $("ftCancel").onclick = () => this.form(null);
     const pinOk = v => /^\d{4}$/.test(v);
     $("fStu").onsubmit = e => {
@@ -2167,8 +2206,16 @@ const Auth = {
       $("fTea").reset(); this.form(null); location.hash = "#classe"; Acc.login(u.id);
     };
   },
-  form(id){ ["fStu","fTea"].forEach(f => $(f).hidden = f !== id); $("fsErr").textContent = ""; $("ftErr").textContent = ""; if(id){ $("pinBox").hidden = true; Acc.pick = null; this.render(); $(id).querySelector("input").focus(); } },
+  form(id){ if(id === "fStu" && this.role !== "student"){ this.role = "student"; this.render(); } if(id === "fTea" && this.role !== "teacher"){ this.role = "teacher"; this.render(); } ["fStu","fTea"].forEach(f => $(f).hidden = f !== id); $("fsErr").textContent = ""; $("ftErr").textContent = ""; if(id){ $("pinBox").hidden = true; Acc.pick = null; this.render(); $(id).querySelector("input").focus(); } },
+  role:null,
+  setRole(r){ this.role = r; Acc.pick = null; $("pinBox").hidden = true; this.form(null); this.render(); },
   render(){
+    const R = this.role, st = R === "student", te = R === "teacher";
+    $("authRoles").hidden = !!R; $("authBack").hidden = !R; $("grpStu").hidden = !st; $("grpTea").hidden = !te; $("authActs").hidden = !R; $("authHint").hidden = !R;
+    $("newStu").hidden = !st; $("newTea").hidden = !te;
+    $("authTitle").textContent = !R ? "Bienvenue sur Échiquier Junior" : st ? "Qui joue aujourd'hui ?" : "Compte professeur";
+    $("authSub").textContent = !R ? "Choisis ton type de compte." : st ? "Choisis ton compte, puis tape ton code secret à 4 chiffres. Nouveau ? Crée ton compte." : "Choisissez votre compte, puis tapez votre code secret à 4 chiffres. Nouveau professeur ? Créez votre classe.";
+    if(!R){ ["fStu","fTea"].forEach(f => $(f).hidden = true); }
     const card = u => {
       const sub = u.role === "teacher" ? `${esc(u.club || "Professeur")} · ${u.classCode}` : `${levelName(u.rating)} · ${u.rating} pts`;
       return `<button class="acc ${Acc.pick === u.id ? "on" : ""}" data-id="${u.id}" id="acc-${u.id}"><span class="avatar ${u.role === "teacher" ? "t" : ""}">${esc(u.name[0].toUpperCase())}</span><div><div class="t">${esc(u.name)}</div><div class="d">${sub}${u.demo ? " · exemple" : ""}</div></div></button>`;
@@ -2883,7 +2930,7 @@ const Play = {
     if(this.over){ const w = this.over.winner; this.status(!w ? "Partie nulle." : this.set.opp === "ai" ? (w === this.me ? "Bravo, tu as gagné !" : "L'ordinateur a gagné. Retente ta chance !") : (w === "w" ? "Les Blancs ont gagné." : "Les Noirs ont gagné."), !w ? "" : (this.set.opp === "hu" || w === this.me) ? "good" : "warn"); }
     else if(!this.armed) this.status("Choisis tes réglages, puis appuie sur « Commencer la partie ».");
     else if(this.ply !== this.hist.length) this.status(`Tu revois le coup ${Math.ceil(this.ply/2)}. Appuie sur ⏭ pour revenir.`);
-    else if(Gd.locked()) this.status(({scan:"Étape 1 : fais ton scan, clique sur les pièces.", scanres:"Regarde la correction de ton scan, puis passe à WIN (c'est ton tour).", cand:"Étape 2 : WIN, c'est ton tour. Choisis ton plan et imagine tes 3 suites (ton coup d'abord).", wres:"Regarde la correction de WIN, puis passe à DANGER.", danger:"Étape 3 : DANGER. Après ton coup, c'est à l'adversaire : imagine ses 3 suites les plus dangereuses.", dres:"Regarde la correction de DANGER, puis choisis ton coup.", confirm:"Étape 4 : choisis le coup que tu vas jouer, d'après ta propre évaluation.", play:"Étape 5 : joue ton coup sur l'échiquier."})[Gd.ls && Gd.ls.step] || "Fais les étapes avant de jouer.", "warn");
+    else if(Gd.locked()) this.status(({scan:"Étape 1 : fais ton scan, clique sur les pièces.", scanres:"Regarde la correction de ton scan, puis passe à DANGER.", danger:"Étape 2 : DANGER. L'adversaire vient de jouer : imagine ses 3 suites les plus dangereuses (sa menace d'abord).", dres:"Regarde la correction de DANGER, puis passe à WIN.", cand:"Étape 3 : WIN, c'est ton tour. Choisis ton plan et imagine tes 3 suites (ton coup d'abord).", wres:"Regarde la correction de WIN, puis choisis ton coup.", confirm:"Étape 4 : choisis le coup que tu vas jouer, d'après ta propre évaluation.", play:"Étape 5 : joue ton coup sur l'échiquier."})[Gd.ls && Gd.ls.step] || "Fais les étapes avant de jouer.", "warn");
     else if(this.thinking) this.status("L'ordinateur réfléchit…");
     else if(this.g.in_check()) this.status(this.set.opp === "ai" ? "Attention : ton roi est en échec !" : `Échec ! C'est ${turnName} de jouer.`, "warn");
     else if(this.hint) this.status("Indice : la flèche verte montre un bon coup.", "good");
@@ -3050,9 +3097,26 @@ const Puz = {
 };
 
 /* ---------- OUVERTURES ---------- */
+/* Suite de l'ordinateur quand la théorie s'arrête avant le nombre de coups choisi */
+const LineExt = {
+  cache:{},
+  async line(fen, plies){ const k = fen + "|" + plies; if(this.cache[k]) return this.cache[k].slice(); const out = [], g = new Chess(fen), key = f => f.split(" ").slice(0, 4).join(" "), seen = new Set([key(fen)]);
+    const mv = u => g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"});
+    while(out.length < plies && !g.game_over()){ const A = await getAN().analyse(g.fen(), {multipv:3, movetime:350, depth:13}); if(!A || !A.lines[0] || !A.lines[0].pv.length) break;
+      /* on évite les répétitions de position : si le meilleur coup y mène, on prend la meilleure autre suite */
+      let pv = A.lines[0].pv; for(const L of A.lines){ const m = mv(L.pv[0]); if(!m) continue; const rep = seen.has(key(g.fen())); g.undo(); if(!rep){ pv = L.pv; break; } }
+      let n = 0; for(const u of pv.slice(0, Math.min(4, plies - out.length))){ const m = mv(u); if(!m) break; if(n && seen.has(key(g.fen()))){ g.undo(); break; } seen.add(key(g.fen())); out.push(m); n++; }
+      if(!n) break; }
+    this.cache[k] = out; return out.slice(); },
+  /* un autre coup est-il aussi bon que celui de l'ordinateur ? (perte de moins de 4 % de chances) */
+  async alsoGood(fen, uci){ const A = await getAN().analyse(fen, {multipv:5, movetime:500, depth:12}); if(!A || !A.lines.length) return false; const me = fen.split(" ")[1], pov = L => me === "w" ? L.w : -L.w;
+    const best = A.lines[0], hit = A.lines.find(L => L.pv[0] === uci); if(!hit) return false; return winPct(pov(best)) - winPct(pov(hit)) < 4; }
+};
 const Op = {
-  op:null, vi:0, g:new Chess(), exp:[], ply:0, mode:"ready", errors:0, wrong:0, timer:null, board:null, bad:null,
+  op:null, vi:0, g:new Chess(), exp:[], ply:0, mode:"ready", errors:0, wrong:0, timer:null, board:null, bad:null, nC:10, thLen:0, extWait:false,
   init(){
+    try{ this.nC = +(localStorage.getItem("ej_opn") || 10) === 20 ? 20 : 10; }catch(e){}
+    $("opLen").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.nC = +b.dataset.v; try{ localStorage.setItem("ej_opn", this.nC); }catch(e){} if(this.op) this.selVar(this.vi); };
     this.board = new Board($("opBoard"), {
       interactive: () => this.mode === "train" && this.g.turn() === this.op.side && this.ply < this.exp.length,
       movable: sq => { const p = this.g.get(sq); return !!p && p.color === this.g.turn(); },
@@ -3105,7 +3169,9 @@ const Op = {
   },
   selVar(j){
     this.stop(); this.vi = j; const g = new Chess();
-    this.exp = this.op.v[j].m.split(" ").map(s => g.move(s));
+    const th = this.op.v[j].m.split(" ").map(s => g.move(s)), cap = this.nC * 2; this.thLen = Math.min(th.length, cap);
+    this.exp = th.slice(0, cap); this.extWait = false; const tok = this.tok = {};
+    if(th.length < cap && !g.game_over()){ this.extWait = true; LineExt.line(g.fen(), cap - th.length).then(L => { if(this.tok !== tok) return; L.forEach(m => m.ext = true); this.exp = this.exp.concat(L); this.extWait = false; this.render(); }); }
     this.mode = "ready"; this.g.reset(); this.ply = 0; this.errors = 0; this.wrong = 0; this.bad = null;
     $("opVarName").textContent = `Variante ${j + 1} · ${this.op.v[j].n}`;
     $("opResult").innerHTML = ""; this.vars(); this.render();
@@ -3140,7 +3206,13 @@ const Op = {
       this.render(null, animOf(m, anim));
       if(this.ply >= this.exp.length) return this.finish();
       this.timer = setTimeout(() => this.comp(), 550);
-    } else {
+    } else if(e.ext && !this.checking){
+      const fen = this.g.fen(), g2 = new Chess(fen), mm = g2.move({from:f, to:t, promotion:"q"}); if(!mm) return; const u = mm.from + mm.to + (mm.promotion || "");
+      this.checking = true; this.render("L'ordinateur vérifie ton coup…");
+      LineExt.alsoGood(fen, u).then(ok => { this.checking = false; if(this.mode !== "train" || this.g.fen() !== fen) return;
+        if(ok){ const m = this.step(); this.wrong = 0; this.bad = null; this.render(`Bon coup aussi ! L'ordinateur préfère ${fr(m.san)} : on continue avec sa suite.`, animOf(m, true)); if(this.ply >= this.exp.length) return this.finish(); this.timer = setTimeout(() => this.comp(), 900); }
+        else { this.errors++; this.wrong++; this.bad = [f, t]; sound("capture"); this.render(this.wrong >= 2 ? "La flèche verte te montre le coup de l'ordinateur. Joue-le !" : "Ce coup est moins bon. Réfléchis : échecs, prises, menaces… et essaie encore."); setTimeout(() => { if(this.bad && this.bad[1] === t){ this.bad = null; this.render(); } }, 900); } });
+    } else if(!this.checking){
       this.errors++; this.wrong++; this.bad = [f, t]; sound("capture");
       this.render(this.wrong >= 2 ? "La flèche verte te montre le bon coup. Joue-le !" : "Ce n'est pas le coup de cette ouverture. Réfléchis et essaie encore.");
       setTimeout(() => { if(this.bad && this.bad[1] === t){ this.bad = null; this.render(); } }, 900);
@@ -3168,7 +3240,7 @@ const Op = {
     this.exp.forEach((m, i) => {
       if(i % 2 === 0) h += `<span class="num">${i / 2 + 1}.</span>`;
       const show = i < this.ply || this.mode === "ready" || this.mode === "done";
-      h += `<span data-k="${i + 1}" style="cursor:pointer" class="${i === this.ply - 1 ? "cur" : i >= this.ply && this.mode !== "ready" && this.mode !== "done" ? "fut" : ""}">${show ? fr(m.san) : "…"}</span>`;
+      h += `<span data-k="${i + 1}" style="cursor:pointer" class="${m.ext ? "ext " : ""}${i === this.ply - 1 ? "cur" : i >= this.ply && this.mode !== "ready" && this.mode !== "done" ? "fut" : ""}">${show ? fr(m.san) : "…"}</span>`;
     });
     $("opMoves").innerHTML = h;
     const st = $("opStatus");
@@ -3180,7 +3252,10 @@ const Op = {
       : mine ? `À toi : joue le coup ${Math.floor(this.ply / 2) + 1} des ${o.side === "w" ? "Blancs" : "Noirs"}.` : "L'adversaire joue…");
     $("opErr").textContent = this.errors;
     const r = (P.openings || {})[vKey(o, this.vi)]; $("opBest").textContent = r ? `${r.stars} ★ · ${r.best} erreur${r.best > 1 ? "s" : ""}` : "–";
-    $("opWatch").disabled = this.mode === "watch"; $("opTrain").textContent = this.mode === "train" ? "Recommencer" : "M'entraîner";
+    $("opWatch").disabled = this.mode === "watch" || this.extWait; $("opTrain").disabled = this.extWait; $("opTrain").textContent = this.extWait ? "L'ordinateur prépare la suite…" : this.mode === "train" ? "Recommencer" : "M'entraîner";
+    ["10", "20"].forEach(v => $("opl-" + v).setAttribute("aria-pressed", String(this.nC === +v)));
+    const xn = $("opExtNote"), nx = this.exp.length - this.thLen; xn.hidden = !(nx > 0 || this.extWait);
+    xn.textContent = this.extWait ? "La théorie s'arrête avant : l'ordinateur prépare la suite jusqu'au coup " + this.nC + "…" : `La théorie s'arrête au coup ${Math.ceil(this.thLen / 2)}. Les coups en gris italique sont la suite de l'ordinateur, jusqu'au coup ${this.nC}.`;
     $("opNext").hidden = this.mode !== "done";
   }
 };
@@ -3663,10 +3738,13 @@ const Track = {
 };
 const Rp = {
   root:null, id:"", title:"", side:"w", mode:"rev", cur:null, lines:[], board:null, target:null, errors:0, wrong:0, bad:null, timer:null, big:false, back:"#ouvertures",
-  sel:null, speed:1300, ser:null, hint:null, mv:null,
+  sel:null, speed:1300, ser:null, hint:null, mv:null, nC:10, extBase:null,
+  capP(){ return this.nC ? this.nC * 2 : 1e9; },
+  capLine(L){ return this.nC ? L.slice(0, this.capP()) : L; },
   init(){
+    $("rpLen").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.nC = +b.dataset.v; this.lenSet = true; this.renderLen(); if(this.mode === "train" && !this.ser) this.startLine(); };
     this.board = new Board($("rpBoard"), {
-      interactive: () => this.mode === "train" && this.cur && this.cur.children.length && (this.side === "both" || new Chess(this.cur.fen).turn() === this.side) && !this.lineDone && !this.autoFix,
+      interactive: () => this.mode === "train" && this.cur && (this.cur.children.length || this.extOn()) && !this.extBusy && (this.side === "both" || new Chess(this.cur.fen).turn() === this.side) && !this.lineDone && !this.autoFix,
       movable: sq => { const g = new Chess(this.cur.fen), p = g.get(sq); return !!p && p.color === g.turn(); },
       dests: sq => new Chess(this.cur.fen).moves({square:sq, verbose:true}).map(m => m.to), showDests: () => Play.set.dest,
       onMove: (f, t, anim) => this.user(f, t, anim)
@@ -3699,21 +3777,49 @@ const Rp = {
   },
   enter(){ if(!this.root){ location.hash = "#ouvertures"; return; } this.render(); },
   find(id){ let r = null; (function w(n){ if(r) return; if(n.id === id) r = n; else n.children.forEach(w); })(this.root); return r; },
+  renderLen(){ ["5", "10", "20", "0"].forEach(v => $("rpl-" + v).setAttribute("aria-pressed", String(this.nC === +v))); },
+  extOn(){ return !!(this.nC && this.cur && !this.cur.children.length && this.cur.ply < this.capP() && !new Chess(this.cur.fen).game_over()); },
+  extNode(parent, uci){ const g = new Chess(parent.fen), m = g.move({from:uci.slice(0, 2), to:uci.slice(2, 4), promotion:uci[4] || "q"}); if(!m) return null;
+    const n = mkNode(parent, m, g.fen()); n.ext = true; return n; },
+  /* après la théorie : l'ordinateur continue la ligne jusqu'au nombre de coups choisi */
+  async extStep(){
+    if(!this.extBase) this.extBase = this.cur;
+    const mine = this.side === "both" || new Chess(this.cur.fen).turn() === this.side;
+    if(mine){ this.render(null, `Hors théorie : à toi de jouer le meilleur coup (l'ordinateur continue la ligne jusqu'au coup ${this.nC}).`); return; }
+    this.extBusy = true; const cur = this.cur, L = await LineExt.line(cur.fen, 1); this.extBusy = false; if(this.cur !== cur || this.mode !== "train" || this.lineDone) return;
+    const n = L[0] ? this.extNode(cur, L[0].from + L[0].to + (L[0].promotion || "")) : null; if(!n) return this.finishLine();
+    this.timer = setTimeout(() => { if(this.cur !== cur) return; this.cur = n; this.wrong = 0; sound(/x/.test(n.san) ? "capture" : "move"); this.render({from:n.uci.slice(0, 2), to:n.uci.slice(2, 4)}); this.auto(); }, 450);
+  },
+  async extUser(m, f, t){
+    const cur = this.cur; this.extBusy = true; this.render(null, "L'ordinateur vérifie ton coup…");
+    const L = await LineExt.line(cur.fen, 1), best = L[0] ? L[0].from + L[0].to + (L[0].promotion || "") : null, u = m.from + m.to + (m.promotion || "");
+    const ok = best === u || await LineExt.alsoGood(cur.fen, u); this.extBusy = false; if(this.cur !== cur || this.mode !== "train") return;
+    if(ok){ const n = this.extNode(cur, u); this.lmax += 2; this.lpts += this.wrong === 0 ? 2 : 1; Track.ev("Ouvertures", `${this.title} · hors théorie · ${frSan(m.san)}`, this.wrong === 0 ? "ok" : "erreur 1 corrigée");
+      boardMsg($("rpBoard"), null); this.cur = n; this.wrong = 0; this.bad = null; this.hint = null; this.extNx = null; sound(m.captured ? "capture" : "move"); this.render(null, best === u ? "" : "Bon coup aussi !"); this.auto(); this.kpi(); return; }
+    const nx = this.extNode(cur, best), exp = nx ? frSan(nx.san) : ""; this.extNx = nx; this.errors++; this.wrong++; this.bad = [f, t]; sound("capture");
+    if(this.wrong === 1){ this.hint = best ? best.slice(0, 2) : null; this.render(null, `Erreur 1/2 : ${frSan(m.san)} est moins bon. Indice : la pièce à jouer est éclairée.`);
+      boardMsg($("rpBoard"), {tone:"warn", low:true, title:`Erreur 1/2 : ${frSan(m.san)} est moins bon`, text:"Hors théorie, l'ordinateur cherche le meilleur coup. Indice : la pièce à jouer est éclairée en jaune. Réessaie !"});
+      setTimeout(() => { if(this.bad && this.bad[1] === t){ this.bad = null; this.render(); } }, 900); }
+    else { this.lmax += 2; this.lfails.push({ply:cur.ply + 1, exp, got:frSan(m.san)}); this.autoFix = true; this.hint = null; this.render(null, `Erreur 2/2 : le meilleur coup était ${exp} (flèche verte).`);
+      const go = () => { this.autoFix = false; boardMsg($("rpBoard"), null); if(this.cur !== cur || !nx) return; this.cur = nx; this.wrong = 0; this.bad = null; sound(/x/.test(nx.san) ? "capture" : "move"); this.render({from:nx.uci.slice(0, 2), to:nx.uci.slice(2, 4)}); this.auto(); this.kpi(); };
+      boardMsg($("rpBoard"), {tone:"bad", low:true, title:`Erreur 2/2 : le meilleur coup était ${exp}`, text:"Regarde la flèche verte : c'est le coup de l'ordinateur. Il le joue pour toi, retiens-le.", btn:"J'ai compris", onOk:go}); }
+    this.kpi();
+  },
   openDb(i, q){
-    const F = REPDB[i]; this.back = "#ouvertures"; this.id = "db:" + F.f; this.title = F.fr; this.side = F.side;
+    const F = REPDB[i]; this.back = "#ouvertures"; this.id = "db:" + F.f; this.title = F.fr; this.side = F.side; if(!this.lenSet) this.nC = 10;
     this.root = treeFromLines(F.l.map(l => ({name:(l[1] || F.fr), sans:l[2].split(" ")})));
     this.sub = `${F.l.length} variantes · théorie de la base d'ouvertures`; this.big = true;
     this.open(q);
   },
   openPgn(id){
     const it = PgnLib.get(id); if(!it) return; this.back = "#ouvertures";
-    const T = buildRepertoire(parsePGN(it.text)); this.root = T[0]; this.id = "pgn:" + id; this.title = it.name;
+    const T = buildRepertoire(parsePGN(it.text)); this.root = T[0]; this.id = "pgn:" + id; this.title = it.name; if(!this.lenSet) this.nC = 0;
     const first = this.root.children[0]; this.side = /\bB\b|noir/i.test(it.name) ? "b" : "w";
     this.sub = `Fichier PGN · ${countNodes(this.root) - 1} positions`; this.big = countNodes(this.root) > 600;
     this.open();
   },
   open(q){
-    this.lines = treeLines(this.root); this.mode = "rev"; this.cur = this.root; this.board.orient = this.side === "b" ? "b" : "w"; this.lineDone = false; this.ser = null; $("rpRework").innerHTML = "";
+    this.lines = treeLines(this.root); this.mode = "rev"; this.cur = this.root; this.renderLen(); this.board.orient = this.side === "b" ? "b" : "w"; this.lineDone = false; this.ser = null; $("rpRework").innerHTML = "";
     this.sel = new Set(this.lines.map((_, i) => i).slice(0, 400)); this.renderSel();
     Track.ev("Ouvertures", `Ouvre « ${this.title} » (${this.lines.length} lignes)`, "info");
     $("rpTreeBox").hidden = this.big; $("rpTreeBox").open = false;
@@ -3747,7 +3853,7 @@ const Rp = {
     if(kind === "rev"){ this.mode = "rev"; this.serRevLine(); } else { this.mode = "train"; this.focus = null; this.startLine(this.lines[q[0]]); }
   },
   serRevLine(){
-    const S = this.ser; if(!S) return; const L = this.lines[S.q[S.i]]; this.cur = this.root; S.msg = `Révision : ligne ${S.q[S.i] + 1} (${S.i + 1} / ${S.q.length}). Regarde bien chaque coup.`; this.render();
+    const S = this.ser; if(!S) return; const L = this.capLine(this.lines[S.q[S.i]]); this.cur = this.root; S.msg = `Révision : ligne ${S.q[S.i] + 1} (${S.i + 1} / ${S.q.length}). Regarde bien chaque coup.`; this.render();
     let k = 0; const step = () => { if(this.ser !== S || this.mode !== "rev") return; if(k >= L.length){ S.i++; if(S.i < S.q.length && S.chain){ this.serT = setTimeout(() => this.serRevLine(), Math.max(900, this.speed)); } else { S.msg = S.i < S.q.length ? "Ligne lue. Clique « ▶ Lire les lignes cochées » pour continuer." : `Révision terminée : ${S.q.length} ligne${S.q.length > 1 ? "s" : ""} lue${S.q.length > 1 ? "s" : ""}. Passe maintenant à l'entraînement (🎯).`; this.render(); if(S.i >= S.q.length) Track.ev("Ouvertures", `Révision terminée (${S.q.length} lignes)`, "ok"); else { S.base = S.q.slice(S.i); } } return; }
       this.goto(L[k], true); k++; this.timer = setTimeout(step, this.speed); };
     this.timer = setTimeout(step, 500);
@@ -3758,7 +3864,7 @@ const Rp = {
   nameAt(n){ while(n){ if(n.names && n.names.length) return n.names[n.names.length - 1]; n = n.parent; } return ""; },
   goto(n, anim){ if(!n) return; this.stop(); const prev = this.cur; this.cur = n; this.render(anim && n.parent === prev ? {from:n.uci.slice(0, 2), to:n.uci.slice(2, 4)} : null); if(anim && n.san) sound(/x/.test(n.san) ? "capture" : "move"); },
   playLine(){
-    this.stop(); const step = () => { const n = this.cur.children[0]; if(!n) return; this.goto(n, true); this.timer = setTimeout(step, 1300); }; step();
+    this.stop(); const step = () => { const n = this.cur.children[0]; if(!n || this.cur.ply >= this.capP()) return; this.goto(n, true); this.timer = setTimeout(step, 1300); }; step();
   },
   /* -- entraînement : chaque ligne de l'arbre, en commençant par celles à revoir -- */
   progress(){ return repProg(P, this.id); },
@@ -3770,12 +3876,13 @@ const Rp = {
     return pool[0];
   },
   startLine(L){
-    this.stop(); this.mode = "train"; this.target = L || this.pickLine(); this.lineStart = this.target; this.cur = this.root; this.errors = 0; this.wrong = 0; this.bad = null; this.lineDone = false; this.hint = null; this.lpts = 0; this.lmax = 0; this.lt0 = Date.now(); this.lfails = [];
+    this.stop(); this.mode = "train"; this.target = L || this.pickLine(); this.lineStart = this.target; this.cur = this.root; this.extBase = null; this.extBusy = false; this.errors = 0; this.wrong = 0; this.bad = null; this.lineDone = false; this.hint = null; this.lpts = 0; this.lmax = 0; this.lt0 = Date.now(); this.lfails = [];
     $("rpResult").innerHTML = ""; this.render(); this.auto();
   },
   auto(){
     if(this.mode !== "train" || this.lineDone) return;
-    if(!this.cur.children.length) return this.finishLine();
+    if(this.cur.ply >= this.capP()) return this.finishLine();
+    if(!this.cur.children.length){ if(this.extOn()) return this.extStep(); return this.finishLine(); }
     if(this.side !== "both" && new Chess(this.cur.fen).turn() !== this.side){
       this.timer = setTimeout(() => {
         const nxt = this.target[this.cur.ply] && this.target[this.cur.ply].parent === this.cur ? this.target[this.cur.ply] : this.bestChild(this.cur);
@@ -3786,6 +3893,7 @@ const Rp = {
   bestChild(n){ const p = this.progress(); let best = n.children[0], bs = 1e9; for(const c of n.children){ const ls = this.lines.filter(L => L[c.ply - 1] === c); const sc = ls.reduce((a, L) => a + ((p[lineKey(L)] || {}).s || 0), 0) / (ls.length || 1); if(sc < bs){ bs = sc; best = c; } } this.target = this.lines.find(L => L[best.ply - 1] === best && !(p[lineKey(L)] && p[lineKey(L)].s >= 2)) || this.lines.find(L => L[best.ply - 1] === best); return best; },
   user(f, t, anim){
     const g = new Chess(this.cur.fen); const m = g.move({from:f, to:t, promotion:"q"}); if(!m) return;
+    if(!this.cur.children.length && this.extOn()){ if(!this.extBusy && !this.autoFix) this.extUser(m, f, t); return; }
     const uci = m.from + m.to + (m.promotion || ""); let hit = this.cur.children.find(c => c.uci === uci || c.uci === m.from + m.to);
     const fo = this.focus && this.focus.ply ? this.focus : null;
     if(hit && fo && this.cur.ply < fo.ply && pathOf(fo)[this.cur.ply] !== hit){ this.errors++; this.wrong++; this.bad = [m.from, m.to]; sound("capture"); this.render(null, "C'est une autre variante. Ici, tu travailles : " + (this.nameAt(fo) || "la branche choisie") + "."); setTimeout(() => { this.bad = null; this.render(); }, 900); return; }
@@ -3811,11 +3919,11 @@ const Rp = {
     }
   },
   finishLine(){
-    this.lineDone = true; const L = pathOf(this.cur), k = lineKey(L), p = this.progress();
+    this.lineDone = true; const L = !this.extBase && this.target && this.cur.ply && this.target[this.cur.ply - 1] === this.cur ? this.target : pathOf(this.extBase || this.cur), k = lineKey(L), p = this.progress();
     const sc = this.errors === 0 ? 3 : this.errors <= 2 ? 2 : 1;
     if(!isT()){ const o = p[k]; p[k] = {s:Math.max(sc, o ? o.s : 0), e:this.errors, n:(o ? o.n : 0) + 1, d:new Date().toISOString()}; if(sc < 2) p[k].s = Math.min(p[k].s, sc); save(); }
     const st = repStats(P, this.id, this.lines);
-    $("rpResult").innerHTML = `<div class="result ${sc >= 2 ? "win" : "fail"}"><h3>${sc === 3 ? "Ligne parfaite !" : sc === 2 ? "Ligne réussie" : "Ligne à revoir"}</h3><div class="bigstars">${[0,1,2].map(i => starIcon(i < sc)).join("")}</div><div style="color:var(--muted)">${this.errors} erreur${this.errors > 1 ? "s" : ""} · ${L.length} demi-coups · ${st.done} / ${st.total} lignes maîtrisées${sc < 2 ? " · cette ligne reviendra en premier" : ""}</div></div>`;
+    $("rpResult").innerHTML = `<div class="result ${sc >= 2 ? "win" : "fail"}"><h3>${sc === 3 ? "Ligne parfaite !" : sc === 2 ? "Ligne réussie" : "Ligne à revoir"}</h3><div class="bigstars">${[0,1,2].map(i => starIcon(i < sc)).join("")}</div><div style="color:var(--muted)">${this.errors} erreur${this.errors > 1 ? "s" : ""} · ${Math.ceil(pathOf(this.cur).length / 2)} coups${this.extBase ? ` (dont ${Math.ceil(pathOf(this.cur).length / 2) - Math.ceil(this.extBase.ply / 2)} après la théorie)` : ""} · ${st.done} / ${st.total} lignes maîtrisées${sc < 2 ? " · cette ligne reviendra en premier" : ""}</div></div>`;
     sound("notify"); this.render();
     const S = this.ser, ms = Date.now() - (this.lt0 || Date.now()), pct = this.lmax ? Math.round(this.lpts / this.lmax * 100) : 100, li = this.lines.indexOf(this.lineStart);
     const res = this.lfails.length ? `À revoir (${this.lfails.length} coup${this.lfails.length > 1 ? "s" : ""} corrigé${this.lfails.length > 1 ? "s" : ""})` : this.errors ? `Réussi (${this.errors} erreur${this.errors > 1 ? "s" : ""})` : "Réussi sans erreur";
@@ -3849,7 +3957,7 @@ const Rp = {
     const train = this.mode === "train";
     let arrows = [], marks = {};
     if(!train){ arrows = n.cal.slice(); n.csl.forEach(([sq, c]) => marks[sq] = {c, k:"fill"}); n.children.slice(0, 6).forEach((c, i) => arrows.push([c.uci.slice(0, 2), c.uci.slice(2, 4), i ? "#2E78C9" : "#15781B", i ? .12 : .17])); if(n.cal.length) arrows = n.cal.slice(); }
-    else if(this.wrong >= 2 && !this.lineDone){ const nx = this.target[n.ply]; if(nx) arrows = [[nx.uci.slice(0, 2), nx.uci.slice(2, 4), "#15781B", .2]]; }
+    else if(this.wrong >= 2 && !this.lineDone){ const nx = (n.children.length ? this.target[n.ply] : null) || this.extNx; if(nx) arrows = [[nx.uci.slice(0, 2), nx.uci.slice(2, 4), "#15781B", .2]]; }
     if(train && this.hint && !this.lineDone) marks[this.hint] = {c:"#F5C542", k:"fill"};
     this.board.set(fenToPos(n.fen), {last:n.uci ? [n.uci.slice(0, 2), n.uci.slice(2, 4)] : null, bad:this.bad, arrows, marks, check:g.in_check() ? kingSq(n.fen, g.turn()) : null}, anim);
     const path = pathOf(n), line = train ? this.target : null;
@@ -4108,7 +4216,7 @@ const PHASE_TIPS = {
 const Gd = {
   on:false, opening:null, fixed:null, log:[], pending:null, res:null, busy:false, q:Promise.resolve(), show:{t:1, d:1, c:1},
   auto:(() => { try{ return localStorage.getItem("ej_coachAuto") === "1"; }catch(e){ return false; } })(),
-  init(){ $("gdPanel").addEventListener("click", e => this.click(e)); $("gdPanel").addEventListener("change", e => { const t = e.target, a = t.dataset && t.dataset.a, S = this.ls; if(!a) return; if(a === "depth"){ this.depthSet(t.value); this.render(); Play.render(); return; } if(a === "dplansel" && S){ S.dz.plan = t.value || null; if(S.planNeed === "d") S.planNeed = null; this.render(); return; } if(a === "wplansel" && S){ S.wplan = t.value || null; if(S.planNeed === "w") S.planNeed = null; this.render(); return; } }); $("gdPanel").addEventListener("input", e => { if(e.target.id === "gdOpQ"){ this.opQ = e.target.value; this.renderOpList(); } }); setTimeout(() => LearnRep.retry(), 4000); },
+  init(){ $("gdPanel").addEventListener("click", e => this.click(e)); $("gdPanel").addEventListener("change", e => { const t = e.target, a = t.dataset && t.dataset.a, S = this.ls; if(!a) return; if(a === "depth"){ this.depthSet(t.value); this.render(); Play.render(); return; } if(a === "vxlen2"){ this.vxWant = +t.value; if(this.vx){ this.vx.want = this.vxWant; this.vxExtend(); } this.render(); return; } if(a === "dplansel" && S){ S.dz.plan = t.value || null; if(S.planNeed === "d") S.planNeed = null; this.render(); return; } if(a === "wplansel" && S){ S.wplan = t.value || null; if(S.planNeed === "w") S.planNeed = null; this.render(); return; } }); $("gdPanel").addEventListener("input", e => { if(e.target.id === "gdOpQ"){ this.opQ = e.target.value; this.renderOpList(); } }); setTimeout(() => LearnRep.retry(), 4000); },
   opCandidates(){
     const sans = Play.hist.map(m => m.san), me = this.side(), fam = {};
     const fit = l => l.length > sans.length && sans.every((s, i) => l[i] === s);
@@ -4142,14 +4250,17 @@ const Gd = {
   },
   startTurn(){
     if(!this.on) return;
-    if(this.myTurn()) this.newTurnState();
+    const free = this.freeFirst();
+    if(this.myTurn() && !free) this.newTurnState();
     this.render(); Play.render();
-    if(this.myTurn() && (this.auto || this.learn)) this.run();
+    if(this.myTurn() && (this.auto || this.learn) && !free) this.run();
   },
+  /* Apprentissage avec les Blancs : le 1er coup est un choix libre ; les 5 étapes commencent après le 1er coup des Noirs. */
+  freeFirst(){ return !!(this.learn && this.on && Play.hist.length === 0 && this.side() === "w" && Play.g.turn() === "w"); },
   /* ---- qui peut jouer ? En Apprentissage : scan + coups candidats obligatoires ---- */
-  locked(){ return this.learn && this.myTurn() && !(this.ls && this.ls.step === "play"); },
+  locked(){ return this.learn && this.myTurn() && !this.freeFirst() && !(this.ls && this.ls.step === "play"); },
   confOnly(){ return this.learn && this.myTurn() && this.ls && this.ls.step === "play" && this.ls.conf; },
-  picking(){ return this.myTurn() && ((this.ls && (this.ls.step === "scan" || this.ls.step === "danger") && this.learn) || (this.cand && this.cand.pick && !this.cand.done && (!this.learn || (this.ls && this.ls.step === "cand")))); },
+  picking(){ return this.myTurn() && !this.freeFirst() && ((this.ls && (this.ls.step === "scan" || this.ls.step === "danger") && this.learn) || (this.cand && this.cand.pick && !this.cand.done && (!this.learn || (this.ls && this.ls.step === "cand")))); },
   canMove(){ return !this.locked() && !this.picking(); },
   movable(sq){ if(!this.canMove()) return false; const c = this.confOnly(); return c ? sq === c.slice(0, 2) : true; },
   allowed(sq, t){ if(!this.canMove()) return false; const c = this.confOnly(); return c ? sq === c.slice(0, 2) && t === c.slice(2, 4) : true; },
@@ -4301,7 +4412,7 @@ const Gd = {
   vxOpen(kind, i){
     const R = this.res; if(!R) return; const DS = this.learn && this.ls && this.ls.dset; const start = kind === "d" ? (DS ? DS.fen : nullMoveFen(R.fen)) : R.fen; if(!start) return;
     const V = kind === "d" ? (DS ? DS.vD[i] : R.vD[i]) : kind === "w" ? R.vW[i] : null;
-    this.vx = {kind, i, start, plies:V ? V.full.slice() : [], idx:0, want:this.vxWant || 5, own:!V, reply:true, busy:false, cp:V ? V.cp : null};
+    this.vx = {kind, i, start, plies:V ? V.full.slice() : [], idx:0, want:this.vxWant || 5, own:!V, reply:true, busy:false, cp:V ? V.cp : null, mate:V ? V.mate : null};
     this.vxBuild(); this.vxExtend(); this.render(); Play.render();
     if(V) setTimeout(() => this.vxStep(1), 350);
   },
@@ -4324,7 +4435,7 @@ const Gd = {
   vxKind(){ const t = this.vxTurnMine(); return t === null ? this.vx.kind : t ? "w" : "d"; },
   vxTitle(){ const v = this.vx; if(this.learn && this.ls && this.ls.im && (v.build || v.review)) return this.lvTitle(); const tm = this.vxTurnMine(), I = this.ls && this.ls.im && this.ls.im.w;
     if(tm !== null) return `${tm ? "WIN · c'est ton coup" : "DANGER · coup de l'adversaire"} · variante ${(I ? I.vi : 0) + 1} · ${v.plies.length} coup${v.plies.length > 1 ? "s" : ""}${v.plies.length < 3 ? " (min 3)" : v.plies.length < 5 ? " (conseillé 5)" : ""} · ce n'est pas la vraie partie`;
-    if(v.build || v.review) return `${v.review ? "CORRECTION" : "J'IMAGINE"} · ${v.kind === "d" ? "DANGER" + (this.ls && this.ls.dCand ? " après " + frSan(uciToMove(this.ls.fen, this.ls.dCand).san) : "") : "WIN · c'est ton tour"} · variante ${((this.ls && this.ls.im && this.ls.im[v.kind]) || {vi:0}).vi + 1}${v.build ? ` · ${v.plies.length} / 5 coups` : ""} · ce n'est pas la vraie partie`; return (v.kind === "d" ? "EXEMPLE · DANGER" : v.kind === "w" ? "EXEMPLE · WIN" : "EXEMPLE · JE TRACE") + (v.own ? "" : ` · variante ${v.i + 1}`) + " · ce n'est pas la vraie partie"; },
+    if(v.build || v.review) return `${v.review ? "CORRECTION" : "J'IMAGINE"} · ${v.kind === "d" ? "DANGER · ce que menace l'adversaire" : "WIN · c'est ton tour"} · variante ${((this.ls && this.ls.im && this.ls.im[v.kind]) || {vi:0}).vi + 1}${v.build ? ` · ${v.plies.length} / 5 coups` : ""} · ce n'est pas la vraie partie`; return (v.kind === "d" ? "EXEMPLE · DANGER" : v.kind === "w" ? "EXEMPLE · WIN" : "EXEMPLE · JE TRACE") + (v.own ? "" : ` · variante ${v.i + 1}`) + " · ce n'est pas la vraie partie"; },
   vxHl(){
     const v = this.vx, out = {arrows:[], marks:{}}, f = this.vxFen(), g = new Chess(f);
     if(v.idx > 0){ const u = v.plies[v.idx - 1]; out.last = [u.slice(0, 2), u.slice(2, 4)]; }
@@ -4332,6 +4443,7 @@ const Gd = {
       if(v.idx > 0){ const u = v.plies[v.idx - 1], r = v.review && v.res ? v.res[v.idx - 1] : null;
         out.arrows = this.reasonArrows(v.fens[v.idx - 1], u);
         if(r && (!["best", "exc", "good", "mate", "book"].includes(r.c) || r.out5) && r.bu !== u) out.arrows.push([r.bu.slice(0, 2), r.bu.slice(2, 4), "#30A46C", .2]); }
+      const So = this.ls && this.ls.sol; if(So && So.fen === f){ const me = this.side(), g1 = new Chess(f); out.arrows = So.pv.map((u, i) => { const col = g1.turn() === me ? "#15781B" : "#C8463A"; g1.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); return [u.slice(0, 2), u.slice(2, 4), col, i ? .1 : .16, String(i + 1)]; }); }
       if(g.in_check()) out.check = kingSq(f, g.turn());
       return out;
     }
@@ -4365,13 +4477,13 @@ const Gd = {
     if(cur > 0){ const u = v.plies[cur - 1]; h += `<div class="vx-exp"><b>${v.sans[cur - 1]}</b> : ${esc(describeMove(v.fens[cur - 1], u, 0).replace(/^[^:]*: /, ""))}</div>`; }
     else h += `<div class="vx-exp">Position de départ${v.kind === "d" ? " : on imagine que c'est à l'adversaire de jouer." : "."}</div>`;
     h += `<div class="vx-ctl"><button data-a="vxstep" data-v="-99" aria-label="Début">⏮</button><button data-a="vxstep" data-v="-1" aria-label="Coup précédent">◀</button><button data-a="vxplay" class="vxp">${v.timer ? "⏸ Pause" : "▶ Lecture"}</button><button data-a="vxstep" data-v="1" aria-label="Coup suivant">▶</button><button data-a="vxstep" data-v="99" aria-label="Fin">⏭</button></div>`;
-    if(!v.own) h += `<div class="vx-len"><span>Longueur de la suite :</span>${[3, 5, 7, 10].map(n => `<button data-a="vxlen" data-v="${n}" aria-pressed="${v.want === n}">${n} coups</button>`).join("")}</div>`;
+    if(!v.own) h += `${v.cp !== null && v.cp !== undefined ? `<div class="evb-row"><span>Fin de la suite</span>${evalBar(v.cp, v.mate)}</div>` : ""}<div class="vx-len"><span>Longueur de la suite :</span><select class="cx-sel sm" data-a="vxlen2" aria-label="Longueur de la suite">${Array.from({length:20}, (_, i) => `<option value="${i + 1}" ${v.want === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select><span>coup${v.want > 1 ? "s" : ""} (1 à 20)</span></div>`;
     else h += `<label class="cx-none" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-a="vxreply" ${v.reply ? "checked" : ""}> L'ordinateur répond à mes coups</label>`;
     return h + `</div>`;
   },
   vxList(kind, R){
     const L = (kind === "d" ? R.vD : R.vW).slice(0, 3); if(!L.length) return "";
-    return `<p class="cx-h">${kind === "d" ? "La suite des 3 meilleurs coups de l'adversaire" : "La suite de mes 3 meilleurs coups"}</p>` + L.map((V, i) => `<button class="vx-open ${kind}" data-a="vxopen" data-k="${kind}" data-i="${i}"><span class="n">${i + 1}</span><span class="t"><b>${V.sans[0]}</b> ${V.sans.slice(1, 6).join(" ")}…</span><span class="go">Voir la suite ▶</span></button>`).join("");
+    return `<p class="cx-h">${kind === "d" ? "La suite des 3 meilleurs coups de l'adversaire" : "La suite de mes 3 meilleurs coups"}</p>` + L.map((V, i) => `<button class="vx-open ${kind}" data-a="vxopen" data-k="${kind}" data-i="${i}"><span class="n">${i + 1}</span><span class="t"><b>${V.sans[0]}</b> ${V.sans.slice(1, 6).join(" ")}…${evalBar(V.cp, V.mate, true)}</span><span class="go">Voir la suite ▶</span></button>`).join("");
   },
   /* ===== Explications du professeur (scan) ===== */
   pcName(fen, q){ const p = new Chess(fen).get(q); return p ? (PART[p.type] || "la pièce") : "la pièce"; },
@@ -4549,7 +4661,7 @@ const Gd = {
     if(this.corrOn() || this.coachMsg()) return [];
     const v = this.vx; if(!v || (!v.build && !v.review) || v.idx < 1) return [];
     const u = v.plies[v.idx - 1], sq = u.slice(2, 4);
-    if(v.review){ const r = (v.res || [])[v.idx - 1]; return r ? [{sq, text:`${CLS[r.c].t} : ${r.short}`, c:CLS[r.c].c}] : []; }
+    if(v.review){ const r = (v.res || [])[v.idx - 1]; return r ? [{sq, text:(sh => `${CLS[r.c].t}${sh ? " : " + sh : ""}`)(r.short || (r.fb ? (this.reasonText(r.fb, r.u) || "").replace(/^(WIN|DANGER) · [^:]*: /, "") : "")), c:CLS[r.c].c}] : []; }
     return [{sq, text:this.reasonText(v.fens[v.idx - 1], u), c:v.fens[v.idx - 1].split(" ")[1] === this.side() ? "#30A46C" : "#E5484D"}];
   },
   /* flèches automatiques qui suivent le raisonnement du coup */
@@ -4934,9 +5046,19 @@ const Gd = {
     if(D.over){ S.im = S.im || {}; S.im.d = {vars:[], vi:0, res:[], start:f2, skip:true, score:100, score1:100, plan1:true, plan:{ok:true, truth:["tac"], id:null}, tries:1}; S.step = "dres"; this.toast("Après ce coup, la partie est finie : pas de réponse de l'adversaire à imaginer."); this.render(); Play.render(); return; }
     this.lvOpen("d");
   },
+  /* DANGER (en premier) : l'adversaire vient de jouer. S'il pouvait rejouer, quelles seraient ses suites les plus dangereuses ? */
+  lvDangerNull(){
+    const S = this.ls, R = this.res; if(!S || !R) return; const nf = nullMoveFen(R.fen);
+    S.coach = null; S.zone = null; this.vx = null; S.step = "danger"; S.im = S.im || {};
+    if(!nf){ S.im.d = {vars:[], vi:0, res:[], start:R.fen, skip:true, check:true, score:null, score1:null, plan1:null, plan:{ok:true, truth:["roi"], id:null}, tries:0}; S.step = "dres"; this.render(); Play.render(); return; }
+    const vD = (R.vD || []).map(v => ({pv:v.pv, full:v.full, sans:v.sans, cp:v.cp, mate:v.mate}));
+    const D = {fen:nf, vD, top:vD.map(v => v.full[0]).filter(Boolean), fam:this.lvThreat(), lines:vD.map(v => ({pv:v.full}))};
+    if(!S.dset || S.dset.fen !== nf) S.im.d = null;
+    S.dset = D; this.lvOpen("d");
+  },
   lvOpen(kind){
     const S = this.ls, R = this.res; if(!S || !R) return; const start = this.lvStart(kind);
-    if(!start){ if(kind === "d"){ const C = this.lvCands(); if(C.length) return this.lvDanger(C[0].u); } return; }
+    if(!start){ if(kind === "d") return this.lvDangerNull(); return; }
     S.im = S.im || {}; const I = S.im[kind] = S.im[kind] && S.im[kind].start === start ? S.im[kind] : {vars:[[], [], []], vi:0, res:null, start, tries:0};
     S.step = kind === "d" ? "danger" : "cand"; S.zone = null; S.coach = null; if(S.lastCard && S.lastCard.kind !== kind) S.lastCard = null;
     this.vx = {kind, build:true, start, plies:I.vars[I.vi].slice(), idx:I.vars[I.vi].length, own:true, reply:false, busy:false};
@@ -4948,6 +5070,8 @@ const Gd = {
     S.zone = c.zone ? c.zone.slice() : null; S.coach = Object.assign({}, c); S.cardMin = false; this.render(); Play.render(); },
   lvEndFen(I, i){ const g = new Chess(I.start); for(const u of I.vars[i] || []) if(!g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"})) break; return g.fen(); },
   lvPairs(n){ return Math.floor(n / 2); },
+  /* la note : le 1er essai, moins les aides reçues (correction −5, indice −10, solution −20 à chaque endroit) */
+  lvNote(I){ return !I || I.score1 === null || I.score1 === undefined ? null : Math.max(0, I.score1 - (I.pen || 0)); },
   lvFamD(){ const S = this.ls; return S && S.dset && S.dset.fam ? S.dset.fam : ["cen"]; },
   lvThreat(){ const R = this.res; if(!R) return []; if(R.famT) return R.famT; const nf = nullMoveFen(R.fen); if(!nf) return R.famT = ["tac", "roi"];
     return R.famT = famDetect(nf, (R.vD || []).map(v => v.full), {ply:Play.hist.length, threat:!!(R.Z.myDanger.length || R.D.thr)}).filter(f => f !== "cen" || Play.hist.length < 24); },
@@ -4996,7 +5120,7 @@ const Gd = {
         const c = k === 0 || best.u === u ? "best" : loss < 3 ? "exc" : loss < 7 ? "good" : loss < 13 ? "inac" : loss < 22 ? "mist" : "blun";
         const role = mover === side ? "WIN" : "DANGER";
         const out5 = j === 0 && !["best", "exc"].includes(c) && !(kind === "d" ? topD : topW).includes(u);
-        pl.push({u, c, bu:best.u, fb, role, san:frSan(m.san), out5, loss:Math.round(loss)});
+        pl.push({u, c, bu:best.u, fb, role, san:frSan(m.san), out5, loss:Math.round(loss), me:cp === null || cp === undefined ? null : (mover === side ? cp : -cp)});
         done++; I.prog = Math.round(done / tot * 100); this.render();
       }
       out.push(pl);
@@ -5021,7 +5145,7 @@ const Gd = {
     const truth = kind === "d" ? this.lvFamD() : this.lvFamW(), P = kind === "d" ? DP[plan] : WP[plan], planOk = !!P && truth.includes(P.f);
     const all = res.flat(), mv = all.length ? Math.round(all.reduce((a, r) => a + this.lvPts(r), 0) / all.length) : 100;
     const sc = Math.round(mv * .7 + (planOk ? 30 : 0));
-    I.res = res.map(pl => ({plies:pl, score:pl.length ? Math.round(pl.reduce((a, r) => a + this.lvPts(r), 0) / pl.length) : null}));
+    I.res = res.map(pl => ({plies:pl, score:pl.length ? Math.round(pl.reduce((a, r) => a + this.lvPts(r), 0) / pl.length) : null, end:pl.length ? pl[pl.length - 1].me : null}));
     I.plan = {id:plan, ok:planOk, truth}; I.mv = mv; I.score = sc; if(I.score1 === undefined){ I.score1 = sc; I.plan1 = planOk; I.planId1 = plan; I.depth = D; }
     if(kind === "d"){ S.dz.res = {plan:{ok:planOk}, score:I.score1, found:[]}; } else S.wres = {ok:planOk};
     S.step = kind === "d" ? "dres" : "wres"; S.hl = S.hl || {};
@@ -5029,7 +5153,7 @@ const Gd = {
   },
   lvProblems(kind){ const S = this.ls, I = S.im[kind], P = []; if(!I || !I.res) return P;
     if(I.plan && !I.plan.ok) P.push({key:"plan-" + kind, kind:"plan", k:kind, truth:I.plan.truth});
-    I.res.forEach((r, vi) => { const j = r.plies.findIndex((x, jj) => this.lvBad(x, jj)); if(j >= 0) P.push({key:"mv-" + kind + "-" + r.plies[j].fb + r.plies[j].u, kind:"move", vi, j, r:r.plies[j], k:kind}); });
+    I.res.forEach((r, vi) => { const j = r.plies.findIndex((x, jj) => this.lvBad(x, jj)); if(j >= 0) P.push({key:"mv-" + kind + "-" + r.plies[j].fb, kind:"move", vi, j, r:r.plies[j], k:kind}); });
     return P; },
   lvReview(kind, fresh){
     const S = this.ls, I = S.im[kind]; if(!I || !I.res) return; const P = this.lvProblems(kind);
@@ -5037,41 +5161,62 @@ const Gd = {
     this.vx = {kind, build:false, review:true, start:I.start, plies:I.vars[I.vi].slice(), idx:0, own:true, reply:false, busy:false}; this.vxBuild();
     const v = this.vx; v.res = (I.res[I.vi] || {}).plies || []; v.idx = Math.min(1, v.plies.length);
     S.zone = null; S.cardMin = false;
-    if(!P.length){ I.hideCard = true; S.coach = {tone:"ok", title:I.tries === 1 ? `Bravo ! Ton ${kind === "d" ? "DANGER" : "WIN"} est juste du premier coup.` : `Bravo, tout est juste maintenant ! (${I.tries} essais)`, text:`${kind === "d" ? "DANGER" : "WIN"} : ${I.score1} % au premier essai. ${kind === "w" ? "Étape suivante : DANGER, les réponses de l'adversaire après ton coup." : "Étape suivante : choisis ton coup parmi tes variantes."}`, btn:"Continuer"}; this.render(); Play.render(); return; }
+    if(!P.length){ I.hideCard = true; S.coach = {tone:"ok", title:I.tries === 1 ? `Bravo ! Ton ${kind === "d" ? "DANGER" : "WIN"} est juste du premier coup.` : `Bravo, tout est juste maintenant ! (${I.tries} essais)`, text:`Note ${kind === "d" ? "DANGER" : "WIN"} : ${this.lvNote(I)} %${I.pen ? ` (1er essai ${I.score1} %, aides −${I.pen})` : " au premier essai"}. ${kind === "d" ? "Étape suivante : WIN, à toi de trouver ton coup." : "Étape suivante : choisis ton coup parmi tes variantes."}`, btn:"Continuer"}; this.render(); Play.render(); return; }
     if(fresh){ const T = this.closeTitle(P.length, I.lastE); I.lastE = P.length; I.hideCard = false;
       S.coach = {tone:T.tone, title:`${kind === "d" ? "DANGER" : "WIN"} : ${I.score} % · ${T.title}`, text:`Le professeur a corrigé tes variantes${I.plan && I.plan.ok ? " et ton plan est juste ✓" : ""}. ${P.length} chose${P.length > 1 ? "s" : ""} à revoir. Clique « Voir la 1re correction » : l'échiquier revient au moment de l'erreur et tu cherches avec des indices.`, btn:"Voir la 1re correction", act:"lvcorr"}; }
     this.render(); Play.render();
   },
+  /* Correction en 3 niveaux (même endroit) : 1) correction  2) indice  3) l'ordinateur montre la meilleure suite ; ensuite l'élève refait sa variante. */
   lvCorr(kind, force){
     const S = this.ls, I = S.im[kind], P = this.lvProblems(kind); if(!P.length) return this.lvReview(kind);
-    const p = P[0]; S.hl = S.hl || {}; S.rv = S.rv || {}; const lv = S.hl[p.key] = Math.min(3, (S.hl[p.key] || 0) + 1); I.ctries = (I.ctries || 0) + 1;
-    const rev = force || (S.rv[p.key] || 0) > 0; if(force) S.rv[p.key] = (S.rv[p.key] || 0) + 1;
+    const p = P[0]; S.hl = S.hl || {}; S.hlT = S.hlT || {}; S.penL = S.penL || {}; S.sol = null;
+    if(S.hlT[p.key] !== I.tries){ S.hl[p.key] = Math.min(3, (S.hl[p.key] || 0) + 1); S.hlT[p.key] = I.tries; }
+    const lv = force ? 3 : S.hl[p.key]; I.ctries = (I.ctries || 0) + 1;
+    { const PEN = {1:5, 2:10, 3:20}; for(let k = (S.penL[p.key] || 0) + 1; k <= lv; k++) I.pen = (I.pen || 0) + PEN[k]; S.penL[p.key] = Math.max(S.penL[p.key] || 0, lv); }
     S.pending = p; S.cardMin = false;
+    const head = ["", "1re erreur · correction", "2e erreur · indice", "3e erreur · la solution"][lv], tone = lv === 1 ? "warn" : "cold";
     if(p.kind === "plan"){
       const fams = p.truth.map(f => PFAM[f]), L = kind === "d" ? DPLANS : WPLANS, ex = L.filter(x => p.truth.includes(x[1])).slice(0, 3).map(x => "« " + x[2] + " »");
       const R = this.res, mv = (kind === "d" ? (S.dset && S.dset.top ? S.dset.top : []) : R.win.map(w => w.u)).slice(0, 3);
-      /* on revient au début de la variante : c'est là que se décide le plan */
       const v = this.vx; if(v){ v.idx = 0; }
-      S.zone = mv.length ? [...new Set(lv >= 3 || rev ? mv.flatMap(u => [u.slice(0, 2), u.slice(2, 4)]) : lv === 2 ? mv.map(u => u.slice(0, 2)) : this.zoneOf(mv[0].slice(0, 2)))] : null;
-      const who = kind === "d" ? "de l'adversaire" : "à toi", tx = rev ? `Les meilleures suites ${kind === "d" ? "de l'adversaire" : "pour toi"} montrent ${fams.length > 1 ? "ces familles de plans" : "cette famille de plans"} : ${fams.join(" · ")}. Par exemple : ${ex.join(", ")}. Change ton plan dans la liste.`
-        : ["", `Indice 1 : ${kind === "d" ? "le plan de l'adversaire" : "le plan"} que tu as choisi ne correspond pas à ce que montrent ${kind === "d" ? "ses" : "tes"} meilleures suites. Regarde la zone éclairée : c'est là que ${kind === "d" ? "l'adversaire veut" : "tu veux"} agir.`, `Indice 2 : les cases éclairées montrent les pièces qui jouent les meilleurs coups${kind === "d" ? " de l'adversaire" : ""}. Que cherchent-elles à faire ?`, `Indice 3 : le bon plan est dans la famille « ${fams[0]} ». Les cases éclairées montrent les meilleurs coups (départ et arrivée).`][lv];
-      S.coach = {tone:lv === 1 ? "warn" : "cold", title:kind === "d" ? "Plan de l'adversaire : à revoir" : "Ton plan : à revoir", text:tx + " Puis change ton plan dans la liste et clique « Valider ».", btn:"Je vais corriger", act:"lvfix", reveal:lv >= 3 && !rev, revealAct:"lvshow", sq:mv[0] ? mv[0].slice(0, 2) : null};
-    } else {
-      const r = p.r, v = this.vx; I.vi = p.vi;
-      if(v){ v.plies = I.vars[p.vi].slice(); this.vxBuild(); v.res = (I.res[p.vi] || {}).plies || []; v.idx = p.j; }
-      const mine = r.role === "WIN", bm = new Chess(r.fb).move({from:r.bu.slice(0, 2), to:r.bu.slice(2, 4), promotion:r.bu[4] || "q"}), bs = bm ? frSan(bm.san) : r.bu, why = (this.reasonText(r.fb, r.bu) || "").replace(/^(WIN|DANGER) · [^:]*: /, "");
-      const t = this.pieceAt(r.fb, r.bu.slice(0, 2));
-      S.zone = rev ? [r.bu.slice(0, 2), r.bu.slice(2, 4)] : lv >= 3 ? this.zoneOf(r.bu.slice(0, 2)) : [r.u.slice(0, 2), r.u.slice(2, 4)];
-      const tx = rev ? (S.rv[p.key] > 1 ? `Je t'explique autrement : regarde la case ${r.bu.slice(0, 2)} éclairée. ${this.cap(PART[t])} va en ${r.bu.slice(2, 4)} : ${why}.` : `Ici, le meilleur coup ${mine ? "pour toi" : "de l'adversaire"} était ${bs} (au lieu de ${r.san}) : ${why}.`)
-        : ["", mine ? `Indice 1 : ici tu as joué ${r.san}${r.out5 ? ", qui n'est pas parmi tes 5 meilleurs coups" : ""}. Avant de bouger, regarde dans l'ordre : échecs, prises, menaces. ${this.hintFor(r.fb, r.bu, 1).replace(/^Indice : /, "")}`
-                     : `Indice 1 : ici, pour l'adversaire, tu as joué ${r.san}${r.out5 ? " : ce n'est pas un de ses 5 coups les plus dangereux" : ""}. Mets-toi à sa place : que veut-il attaquer ?`,
-          `Indice 2 : pense ${this.aTo(t, mine)}, en ${r.bu.slice(0, 2)}.`, `Indice 3 (zone éclairée) : la bonne pièce est dans la zone éclairée. Où peut-elle aller pour ${mine ? "gagner du terrain ou menacer" : "te menacer"} ?`][lv];
-      S.coach = {tone:lv === 1 ? "warn" : "cold", sq:r.u.slice(0, 2), title:`Variante ${p.vi + 1} · coup ${this.lvPairs(p.j) + 1} : ${r.san} est à revoir`, text:`L'échiquier est revenu au moment de l'erreur. ` + tx + ` Clique « Je vais corriger » puis rejoue ${mine ? "ton coup" : "le coup de l'adversaire"} et continue ta variante.`, btn:"Je vais corriger", act:"lvfix", reveal:lv >= 3 && !rev, revealAct:"lvshow"};
+      const mine = (kind === "d" ? DP : WP)[I.plan && I.plan.id], who = kind === "d" ? "le plan de l'adversaire" : "ton plan";
+      S.zone = mv.length ? [...new Set(lv >= 3 ? mv.flatMap(u => [u.slice(0, 2), u.slice(2, 4)]) : lv === 2 ? mv.map(u => u.slice(0, 2)) : this.zoneOf(mv[0].slice(0, 2)))] : null;
+      const tx = lv === 1 ? `Correction : ${who}${mine ? ` « ${mine.t} »` : ""} ne correspond pas à ce que montrent ${kind === "d" ? "ses" : "tes"} meilleures suites. Regarde la zone éclairée : c'est là que ${kind === "d" ? "l'adversaire veut" : "tu veux"} agir.`
+        : lv === 2 ? `Indice : les cases éclairées montrent les pièces qui jouent les meilleurs coups${kind === "d" ? " de l'adversaire" : ""}. Cherche un plan de la famille « ${fams[0]} ».`
+        : `La solution : les meilleures suites ${kind === "d" ? "de l'adversaire" : "pour toi"} montrent ${fams.length > 1 ? "ces familles de plans" : "cette famille de plans"} : ${fams.join(" · ")}. Par exemple : ${ex.join(", ")}.`;
+      S.coach = {tone, title:`${head} · ${kind === "d" ? "plan de l'adversaire" : "ton plan"}`, text:tx + " Change ton plan dans la liste, puis clique « Valider ».", btn:lv >= 3 ? "Je refais mon choix" : "Je vais corriger", act:"lvfix", sq:mv[0] ? mv[0].slice(0, 2) : null};
+      return this.lvCard(S.coach);
     }
-    if(S.coach) this.lvCard(S.coach); else { this.render(); Play.render(); }
+    const r = p.r, v = this.vx; I.vi = p.vi;
+    if(v){ v.plies = I.vars[p.vi].slice(); this.vxBuild(); v.res = (I.res[p.vi] || {}).plies || []; v.idx = p.j; }
+    const mine = r.role === "WIN", t = this.pieceAt(r.fb, r.bu.slice(0, 2)), where = `Variante ${p.vi + 1} · coup ${this.lvPairs(p.j) + 1}`;
+    const what = r.out5 ? (mine ? "n'est pas parmi tes 5 meilleurs coups" : "n'est pas un des 5 coups les plus dangereux de l'adversaire") : r.c === "inac" ? "est imprécis : il y avait mieux" : r.c === "mist" ? "est une erreur : il y avait bien mieux" : "est une grosse erreur";
+    if(lv === 1){
+      S.zone = [r.u.slice(0, 2), r.u.slice(2, 4)];
+      S.coach = {tone, sq:r.u.slice(0, 2), title:`${head} · ${where} : ${r.san}`, text:`L'échiquier est revenu au moment de l'erreur. Ici, ${r.san} ${what}. ${mine ? "Avant de rejouer, regarde dans l'ordre : échecs, prises, menaces." : "Mets-toi à la place de l'adversaire : que veut-il attaquer ?"} Clique « Je vais corriger », rejoue ce coup et termine ta variante.`, btn:"Je vais corriger", act:"lvfix"};
+      return this.lvCard(S.coach);
+    }
+    if(lv === 2){
+      S.zone = this.zoneOf(r.bu.slice(0, 2));
+      S.coach = {tone, sq:r.bu.slice(0, 2), title:`${head} · ${where}`, text:`Encore à revoir. Indice : pense ${this.aTo(t, mine)}, en ${r.bu.slice(0, 2)} (zone éclairée). Où peut-${"rq".includes(t || "") ? "elle" : "il"} aller pour ${mine ? "gagner du terrain ou menacer" : "te menacer"} ? Clique « Je vais corriger », puis rejoue.`, btn:"Je vais corriger", act:"lvfix"};
+      return this.lvCard(S.coach);
+    }
+    /* niveau 3 : la meilleure suite de l'ordinateur, à partir de l'endroit de l'erreur */
+    const left = Math.max(2, this.depthGet() * 2 - p.j);
+    this.waitSol = true; this.render();
+    getAN().analyse(r.fb, {multipv:1, movetime:700, depth:14}).then(A => {
+      this.waitSol = false; if(this.ls !== S) return;
+      const pv = A && A.lines[0] && A.lines[0].pv && A.lines[0].pv[0] === r.bu ? A.lines[0].pv.slice(0, left) : [r.bu].concat(A && A.lines[0] ? [] : []);
+      const sans = pvSan(r.fb, pv, left), g0 = new Chess(r.fb), no = +r.fb.split(" ")[5] || 1, wtm = g0.turn() === "w";
+      const txt = sans.map((x, i) => { const ply = i + (wtm ? 0 : 1); return (ply % 2 === 0 ? `${no + Math.floor(ply / 2)}. ` : i === 0 ? `${no}… ` : "") + x; }).join(" ");
+      S.sol = {fen:r.fb, pv:pv.slice(0, 6)}; S.zone = [r.bu.slice(0, 2), r.bu.slice(2, 4)];
+      const why = (this.reasonText(r.fb, r.bu) || "").replace(/^(WIN|DANGER) · [^:]*: /, "");
+      S.coach = {tone, sq:r.bu.slice(0, 2), title:`${head} · ${where}`, text:`Voici la meilleure suite de l'ordinateur à partir d'ici : ${txt}. Le premier coup, ${frSan(uciToMove(r.fb, r.bu).san)}${why ? ", " + why : ""}. Les flèches numérotées la montrent sur l'échiquier. Maintenant, refais ta variante toi-même pour bien la retenir.`, btn:"Je refais ma variante", act:"lvfix"};
+      this.lvCard(S.coach);
+    });
   },
   lvFix(){
-    const S = this.ls, p = S.pending; S.coach = null; if(!p){ this.render(); return; }
+    const S = this.ls, p = S.pending; S.coach = null; S.sol = null; if(!p){ this.render(); return; }
     const k = p.k, I = S.im[k]; I.res = null; I.hideCard = false; S.step = k === "d" ? "danger" : "cand";
     if(p.kind === "move"){ I.vi = p.vi; I.vars[p.vi] = I.vars[p.vi].slice(0, p.j); }
     else S.planNeed = k;
@@ -5081,7 +5226,7 @@ const Gd = {
     this.render(); Play.render();
   },
   lvNext(kind){ const S = this.ls; S.coach = null; S.zone = null; S.pending = null; S.lastCard = null; this.vx = null;
-    if(kind === "w"){ this.lvClock("danger"); const C = this.lvCands(); this.lvDanger(S.dCand && C.some(x => x.u === S.dCand) ? S.dCand : C[0].u); }
+    if(kind === "d"){ this.lvClock("win"); this.lvOpen("w"); }
     else { this.lvClock("conf"); S.step = "confirm"; S.pickConf = null; this.render(); Play.render(); } },
   lvConfList(){ const S = this.ls, I = S.im && S.im.w, L = []; (I ? I.vars : []).forEach((p, i) => { if(!p[0] || L.some(x => x.u === p[0])) return; const m = uciToMove(S.fen, p[0]); if(m) L.push({u:p[0], san:frSan(m.san), vi:i, line:pvSan(S.fen, p, 6)}); }); return L; },
   lvBilanHtml(){
@@ -5091,8 +5236,8 @@ const Gd = {
     h += `<p>${rk >= 0 ? `✓ C'est le <b>n°${rk + 1}</b> des 5 meilleurs coups de l'ordinateur.` : `✗ Ce n'est pas dans les 5 meilleurs coups de l'ordinateur.`}${q ? ` Qualité : <b style="color:${q.c}">${q.t}</b>.` : " (l'ordinateur évalue ton coup…)"}</p>`;
     if(rk !== 0 && B.top[0]) h += `<p class="cx-none">Le n°1 était <b>${esc(B.top[0].san)}</b> : ${esc((B.top[0].txt || "").replace(/^[^:]*: /, ""))}</p>`;
     h += `<ol class="cx-top5">${B.top.map((w, i) => `<li class="${i === rk ? "me" : ""}"><span class="n">${i + 1}.</span> <b>${esc(w.san)}</b> <small>${w.ev}</small>${i === rk ? " ← ton coup" : ""}</li>`).join("")}</ol>`;
-    h += `<div class="cx-bgrid"><span>Scan</span><b>${pct(l.scan)}</b><span>WIN</span><b>${pct(l.win)}</b><span>DANGER</span><b>${pct(l.danger)}</b><span>Coup joué</span><b>${pct(l.choice)}</b><span>Évaluation globale</span><b class="g">${pct(l.glob)}</b></div>`;
-    if(l.times) h += `<p class="cx-none" style="margin:6px 0 0">Temps : scan ${sec(l.times.scan)} · WIN ${sec(l.times.win)} · DANGER ${sec(l.times.danger)} · choix ${sec(l.times.conf)}</p>`;
+    h += `<div class="cx-bgrid"><span>Scan</span><b>${pct(l.scan)}</b><span>DANGER</span><b>${pct(l.danger)}</b><span>WIN</span><b>${pct(l.win)}</b><span>Coup joué</span><b>${pct(l.choice)}</b><span>Évaluation globale</span><b class="g">${pct(l.glob)}</b></div>`;
+    if(l.times) h += `<p class="cx-none" style="margin:6px 0 0">Temps : scan ${sec(l.times.scan)} · DANGER ${sec(l.times.danger)} · WIN ${sec(l.times.win)} · choix ${sec(l.times.conf)}</p>`;
     return h + `<button class="cx-next" data-a="bilanok">J'ai compris : nouveau scan →</button></div>`;
   },
   lvChoice(rec){ if(rec.rank >= 0) return [100, 90, 80, 70, 60][rec.rank]; if(!rec.c) return null; return {best:100, exc:90, good:70, book:90, mate:100, inac:40, mist:20, blun:0}[rec.c]; },
@@ -5115,32 +5260,36 @@ const Gd = {
     return h;
   },
   lvStepHtml(kind, R){
-    const S = this.ls, I = S.im && S.im[kind]; if(!I) return ""; const review = S.step === "dres" || S.step === "wres", D = this.depthGet(), tm = this.vxTurnMine();
+    const S = this.ls, I = S.im && S.im[kind]; if(!I) return "";
+    if(I.skip) return `<div class="cx-teach miss"><p><b>DANGER : tu es en échec !</b> Le danger est déjà sur l'échiquier : ton roi est attaqué. Pas de variantes à imaginer ici. Passe à WIN : trouve le meilleur moyen de parer l'échec.</p></div><button class="cx-next" data-a="lvnext" data-k="d">Étape suivante : WIN (parer l'échec) →</button>`; const review = S.step === "dres" || S.step === "wres", D = this.depthGet(), tm = this.vxTurnMine();
     const ocol = this.side() === "w" ? "Noirs" : "Blancs", col = this.side() === "w" ? "Blancs" : "Noirs", plan = kind === "d" ? S.dz.plan : S.wplan;
     let h = "";
     if(!review){
-      if(kind === "d"){ const C = this.lvCands(), cs = S.dCand ? frSan(uciToMove(S.fen, S.dCand).san) : "";
-        h += `<div class="cx-teach miss"><p><b>DANGER : après ton coup ${cs}, c'est au tour de l'adversaire (${ocol}).</b> Mets-toi à sa place : quelles sont ses 3 suites les plus dangereuses ?</p></div>`;
-        if(C.length > 1) h += `<p class="cx-h">Le coup que je vérifie</p><div class="cx-confs">${C.map(x => `<button data-a="dcand2" data-u="${x.u}" aria-pressed="${S.dCand === x.u}"><b>${x.san}</b><small>variante WIN ${x.vi + 1}</small></button>`).join("")}</div>`; }
-      else { const lm = Play.hist[Play.hist.length - 1];
-        h += `<div class="cx-teach ok"><p><b>WIN : c'est ton tour (${col}).</b> ${lm ? `L'adversaire vient de jouer <b>${esc(frSan(lm.san))}</b>. ` : ""}Choisis ton plan, puis imagine tes 3 meilleures suites : ton coup, sa réponse, ton coup…</p></div>`; }
+      const lm = Play.hist[Play.hist.length - 1];
+      if(kind === "d"){
+        h += `<div class="cx-teach miss"><p><b>DANGER : ${lm ? `l'adversaire (${ocol}) vient de jouer ${esc(frSan(lm.san))}.` : `regarde l'adversaire (${ocol}).`}</b> Mets-toi à sa place : s'il pouvait rejouer tout de suite, quelles seraient ses 3 suites les plus dangereuses ? Sa menace, ta réponse, sa suite…</p></div>`; }
+      else {
+        h += `<div class="cx-teach ok"><p><b>WIN : c'est ton tour (${col}).</b> ${lm ? `L'adversaire vient de jouer <b>${esc(frSan(lm.san))}</b>. ` : ""}Choisis ton plan, puis imagine tes 3 meilleures suites : ton coup, sa réponse, ton coup…</p></div>`;
+        if(S.dz && S.dz.plan && DP[S.dz.plan]) h += `<p class="cx-none" style="margin:2px 0 0">Rappel DANGER : le plan de l'adversaire est « ${esc(DP[S.dz.plan].t)} ». Ton coup doit le contrer.</p>`; }
       if(S.lastCard && !S.coach) h += `<button class="cx-again" data-a="lvagain">↺ Revoir l'explication : ${esc(S.lastCard.title || "")}</button>`;
       h += `<div id="cxPlanBox" class="cx-pbox${S.planNeed === kind ? " need" : ""}"><p class="cx-h">${kind === "d" ? "1. Le plan de l'adversaire" : "1. Mon plan"}${S.planNeed === kind ? ` <span class="cx-need">← choisis ici</span>` : ""}</p>${this.lvPlanSel(kind, plan)}${this.lvPlanInfo(kind, plan)}</div>`;
-      if(kind === "d" && S.wplan && WP[S.wplan]) h += `<p class="cx-none" style="margin:2px 0 0">Rappel : ton plan WIN est « ${esc(WP[S.wplan].t)} ». Vérifie que l'adversaire ne peut pas le casser.</p>`;
       h += `<p class="cx-h">2. Mes 3 variantes · profondeur <select class="cx-sel sm" data-a="depth" aria-label="Profondeur de calcul">${Array.from({length:20}, (_, i) => `<option value="${i + 1}" ${D === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select> coup${D > 1 ? "s" : ""}</p>`;
       h += `<p class="cx-none" style="margin:0">Déplace les pièces <b>des deux camps</b> : ${kind === "d" ? "son coup (DANGER), puis ta réponse (WIN)" : "ton coup (WIN), puis sa réponse (DANGER)"}, et ainsi de suite. 1 coup = un coup blanc + un coup noir. Tes variantes peuvent commencer par le même coup si la suite est différente. <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b>. Le professeur corrige quand tu cliques « Valider ».</p>`;
       if(tm !== null) h += `<div class="cx-turn ${tm ? "w" : "d"}">${tm ? `WIN · à toi (${col}) de jouer dans ta variante` : `DANGER · à l'adversaire (${ocol}) de jouer dans ta variante`}</div>`;
     } else {
       const sc1 = I.score1, sc = I.score, pl = I.plan || {}, P = kind === "d" ? DP[pl.id] : WP[pl.id];
-      h += `<div class="cx-score${kind === "d" ? " bad" : ""}"><b>${sc1} %</b><span>${kind === "d" ? "DANGER" : "WIN"} · 1er essai (profondeur ${I.depth || D})${sc !== sc1 ? ` · après correction ${sc} %` : ""}</span></div>`;
+      const nt = this.lvNote(I);
+      h += `<div class="cx-score${kind === "d" ? " bad" : ""}"><b>${nt} %</b><span>Note ${kind === "d" ? "DANGER" : "WIN"} · 1er essai ${sc1} % (profondeur ${I.depth || D})${I.pen ? ` · aides reçues −${I.pen}` : ""}</span></div>`;
+      h += `<details class="cx-how"><summary>Comment la note est calculée ?</summary><p>1) Au premier essai, chaque coup de tes 3 variantes reçoit des points : meilleur coup 100, bon coup 85, imprécis 55, erreur 25, grosse erreur 0. La moyenne compte pour 70 %, le bon plan pour 30 %.</p><p>2) Ensuite, chaque aide fait baisser la note : correction −5, indice −10, solution montrée −20 (à chaque endroit corrigé).</p></details>`;
       if(P) h += `<div class="cx-grp ${pl.ok ? "ok" : "warn"}"><div class="hd">${pl.ok ? "✓" : "✗"} ${kind === "d" ? "Plan de l'adversaire" : "Mon plan"} : « ${esc(P.t)} »</div><span class="cx-none">${pl.ok ? "Bien vu : c'est ce que montrent les meilleures suites." : "Ce n'est pas ce que montrent les meilleures suites."}</span></div>`;
       h += this.lvVarsHtml(kind);
+      if(I.res && I.res.some(r => r && r.end !== null && r.end !== undefined)) h += `<div class="evb-box"><p class="cx-h" style="margin:0">Où mènent mes variantes ? <small style="text-transform:none;font-weight:600">(évaluation de l'ordinateur à la fin)</small></p>${I.res.map((r, i) => r && r.end !== null && r.end !== undefined ? `<div class="evb-row"><span>Variante ${i + 1}</span>${evalBar(r.end, null)}</div>` : "").join("")}</div>`;
       const nb = this.lvProblems(kind).length;
       if(S.lastCard && !S.coach) h += `<button class="cx-again" data-a="lvagain">↺ Revoir l'explication : ${esc(S.lastCard.title || "")}</button>`;
       if(nb) h += `<button class="cx-next" data-a="lvcorr" data-k="${kind}" style="background:#F5C542;color:#1B1F27">Voir la correction et corriger (${nb})</button>`;
       if(R) h += `<details class="cx-cmp"><summary>Comparer avec les 3 suites de l'ordinateur</summary>${this.vxList(kind, kind === "d" && S.dset ? Object.assign({}, R, {vD:S.dset.vD}) : R)}</details>`;
       if(kind === "d") h += `<div class="cx-refl"><b>Les 5 réflexes du défenseur</b><ol>${REFLEXES.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`;
-      h += `<button class="cx-next" data-a="lvnext" data-k="${kind}"${nb ? ' style="background:var(--surface);color:var(--fg);border:1.5px solid var(--line)"' : ""}>${kind === "w" ? "Étape suivante : DANGER →" : "Étape suivante : choisir mon coup →"}</button>`;
+      h += `<button class="cx-next" data-a="lvnext" data-k="${kind}"${nb ? ' style="background:var(--surface);color:var(--fg);border:1.5px solid var(--line)"' : ""}>${kind === "d" ? "Étape suivante : WIN (c'est ton tour) →" : "Étape suivante : choisir mon coup →"}</button>`;
       return h;
     }
     return h + this.lvVarsHtml(kind);
@@ -5172,7 +5321,7 @@ const Gd = {
     if(probs.length && !force){ this.scanCoach(probs, R); this.render(); Play.render(); return; }
     if(S.first && S.tries > 1){ scanP = probs.length ? Math.min(scanP, Math.max(S.first.scan, scanP)) : Math.max(S.first.scan, 100 - 15 * (S.tries - 1)); critP = probs.length ? critP : Math.max(S.first.crit, 100 - 15 * (S.tries - 1)); }
     S.zone = null;
-    S.coach = probs.length ? null : {tone:"ok", title:S.tries === 1 ? "Bravo, scan parfait du premier coup !" : `Bravo, tu as trouvé ! (${S.tries} essais)`, text:"Tu as bien répondu aux 3 questions et aux 5 critères. Passe à WIN : c'est ton tour, imagine tes meilleurs coups.", btn:"Continuer"};
+    S.coach = probs.length ? null : {tone:"ok", title:S.tries === 1 ? "Bravo, scan parfait du premier coup !" : `Bravo, tu as trouvé ! (${S.tries} essais)`, text:"Tu as bien répondu aux 3 questions et aux 5 critères. Passe à DANGER : regarde d'abord ce que menace l'adversaire.", btn:"Continuer"};
     S.res = {det, scan:scanP, crit:critP, critD:crit, tries:S.tries, revealed:!!(probs.length && force)}; S.hideCard = !probs.length;
     S.done = true; S.step = "scanres"; S.items = this.scanItems(); S.cf = Math.max(0, S.items.findIndex(x => x.k !== "ok")); this.render(); Play.render();
   },
@@ -5231,7 +5380,7 @@ const Gd = {
       const rank = used ? before.win.findIndex(w => w.u === u) : -1;
       const rec = {i:Play.hist.length - 1, n:Math.ceil(Play.hist.length / 2), col:m.color, san:m.san, used, rank, best:used ? before.rec.san : "", danger:used ? before.danger.map(d => d.u) : [], opp:null, book:this.theory === "in"};
       if(this.learn && ls && ls.fen === fb && ls.res){ this.ls = ls; this.lvClock(null); const Im = ls.im || {}, Dd = Im.d || {}, Ww = Im.w || {};
-        rec.learn = {scan:ls.res.scan, crit:ls.res.crit, danger:Dd.score1 !== undefined ? Dd.score1 : null, win:Ww.score1 !== undefined ? Ww.score1 : null, dplan:Dd.plan1 !== undefined ? Dd.plan1 : null, wplan:Ww.plan1 !== undefined ? Ww.plan1 : null,
+        rec.learn = {scan:ls.res.scan, crit:ls.res.crit, danger:Dd.score1 !== undefined ? this.lvNote(Dd) : null, win:Ww.score1 !== undefined ? this.lvNote(Ww) : null, danger1:Dd.score1 !== undefined ? Dd.score1 : null, win1:Ww.score1 !== undefined ? Ww.score1 : null, dpen:Dd.pen || 0, wpen:Ww.pen || 0, dplan:Dd.plan1 !== undefined ? Dd.plan1 : null, wplan:Ww.plan1 !== undefined ? Ww.plan1 : null,
           dplanT:DP[Dd.planId1] ? DP[Dd.planId1].t : "", wplanT:WP[Ww.planId1] ? WP[Ww.planId1].t : "", dplanF:ls.dz && DP[ls.dz.plan] && ls.dz.plan !== Dd.planId1 ? DP[ls.dz.plan].t : "", wplanF:WP[ls.wplan] && ls.wplan !== Ww.planId1 ? WP[ls.wplan].t : "", depth:Ww.depth || this.depthGet(), conf:ls.conf ? frSan(uciToMove(fb, ls.conf).san) : "", inCand:!!(Ww.vars && Ww.vars.some(p => p[0] === u)),
           cands:(Ww.vars || []).filter(p => p[0]).map(p => frSan(uciToMove(fb, p[0]).san)), times:Object.assign({}, ls.times), dfix:Dd.tries || 0, wfix:Ww.tries || 0, miss:Object.fromEntries(Object.entries(ls.res.det).map(([k, d]) => [k, d.miss.length]))};
         rec.learn.choice = this.lvChoice(rec); rec.learn.glob = this.lvGlob(rec.learn); rec.learn.cand = rec.learn.win;
@@ -5302,7 +5451,7 @@ const Gd = {
     if(a === "coachshow"){ if(this.ls){ this.ls.coach = null; this.checkScan(true); } return; }
     if(a === "cfp" || a === "cfn"){ const n = (this.ls.items || []).length; this.ls.cf = ((this.ls.cf || 0) + (a === "cfn" ? 1 : -1) + n) % n; this.render(); Play.render(); return; }
     if(a === "critinfo"){ const S = this.ls; S.critInfo = S.critInfo === b.dataset.k ? null : b.dataset.k; this.render(); return; }
-    if(a === "towin2"){ const S = this.ls; S.coach = null; S.zone = null; this.lvClock("win"); this.lvOpen("w"); return; }
+    if(a === "towin2"){ const S = this.ls; S.coach = null; S.zone = null; this.lvClock("danger"); this.lvDangerNull(); return; }
     if(a === "dcand2"){ const S = this.ls; if(b.dataset.u !== S.dCand) this.lvDanger(b.dataset.u); return; }
     if(a === "lvval"){ this.lvValidate(b.dataset.k); return; }
     if(a === "lvcorr"){ const S = this.ls, k = b.dataset.k || (this.vx && this.vx.kind) || (S.step === "dres" ? "d" : "w"); S.coach = null; if(!this.vx || !this.vx.review) this.lvReview(k); this.lvCorr(k); return; }
@@ -5373,6 +5522,7 @@ const Gd = {
     if(Play.over){ h += `<p class="cx-none">Partie terminée.${this.learnDone ? " Ton rapport d'apprentissage est enregistré." : " Ouvre la revue de partie pour voir toutes tes notes."}</p>`; }
     else if(!my){ h += `<div class="cx-wait"><span class="dots"><i></i><i></i><i></i></span>L'ordinateur réfléchit…</div>`; }
     else if(this.vx && !this.vx.build && !this.vx.review){ h += this.vxHtml(); }
+    else if(this.learn && this.freeFirst()){ h += `<div class="cx-teach ok"><p><b>Ton premier coup est libre.</b> Choisis-le toi-même et joue-le sur l'échiquier (par exemple une ouverture que tu connais). Les 5 étapes (Scan, DANGER, WIN, Confirmer, Jouer) commencent après le premier coup des Noirs.</p></div>`; }
     else if(this.learn && this.ls){ h += this.learnHtml(R, chip); }
     else if(this.busy && !R){ h += `<button class="cx-run" disabled>${lens}<span><b>Le coach analyse…</b><small>Scanner · Analyser · Calculer</small></span></button><div class="cx-prog"><i></i></div>`; }
     else if(!R){ h += `<button class="cx-run" data-a="run">${lens}<span><b>Analyser la position</b><small>Pièces en danger, menaces et meilleurs coups</small></span></button>
@@ -5458,9 +5608,9 @@ const Gd = {
   learnHtml(R, chip){
     const S = this.ls; if(!S) return "";
     const PL = PLANS;
-    const steps = [["scan", "1 Scan"], ["win", "2 Win"], ["danger", "3 Danger"], ["confirm", "4 Confirmer"], ["play", "5 Jouer"]];
-    const tm = this.vxTurnMine(), real = ({scanres:"scan", dres:"danger", cand:"win", wres:"win"}[S.step] || S.step), ri = steps.findIndex(x => x[0] === real), ti = tm === null ? -1 : tm ? 1 : 2;
-    let h = `<div class="cx-steps five">${steps.map(([k, t], i) => `<span class="${i === ti ? "on" + (i === 2 ? " dz" : "") : i === ri ? (ti >= 0 ? "cur" : "on") : i < ri ? "done" : ""}">${t}</span>`).join("")}</div>`;
+    const steps = [["scan", "1 Scan"], ["danger", "2 Danger"], ["win", "3 Win"], ["confirm", "4 Confirmer"], ["play", "5 Jouer"]];
+    const tm = this.vxTurnMine(), real = ({scanres:"scan", dres:"danger", cand:"win", wres:"win"}[S.step] || S.step), ri = steps.findIndex(x => x[0] === real), ti = tm === null ? -1 : tm ? 2 : 1;
+    let h = `<div class="cx-steps five">${steps.map(([k, t], i) => `<span class="${i === ti ? "on" + (i === 1 ? " dz" : "") : i === ri ? (ti >= 0 ? "cur" : "on") : i < ri ? "done" : ""}">${t}</span>`).join("")}</div>`;
     const planBtns = (sel, act) => `<div class="cx-plans">${Object.entries(PL).map(([k, t]) => `<button data-a="${act}" data-v="${k}" aria-pressed="${sel === k}">${t}</button>`).join("")}</div>`;
     const planRes = (pc, who) => `<div class="cx-grp ${pc.ok ? "ok" : "warn"}"><div class="hd">${pc.ok ? "✓" : "✗"} Plan ${who} : « ${PL[pc.mine] || "–"} »</div><span class="cx-none">${pc.ok ? "Bien vu." : "Plans possibles ici :"} ${pc.truth.map(x => PL[x]).join(" · ")}</span></div>`;
     if(S.step === "scan"){
@@ -5478,7 +5628,7 @@ const Gd = {
       h += Object.entries(r.det).map(([k, d]) => `<div class="cx-grp"><div class="hd">${names[k]} · ${d.s} %</div>${d.ok.length ? `<div>✓ Trouvées : ${d.ok.join(", ")}</div>` : ""}${d.miss.length ? `<div style="color:var(--bad)">✗ Oubliées (pointillés) : ${d.miss.join(", ")}</div>` : ""}${d.wrong.length ? `<div style="color:#9A6A00">⚠ En trop (cercle orange) : ${d.wrong.join(", ")}</div>` : ""}${d.useful && d.useful.length ? `<div style="color:#2563EB">≈ Cases utiles (bleu) : ${d.useful.join(", ")}</div>` : ""}${!d.ok.length && !d.miss.length && !d.wrong.length ? `<div>✓ Rien à signaler : bien vu.</div>` : ""}</div>`).join("");
       h += `<div class="cx-grp"><div class="hd">Les 5 critères · ${r.crit} %</div>${r.critD.map(x => `<div>${x.ok ? "✓" : "✗"} ${x.t} : ${x.ok ? "bien vu" : `tu as mis « ${x.me === "+" ? "Moi" : x.me === "-" ? "Lui" : "="} », la bonne réponse est « ${x.v === "+" ? "Moi" : x.v === "-" ? "Lui" : "="} »`}</div>`).join("")}</div>`;
       if((S.items || []).some(x => x.k !== "ok")) h += `<button class="cx-next" data-a="fixscan" style="background:#F5C542;color:#1B1F27">Je vais corriger mon scan</button>`;
-      h += `<button class="cx-next" data-a="towin2">Étape suivante : WIN (c'est ton tour) →</button>`;
+      h += `<button class="cx-next" data-a="towin2">Étape suivante : DANGER (ce que menace l'adversaire) →</button>`;
     } else if(S.step === "danger" || S.step === "dres"){
       h += this.lvStepHtml("d", R);
     } else if(S.step === "cand" || S.step === "wres"){
@@ -5496,6 +5646,7 @@ const Gd = {
     if(this.msg && Date.now() - this.msgT < 6000) h = h.replace('<button class="cx-next"', `<div class="cx-alert warn" role="alert"><span>${esc(this.msg)}</span></div><button class="cx-next"`);
     if(this.busy && (this.waitScan || this.waitCand || this.waitDanger)) h += `<div class="cx-prog"><i></i></div>`;
     if(this.waitD) h += `<div class="cx-alert ok-a"><span>Le logiciel prépare la position après ton coup…</span></div><div class="cx-prog"><i></i></div>`;
+    if(this.waitSol) h += `<div class="cx-alert ok-a"><span>L'ordinateur prépare la meilleure suite…</span></div><div class="cx-prog"><i></i></div>`;
     return h;
   }
 };
@@ -5526,8 +5677,8 @@ const LearnRep = {
     const parts = [["Scan", "scan"], ["Critères", "crit"], ["DANGER", "danger"], ["WIN", "win"], ["Coup joué", "choice"]].filter(([, k]) => s[k] !== null && s[k] !== undefined).sort((a, b) => s[a[1]] - s[b[1]]);
     const sec = v => v === null || v === undefined ? "–" : v < 60 ? v + " s" : Math.floor(v / 60) + " min " + String(v % 60).padStart(2, "0") + " s";
     let t = `Rapport d'apprentissage · ${u.name}\n${d.toLocaleDateString("fr-FR")} à ${d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"})} · ordinateur niveau ${s.lvl} · ${s.color === "w" ? "Blancs" : "Noirs"}\nOuverture : ${s.opening ? opFr(s.opening) : "libre"} · Résultat : ${s.res}${s.why ? " (" + s.why + ")" : ""} · ${s.moves} coups\n\n`;
-    t += `ÉVALUATION GLOBALE : ${pct(s.glob)}${diff("glob")}\n\nSCORES MOYENS (évaluation de l'ordinateur, au premier essai)\nScan : ${pct(s.scan)}${diff("scan")}\nCritères : ${pct(s.crit)}${diff("crit")}\nWIN (mon plan et mes variantes) : ${pct(s.win)}${diff("win")}\nDANGER (plan et variantes de l'adversaire) : ${pct(s.danger)}${diff("danger")}\nCoup joué (rang parmi les 5 meilleurs de l'ordinateur) : ${pct(s.choice)}${diff("choice")}\nQualité des coups joués : ${pct(s.qual)}${diff("qual")}\n`;
-    if(s.time) t += `\nTEMPS MOYEN PAR ÉTAPE\nScan : ${sec(s.time.scan)} · WIN : ${sec(s.time.win)} · DANGER : ${sec(s.time.danger)} · Choix du coup : ${sec(s.time.conf)}\n`;
+    t += `ÉVALUATION GLOBALE : ${pct(s.glob)}${diff("glob")}\n\nSCORES MOYENS (note de l'ordinateur : 1er essai, moins les aides reçues pour DANGER et WIN)\nScan : ${pct(s.scan)}${diff("scan")}\nCritères : ${pct(s.crit)}${diff("crit")}\nWIN (mon plan et mes variantes) : ${pct(s.win)}${diff("win")}\nDANGER (plan et variantes de l'adversaire) : ${pct(s.danger)}${diff("danger")}\nCoup joué (rang parmi les 5 meilleurs de l'ordinateur) : ${pct(s.choice)}${diff("choice")}\nQualité des coups joués : ${pct(s.qual)}${diff("qual")}\n`;
+    if(s.time) t += `\nTEMPS MOYEN PAR ÉTAPE\nScan : ${sec(s.time.scan)} · DANGER : ${sec(s.time.danger)} · WIN : ${sec(s.time.win)} · Choix du coup : ${sec(s.time.conf)}\n`;
     if(prev) t += `(entre parenthèses : évolution depuis la séance du ${new Date(prev.date).toLocaleDateString("fr-FR")})\n`;
     if(parts.length) t += `\nPoint fort : ${parts[parts.length - 1][0]} · À travailler : ${parts[0][0]}\n`;
     const tt = x => x && x.times ? ` · temps : scan ${sec(Math.round((x.times.scan || 0) / 1000))}, WIN ${sec(Math.round((x.times.win || 0) / 1000))}, DANGER ${sec(Math.round((x.times.danger || 0) / 1000))}, choix ${sec(Math.round((x.times.conf || 0) / 1000))}` : "";
@@ -5848,7 +5999,7 @@ const PLAN_KINDS = {
   op:{t:"Ouvertures", mod:"Ouvertures", d:"Réviser ou s'entraîner sur des lignes"},
   fin:{t:"Finales", mod:"Finales", d:"Une série d'exercices de finale"},
   puz:{t:"Exercices", mod:"Exercices", d:"Des exercices de tactique"},
-  learn:{t:"Apprentissage", mod:"Apprentissage", d:"Une partie avec Scan, WIN, DANGER"},
+  learn:{t:"Apprentissage", mod:"Apprentissage", d:"Une partie avec Scan, DANGER, WIN"},
   play:{t:"Partie", mod:"Partie", d:"Une partie contre l'ordinateur"},
   lesson:{t:"Leçon", mod:"Leçons", d:"Une leçon de la page Apprendre"}
 };
@@ -6127,7 +6278,9 @@ function onLogin(){
 }
 window.addEventListener("hashchange", route);
 Acc.load();
-if(Acc.data.current && Acc.data.users[Acc.data.current]) P = Acc.data.users[Acc.data.current];
+/* À chaque ouverture : la page de bienvenue d'abord (pas de reconnexion automatique). */
+if(Acc.data.current){ Acc.data.current = null; Acc.save(); }
+if(location.hash && location.hash !== "#compte") history.replaceState(null, "", location.pathname + location.search);
 Engine.init(); Play.init(); Scan.init(); Et.init(); Rev.init(); Rp.init(); Fin.init(); Acmp.init(); OpTabs.init(); Gd.init(); Learn.init(); Puz.init(); Op.init(); Cls.init(); Auth.init(); updateMe(); route();
 </script>
 
