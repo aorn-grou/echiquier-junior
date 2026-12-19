@@ -416,7 +416,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .logo img{width:30px;height:30px}
 .logo b{color:var(--accent);font-weight:600}
 .nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
-.nav a{display:flex;align-items:center;gap:5px;padding:8px 11px;border-radius:6px;text-decoration:none;color:var(--muted);font-weight:600;white-space:nowrap;text-transform:uppercase;font-size:12.5px;letter-spacing:.06em}
+.nav a{display:flex;align-items:center;gap:5px;padding:8px 11px;border-radius:6px;text-decoration:none;color:var(--muted);font-weight:600;white-space:nowrap;text-transform:uppercase;font-size:12.5px;letter-spacing:.05em}
 .nav a:hover{color:var(--fg);background:var(--surface-2)}
 .nav a.on{color:var(--accent)}
 .nav a.locked{opacity:.6}
@@ -428,6 +428,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .me button:hover{color:var(--fg)}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-family:var(--display);font-weight:600;flex:none}
 .avatar.t{background:var(--link);color:#fff}
+@media (max-width:1480px){.nav a{padding:8px 8px;letter-spacing:.03em;font-size:12px}.top-in{gap:12px}}
+@media (max-width:1360px){.me .who{display:none}.nav a{padding:8px 7px;letter-spacing:.02em}}
+@media (max-width:1120px){.logo span{display:none}.nav a{padding:8px 6px;font-size:11.5px;letter-spacing:0}.me button{padding:5px 7px}}
 @media (max-width:700px){.me .who{display:none}.logo span{display:none}.top-in{gap:10px}}
 
 main{max-width:1320px;margin:18px auto 0}
