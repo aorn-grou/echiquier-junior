@@ -2943,7 +2943,7 @@ const Play = {
     if(this.over){ const w = this.over.winner; this.status(!w ? "Partie nulle." : this.set.opp === "ai" ? (w === this.me ? "Bravo, tu as gagné !" : "L'ordinateur a gagné. Retente ta chance !") : (w === "w" ? "Les Blancs ont gagné." : "Les Noirs ont gagné."), !w ? "" : (this.set.opp === "hu" || w === this.me) ? "good" : "warn"); }
     else if(!this.armed) this.status("Choisis tes réglages, puis appuie sur « Commencer la partie ».");
     else if(this.ply !== this.hist.length) this.status(`Tu revois le coup ${Math.ceil(this.ply/2)}. Appuie sur ⏭ pour revenir.`);
-    else if(Gd.locked()) this.status(({scan:"Étape 1 : fais ton scan, clique sur les pièces.", scanres:"Regarde la correction de ton scan, puis passe à DANGER.", danger:"Étape 2 : DANGER. L'adversaire vient de jouer : imagine ses 3 suites les plus dangereuses (sa menace d'abord).", dres:"Regarde la correction de DANGER, puis passe à WIN.", cand:"Étape 3 : WIN, c'est ton tour. Choisis ton plan et imagine tes 3 suites (ton coup d'abord).", wres:"Regarde la correction de WIN, puis choisis ton coup.", confirm:"Étape 4 : choisis le coup que tu vas jouer, d'après ta propre évaluation.", play:"Étape 5 : joue ton coup sur l'échiquier."})[Gd.ls && Gd.ls.step] || "Fais les étapes avant de jouer.", "warn");
+    else if(Gd.locked()) this.status(({scan:"Étape 1 : fais ton scan, clique sur les pièces.", scanres:"Regarde la correction de ton scan, puis passe à DANGER.", danger:"Étape 2 : DANGER. C'est ton tour : pour 3 de tes coups possibles, cherche la réponse la plus dangereuse de l'adversaire.", dres:"Regarde la correction de DANGER, puis passe à WIN.", cand:"Étape 3 : WIN, c'est ton tour. Choisis ton plan et imagine tes 3 suites (ton coup d'abord).", wres:"Regarde la correction de WIN, puis choisis ton coup.", confirm:"Étape 4 : choisis le coup que tu vas jouer, d'après ta propre évaluation.", play:"Étape 5 : joue ton coup sur l'échiquier."})[Gd.ls && Gd.ls.step] || "Fais les étapes avant de jouer.", "warn");
     else if(this.thinking) this.status("L'ordinateur réfléchit…");
     else if(this.g.in_check()) this.status(this.set.opp === "ai" ? "Attention : ton roi est en échec !" : `Échec ! C'est ${turnName} de jouer.`, "warn");
     else if(this.hint) this.status("Indice : la flèche verte montre un bon coup.", "good");
@@ -4488,7 +4488,7 @@ const Gd = {
     h += `<p class="cx-none" style="margin:0">${v.own ? "Déplace les pièces sur l'échiquier pour essayer ta propre suite" + (v.reply ? " : l'ordinateur répond à chaque coup." : ".") : "Les pièces bougent pour te montrer la suite. Tu peux aussi déplacer une pièce pour essayer une autre idée."}</p>`;
     h += `<div class="vx-moves">${v.sans.map((sn, j) => { const ply = j + (wtm ? 0 : 1), no = startNo + Math.floor(ply / 2), white = ply % 2 === 0; return `${white ? `<span class="vx-no">${no}.</span>` : j === 0 ? `<span class="vx-no">${no}…</span>` : ""}<button data-a="vxgo" data-v="${j + 1}" class="${j + 1 === cur ? "on" : ""}">${sn}</button>`; }).join(" ")}${v.busy ? ` <span class="cx-none">calcul…</span>` : ""}</div>`;
     if(cur > 0){ const u = v.plies[cur - 1]; h += `<div class="vx-exp"><b>${v.sans[cur - 1]}</b> : ${esc(describeMove(v.fens[cur - 1], u, 0).replace(/^[^:]*: /, ""))}</div>`; }
-    else h += `<div class="vx-exp">Position de départ${v.kind === "d" ? " : on imagine que c'est à l'adversaire de jouer." : "."}</div>`;
+    else h += `<div class="vx-exp">Position de départ${v.kind === "d" && new Chess(v.start).turn() !== this.side() ? " : on imagine que c'est à l'adversaire de jouer." : "."}</div>`;
     h += `<div class="vx-ctl"><button data-a="vxstep" data-v="-99" aria-label="Début">⏮</button><button data-a="vxstep" data-v="-1" aria-label="Coup précédent">◀</button><button data-a="vxplay" class="vxp">${v.timer ? "⏸ Pause" : "▶ Lecture"}</button><button data-a="vxstep" data-v="1" aria-label="Coup suivant">▶</button><button data-a="vxstep" data-v="99" aria-label="Fin">⏭</button></div>`;
     if(!v.own) h += `${v.cp !== null && v.cp !== undefined ? `<div class="evb-row"><span>Fin de la suite</span>${evalBar(v.cp, v.mate)}</div>` : ""}<div class="vx-len"><span>Longueur de la suite :</span><select class="cx-sel sm" data-a="vxlen2" aria-label="Longueur de la suite">${Array.from({length:20}, (_, i) => `<option value="${i + 1}" ${v.want === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select><span>coup${v.want > 1 ? "s" : ""} (1 à 20)</span></div>`;
     else h += `<label class="cx-none" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-a="vxreply" ${v.reply ? "checked" : ""}> L'ordinateur répond à mes coups</label>`;
@@ -5059,15 +5059,15 @@ const Gd = {
     if(D.over){ S.im = S.im || {}; S.im.d = {vars:[], vi:0, res:[], start:f2, skip:true, score:100, score1:100, plan1:true, plan:{ok:true, truth:["tac"], id:null}, tries:1}; S.step = "dres"; this.toast("Après ce coup, la partie est finie : pas de réponse de l'adversaire à imaginer."); this.render(); Play.render(); return; }
     this.lvOpen("d");
   },
-  /* DANGER (en premier) : l'adversaire vient de jouer. S'il pouvait rejouer, quelles seraient ses suites les plus dangereuses ? */
+  /* DANGER (en premier) : depuis la vraie position (c'est à toi de jouer). Pour chacune de tes idées de coup,
+     cherche la réponse la plus dangereuse de l'adversaire, puis ta défense, etc. Pas de double coup de l'adversaire. */
   lvDangerNull(){
-    const S = this.ls, R = this.res; if(!S || !R) return; const nf = nullMoveFen(R.fen);
+    const S = this.ls, R = this.res; if(!S || !R) return;
     S.coach = null; S.zone = null; this.vx = null; S.step = "danger"; S.im = S.im || {};
-    if(!nf){ S.im.d = {vars:[], vi:0, res:[], start:R.fen, skip:true, check:true, score:null, score1:null, plan1:null, plan:{ok:true, truth:["roi"], id:null}, tries:0}; S.step = "dres"; this.render(); Play.render(); return; }
-    const vD = (R.vD || []).map(v => ({pv:v.pv, full:v.full, sans:v.sans, cp:v.cp, mate:v.mate}));
-    const D = {fen:nf, vD, top:vD.map(v => v.full[0]).filter(Boolean), fam:this.lvThreat(), lines:vD.map(v => ({pv:v.full}))};
-    if(!S.dset || S.dset.fen !== nf) S.im.d = null;
-    S.dset = D; this.lvOpen("d");
+    const vD = (R.vW || []).map(v => ({pv:v.pv, full:v.full, sans:v.sans, cp:v.cp, mate:v.mate}));
+    const D = {fen:R.fen, vD, top:R.win.map(w => w.u), fam:this.lvThreat(), lines:vD.map(v => ({pv:v.full}))};
+    if(!S.dset || S.dset.fen !== R.fen || S.dset.real !== true) S.im.d = null;
+    D.real = true; S.dset = D; this.lvOpen("d");
   },
   lvOpen(kind){
     const S = this.ls, R = this.res; if(!S || !R) return; const start = this.lvStart(kind);
@@ -5119,7 +5119,7 @@ const Gd = {
   lvTitle(){ const v = this.vx, S = this.ls; if(!v || !S) return ""; const I = S.im && S.im[v.kind]; if(!I) return "";
     const D = this.depthGet(), mine = new Chess(this.vxFen()).turn() === this.side(), k = this.lvPairs(v.plies.length);
     if(v.review) return `CORRECTION · ${v.kind === "d" ? "DANGER" : "WIN"} · variante ${I.vi + 1} · ce n'est pas la vraie partie`;
-    return `${mine ? "WIN · c'est ton coup" : "DANGER · coup de l'adversaire"} · variante ${I.vi + 1} · ${k} / ${D} coup${D > 1 ? "s" : ""} · ce n'est pas la vraie partie`; },
+    return `${v.kind === "d" ? "DANGER" : "WIN"} · ${mine ? "à toi de jouer" : "coup de l'adversaire"} · variante ${I.vi + 1} · ${k} / ${D} coup${D > 1 ? "s" : ""} · ce n'est pas la vraie partie`; },
   lvMove(f, t){
     const S = this.ls, v = this.vx; if(!S || !v) return;
     if(S.coach){ this.toast("Lis le message sur l'échiquier, puis clique « " + (S.coach.btn || "J'ai compris") + " »."); return; }
@@ -5206,7 +5206,7 @@ const Gd = {
     const head = ["", "1re erreur · correction", "2e erreur · indice", "3e erreur · la solution"][lv], tone = lv === 1 ? "warn" : "cold";
     if(p.kind === "plan"){
       const fams = p.truth.map(f => PFAM[f]), L = kind === "d" ? DPLANS : WPLANS, ex = L.filter(x => p.truth.includes(x[1])).slice(0, 3).map(x => "« " + x[2] + " »");
-      const R = this.res, mv = (kind === "d" ? (S.dset && S.dset.top ? S.dset.top : []) : R.win.map(w => w.u)).slice(0, 3);
+      const R = this.res, mv = (kind === "d" ? (R.danger && R.danger.length ? R.danger.map(d => d.u) : (S.dset && S.dset.top ? S.dset.top : [])) : R.win.map(w => w.u)).slice(0, 3);
       const v = this.vx; if(v){ v.idx = 0; }
       const mine = (kind === "d" ? DP : WP)[I.plan && I.plan.id], who = kind === "d" ? "le plan de l'adversaire" : "ton plan";
       S.zone = mv.length ? [...new Set(lv >= 3 ? mv.flatMap(u => [u.slice(0, 2), u.slice(2, 4)]) : lv === 2 ? mv.map(u => u.slice(0, 2)) : this.zoneOf(mv[0].slice(0, 2)))] : null;
@@ -5278,7 +5278,7 @@ const Gd = {
     let h = `<div class="im-vars">${I.vars.map((p, i) => { const r = I.res && I.res[i], k = this.lvPairs(p.length), full = p.length >= D * 2; return `<button data-a="imv" data-v="${i}" aria-pressed="${I.vi === i}" class="${full ? "full" : ""}"><b>Variante ${i + 1}${i < 3 ? "" : " (libre)"}</b><small>${r && r.score !== null ? r.score + " %" : (full ? "✓ " : "") + k + " / " + D + " coup" + (D > 1 ? "s" : "")}</small></button>`; }).join("")}${!review && I.vars.length < 5 ? `<button data-a="imv" data-v="${I.vars.length}" class="add">+ Variante ${I.vars.length + 1}</button>` : ""}</div>`;
     if(!v) return h;
     const startNo = +v.start.split(" ")[5] || 1, wtm = v.start.split(" ")[1] === "w";
-    h += `<div class="vx-moves">${v.sans.length ? v.sans.map((sn, j) => { const ply = j + (wtm ? 0 : 1), no = startNo + Math.floor(ply / 2), white = ply % 2 === 0, r = review && v.res ? v.res[j] : null; return `${white ? `<span class="vx-no">${no}.</span>` : j === 0 ? `<span class="vx-no">${no}…</span>` : ""}<button data-a="vxgo" data-v="${j + 1}" class="${j + 1 === v.idx ? "on" : ""}">${sn}${r ? sym(r, j) : ""}</button>`; }).join(" ") : `<span class="cx-none">${kind === "d" ? "Commence par le coup de l'adversaire" : "Commence par ton coup"} : déplace une pièce ${(kind === "d") === (this.side() === "w") ? "noire" : "blanche"} sur l'échiquier.</span>`}</div>`;
+    h += `<div class="vx-moves">${v.sans.length ? v.sans.map((sn, j) => { const ply = j + (wtm ? 0 : 1), no = startNo + Math.floor(ply / 2), white = ply % 2 === 0, r = review && v.res ? v.res[j] : null; return `${white ? `<span class="vx-no">${no}.</span>` : j === 0 ? `<span class="vx-no">${no}…</span>` : ""}<button data-a="vxgo" data-v="${j + 1}" class="${j + 1 === v.idx ? "on" : ""}">${sn}${r ? sym(r, j) : ""}</button>`; }).join(" ") : `<span class="cx-none">Commence par ton coup : déplace une pièce ${this.side() === "w" ? "blanche" : "noire"} sur l'échiquier.</span>`}</div>`;
     if(!review){
       h += `<div class="vx-ctl im"><button data-a="vxstep" data-v="-1" aria-label="Revenir d'un coup">◀</button><button data-a="vxstep" data-v="1" aria-label="Avancer d'un coup">▶</button><button data-a="imundo">↶ Annuler</button><button data-a="imclear">Effacer</button></div>`;
       if(I.checking) h += `<div class="cx-alert ok-a"><span>Le professeur évalue tes variantes… ${I.prog || 0} %</span></div><div class="cx-prog"><i></i></div>`;
@@ -5297,15 +5297,15 @@ const Gd = {
     if(!review){
       const lm = Play.hist[Play.hist.length - 1];
       if(kind === "d"){
-        h += `<div class="cx-teach miss"><p><b>DANGER : ${lm ? `l'adversaire (${ocol}) vient de jouer ${esc(frSan(lm.san))}.` : `regarde l'adversaire (${ocol}).`}</b> Mets-toi à sa place : s'il pouvait rejouer tout de suite, quelles seraient ses 3 suites les plus dangereuses ? Sa menace, ta réponse, sa suite…</p></div>`; }
+        h += `<div class="cx-teach miss"><p><b>DANGER : ${lm ? `l'adversaire (${ocol}) vient de jouer ${esc(frSan(lm.san))}. ` : ""}C'est ton tour (${col}).</b> Pour 3 coups que tu pourrais jouer, cherche à chaque fois la réponse la plus dangereuse de l'adversaire : ton coup, sa meilleure riposte (DANGER), ta défense… Que menace-t-il ? Qu'est-ce qui peut mal tourner ?</p></div>`; }
       else {
         h += `<div class="cx-teach ok"><p><b>WIN : c'est ton tour (${col}).</b> ${lm ? `L'adversaire vient de jouer <b>${esc(frSan(lm.san))}</b>. ` : ""}Choisis ton plan, puis imagine tes 3 meilleures suites : ton coup, sa réponse, ton coup…</p></div>`;
         if(S.dz && S.dz.plan && DP[S.dz.plan]) h += `<p class="cx-none" style="margin:2px 0 0">Rappel DANGER : le plan de l'adversaire est « ${esc(DP[S.dz.plan].t)} ». Ton coup doit le contrer.</p>`; }
       if(S.lastCard && !S.coach) h += `<button class="cx-again" data-a="lvagain">↺ Revoir l'explication : ${esc(S.lastCard.title || "")}</button>`;
       h += `<div id="cxPlanBox" class="cx-pbox${S.planNeed === kind ? " need" : ""}"><p class="cx-h">${kind === "d" ? "1. Le plan de l'adversaire" : "1. Mon plan"}${S.planNeed === kind ? ` <span class="cx-need">← choisis ici</span>` : ""}</p>${this.lvPlanSel(kind, plan)}${this.lvPlanInfo(kind, plan)}</div>`;
       h += `<p class="cx-h">2. Mes 3 variantes · profondeur <select class="cx-sel sm" data-a="depth" aria-label="Profondeur de calcul">${Array.from({length:20}, (_, i) => `<option value="${i + 1}" ${D === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select> coup${D > 1 ? "s" : ""}</p>`;
-      h += `<p class="cx-none" style="margin:0">Déplace les pièces <b>des deux camps</b> : ${kind === "d" ? "son coup (DANGER), puis ta réponse (WIN)" : "ton coup (WIN), puis sa réponse (DANGER)"}, et ainsi de suite. 1 coup = un coup blanc + un coup noir. Tes variantes peuvent commencer par le même coup si la suite est différente. <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b>. Le professeur corrige quand tu cliques « Valider ».</p>`;
-      if(tm !== null) h += `<div class="cx-turn ${tm ? "w" : "d"}">${tm ? `WIN · à toi (${col}) de jouer dans ta variante` : `DANGER · à l'adversaire (${ocol}) de jouer dans ta variante`}</div>`;
+      h += `<p class="cx-none" style="margin:0">Déplace les pièces <b>des deux camps</b> : ton coup (WIN), puis sa réponse (DANGER), et ainsi de suite. 1 coup = un coup blanc + un coup noir. Tes variantes peuvent commencer par le même coup si la suite est différente. <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b>. Le professeur corrige quand tu cliques « Valider ».</p>`;
+      if(tm !== null) h += `<div class="cx-turn ${tm ? "w" : "d"}">${tm ? `À toi (${col}) de jouer dans ta variante` : `À l'adversaire (${ocol}) de jouer dans ta variante`}</div>`;
     } else {
       const sc1 = I.score1, sc = I.score, pl = I.plan || {}, P = kind === "d" ? DP[pl.id] : WP[pl.id];
       const nt = this.lvNote(I);
@@ -5639,8 +5639,8 @@ const Gd = {
     const S = this.ls; if(!S) return "";
     const PL = PLANS;
     const steps = [["scan", "1 Scan"], ["danger", "2 Danger"], ["win", "3 Win"], ["confirm", "4 Confirmer"], ["play", "5 Jouer"]];
-    const tm = this.vxTurnMine(), real = ({scanres:"scan", dres:"danger", cand:"win", wres:"win"}[S.step] || S.step), ri = steps.findIndex(x => x[0] === real), ti = tm === null ? -1 : tm ? 2 : 1;
-    let h = `<div class="cx-steps five">${steps.map(([k, t], i) => `<span class="${i === ti ? "on" + (i === 1 ? " dz" : "") : i === ri ? (ti >= 0 ? "cur" : "on") : i < ri ? "done" : ""}">${t}</span>`).join("")}</div>`;
+    const tm = this.vxTurnMine(), real = ({scanres:"scan", dres:"danger", cand:"win", wres:"win"}[S.step] || S.step), ri = steps.findIndex(x => x[0] === real), ti = -1;
+    let h = `<div class="cx-steps five">${steps.map(([k, t], i) => `<span class="${i === ti ? "on" + (i === 1 ? " dz" : "") : i === ri ? (i === 1 ? "on dz" : "on") : i < ri ? "done" : ""}">${t}</span>`).join("")}</div>`;
     const planBtns = (sel, act) => `<div class="cx-plans">${Object.entries(PL).map(([k, t]) => `<button data-a="${act}" data-v="${k}" aria-pressed="${sel === k}">${t}</button>`).join("")}</div>`;
     const planRes = (pc, who) => `<div class="cx-grp ${pc.ok ? "ok" : "warn"}"><div class="hd">${pc.ok ? "✓" : "✗"} Plan ${who} : « ${PL[pc.mine] || "–"} »</div><span class="cx-none">${pc.ok ? "Bien vu." : "Plans possibles ici :"} ${pc.truth.map(x => PL[x]).join(" · ")}</span></div>`;
     if(S.step === "scan"){
