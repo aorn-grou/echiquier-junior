@@ -395,6 +395,9 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .subnav a.on{background:var(--accent);color:var(--accent-fg)}
 @media (max-width:1360px){.subnav{margin:10px 20px 0}}
 @media (max-width:700px){.subnav{margin:8px 10px 0}.subnav a{padding:7px 11px;font-size:12.5px}}
+.pin-del{align-self:center;font-size:12.5px;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline}
+.btn.danger{background:#C8463A!important;border-color:#C8463A!important;color:#fff!important}
+.g-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F2328;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 32px);text-align:center}.g-toast[hidden]{display:none}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -915,6 +918,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <p class="label" id="pinFor" style="margin:0"></p>
       <div class="pinrow field"><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code secret"><button class="btn primary" id="pinGo">Entrer</button></div>
       <p class="err" id="pinErr"></p>
+      <button class="linkbtn pin-del" id="pinDel">Supprimer ce compte</button>
     </div>
     <div class="auth-actions" id="authActs" hidden><button class="btn primary" id="newStu">Créer un compte élève</button><button class="btn blue" id="newTea">Créer un compte professeur</button></div>
     <form class="card form" id="fStu" hidden novalidate>
@@ -2181,6 +2185,7 @@ function demoExtras(users){
       mk(12, 4, "w", "Système de Londres", "victoire", "mat", lond, {scan:84, crit:86, cand:80, q:["book", "book", "book", "exc", "best", "good", "inac", "best", "exc", "best"], alt:["c4", "h3", "Ce5"]})]).sort((a, b) => a.date < b.date ? 1 : -1);
     M.games.forEach((g, i) => g.method = g.method || {v:3, moves:18, coach:12, win:[11, 12], vu:[8, 11], q:{best:7, exc:5, good:3, book:4, inac:1}, opening:"Défense sicilienne", announced:true, left:12, learn:i === 0}); }
 }
+function toastMsg(t){ let el = document.getElementById("gToast"); if(!el){ el = document.createElement("div"); el.id = "gToast"; el.className = "g-toast"; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 3500); }
 const Acc = {
   data:null, pick:null,
   load(){ const d = store.get("accounts", null);
@@ -2191,6 +2196,8 @@ const Acc = {
   list(role){ return Object.values(this.data.users).filter(u => u.role === role).sort((a, b) => a.name.localeCompare(b.name)); },
   teacherByCode(code){ const c = (code || "").trim().toUpperCase(); return c ? Object.values(this.data.users).find(u => u.role === "teacher" && u.classCode === c) : null; },
   login(id){ this.data.current = id; P = this.data.users[id]; P.last = new Date().toISOString(); this.save(); onLogin(); },
+  remove(id){ const u = this.data.users[id]; if(!u) return; delete this.data.users[id]; if(this.data.current === id){ this.data.current = null; P = null; }
+    (this.data.plans || []).forEach(p => { if(Array.isArray(p.assign)) p.assign = p.assign.filter(x => x !== id); }); this.save(); },
   logout(){ this.data.current = null; this.save(); P = null; this.pick = null; Auth.role = null; location.hash = "#compte"; route(); },
   newCode(){ let c; do { c = "ECH-" + String(Math.floor(1000 + Math.random() * 9000)); } while(this.teacherByCode(c)); return c; }
 };
@@ -2199,6 +2206,7 @@ function save(){ if(P) P.last = new Date().toISOString(); Acc.save(); updateMe()
 const Auth = {
   init(){
     $("pinGo").onclick = () => this.tryPin();
+    $("pinDel").onclick = () => this.delMode(!this.del);
     $("pinIn").onkeydown = e => { if(e.key === "Enter") this.tryPin(); };
     $("newStu").onclick = () => this.form("fStu"); $("newTea").onclick = () => this.form("fTea");
     $("roleStu").onclick = () => this.setRole("student"); $("roleTea").onclick = () => this.setRole("teacher"); $("authBack").onclick = () => this.setRole(null);
@@ -2244,13 +2252,20 @@ const Auth = {
     $("accStu").innerHTML = Acc.list("student").map(card).join("") || '<p class="small-note">Aucun élève pour l\'instant.</p>';
     $("accTea").innerHTML = Acc.list("teacher").map(card).join("") || '<p class="small-note">Aucun professeur pour l\'instant.</p>';
     document.querySelectorAll(".acc").forEach(b => b.onclick = () => {
-      Acc.pick = b.dataset.id; this.form(null); this.render();
+      Acc.pick = b.dataset.id; this.del = false; this.form(null); this.render(); this.delMode(false);
       $("pinBox").hidden = false; $("pinFor").textContent = "Code secret de " + Acc.data.users[Acc.pick].name;
       $("pinIn").value = ""; $("pinErr").textContent = ""; $("pinIn").focus();
     });
   },
+  /* supprimer un compte : il faut taper son code secret, puis confirmer */
+  del:false,
+  delMode(on){ const u = Acc.data.users[Acc.pick]; if(!u) return; this.del = on; $("pinErr").textContent = ""; $("pinIn").value = "";
+    $("pinFor").textContent = on ? `Supprimer le compte de ${u.name} : tape son code secret, puis « Supprimer définitivement ». Tout son travail sera effacé.` : "Code secret de " + u.name;
+    $("pinGo").textContent = on ? "Supprimer définitivement" : "Entrer"; $("pinGo").classList.toggle("danger", on); $("pinDel").textContent = on ? "Annuler" : "Supprimer ce compte"; $("pinIn").focus(); },
   tryPin(){
     const u = Acc.data.users[Acc.pick]; if(!u) return;
+    if(this.del){ if($("pinIn").value !== u.pin){ $("pinErr").textContent = "Ce n'est pas le bon code : le compte n'est pas supprimé."; $("pinIn").value = ""; return; }
+      Acc.remove(u.id); this.del = false; Acc.pick = null; $("pinBox").hidden = true; this.delMode(false); this.render(); toastMsg(`Le compte de ${u.name} est supprimé.`); return; }
     if($("pinIn").value !== u.pin){ $("pinErr").textContent = "Ce n'est pas le bon code. Réessaie."; $("pinIn").value = ""; $("pinIn").focus(); return; }
     $("pinBox").hidden = true;
     if(!location.hash || location.hash === "#compte") location.hash = u.role === "teacher" ? "#classe" : (stageOf(u) >= 3 ? "#ouvertures" : stageOf(u) === 2 ? "#exercices" : "#apprendre");
@@ -3445,7 +3460,7 @@ const Cls = {
     const opList = OPENINGS.flatMap(o => o.v.map((v, j) => ({o, v, r:(u.openings || {})[vKey(o, j)]}))).filter(x => x.r);
     el.innerHTML = `
       <div class="dh"><div><span class="avatar" style="width:48px;height:48px;font-size:22px">${esc(u.name[0].toUpperCase())}</span><div><h2>${esc(u.name)}</h2><span class="tag">${levelName(u.rating)} · ${u.rating} pts</span></div></div>
-        <div class="btnrow">${s < 4 ? `<button class="btn ghost small" id="clForce">Débloquer l'étape ${s + 1}</button>` : ""}${u.force ? `<button class="btn ghost small" id="clUnforce">Annuler le déblocage</button>` : ""}<button class="btn ghost small" id="clClose">Fermer</button></div></div>
+        <div class="btnrow">${s < 4 ? `<button class="btn ghost small" id="clForce">Débloquer l'étape ${s + 1}</button>` : ""}${u.force ? `<button class="btn ghost small" id="clUnforce">Annuler le déblocage</button>` : ""}<button class="btn ghost small" id="clDel">Supprimer ce compte</button><button class="btn ghost small" id="clClose">Fermer</button></div></div>
       <div class="steps">${stepsHtml(u)}</div>${methodHtml(u)}${LearnRep.html(u, true)}
       <div class="cols2" style="margin-top:14px">
         <div><p class="label">Points à travailler</p><div class="weak">${weakHtml(weakPoints(u))}</div></div>
@@ -3460,6 +3475,8 @@ const Cls = {
       </div>`;
     spark($("clSpark"), u.ratingHist);
     $("clClose").onclick = () => { this.sel = null; this.render(); };
+    $("clDel").onclick = e => { const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = 1; b.textContent = `Confirmer : supprimer ${u.name} et tout son travail`; b.classList.add("danger"); setTimeout(() => { if(b.isConnected){ delete b.dataset.c; b.textContent = "Supprimer ce compte"; b.classList.remove("danger"); } }, 5000); return; }
+      Acc.remove(u.id); this.sel = null; this.render(); toastMsg(`Le compte de ${u.name} est supprimé.`); };
     if($("clForce")) $("clForce").onclick = () => { u.force = Math.min(4, s + 1); Acc.save(); this.render(); };
     if($("clUnforce")) $("clUnforce").onclick = () => { u.force = 0; Acc.save(); this.render(); };
   }
