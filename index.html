@@ -5403,10 +5403,14 @@ const Gd = {
     /* le professeur : pas de réponse directe, des indices jusqu'à ce que l'élève trouve */
     const probs = this.scanProblems(det, truth, crit);
     S.tries = (S.tries || 0) + 1; if(S.tries === 1) S.first = {scan:scanP, crit:critP};
-    if(probs.length && !force){ this.scanCoach(probs, R); this.render(); Play.render(); return; }
+    /* même règle que DANGER et WIN : 1re erreur = correction détaillée, 2e erreur = indice, 3e erreur = la solution */
+    if(probs.length && !force && S.tries > 1){
+      if(S.tries >= 3) S.revealed = true; else { S.hl = S.hl || {}; probs.forEach(p => S.hl[p.key] = Math.max(S.hl[p.key] || 0, 1)); }
+      this.scanCoach(probs, R); if(S.coach) S.coach.title = (S.tries >= 3 ? "3e erreur · la solution — " : "2e erreur · indice — ") + S.coach.title;
+      this.render(); Play.render(); return; }
     if(S.first && S.tries > 1){ scanP = probs.length ? Math.min(scanP, Math.max(S.first.scan, scanP)) : Math.max(S.first.scan, 100 - 15 * (S.tries - 1)); critP = probs.length ? critP : Math.max(S.first.crit, 100 - 15 * (S.tries - 1)); }
     S.zone = null;
-    S.coach = probs.length ? null : {tone:"ok", title:S.tries === 1 ? "Bravo, scan parfait du premier coup !" : `Bravo, tu as trouvé ! (${S.tries} essais)`, text:"Tu as bien répondu aux 3 questions et aux 5 critères. Passe à DANGER : regarde d'abord ce que menace l'adversaire.", btn:"Continuer"};
+    S.coach = probs.length ? (force ? null : {tone:"warn", title:`1re erreur · correction : ${probs.length} chose${probs.length > 1 ? "s" : ""} à revoir`, text:"Regarde chaque correction (boutons ◀ ▶ dans le panneau : les cases oubliées sont en pointillés). Ensuite, clique « Je vais corriger mon scan » et corrige-le toi-même.", btn:"J'ai compris"}) : {tone:"ok", title:S.tries === 1 ? "Bravo, scan parfait du premier coup !" : `Bravo, tu as trouvé ! (${S.tries} essais)`, text:"Tu as bien répondu aux 3 questions et aux 5 critères. Passe à DANGER : regarde d'abord ce que menace l'adversaire.", btn:"Continuer"};
     S.res = {det, scan:scanP, crit:critP, critD:crit, tries:S.tries, revealed:!!(probs.length && force)}; S.hideCard = !probs.length;
     S.done = true; S.step = "scanres"; S.items = this.scanItems(); S.cf = Math.max(0, S.items.findIndex(x => x.k !== "ok")); this.render(); Play.render();
   },
@@ -5529,7 +5533,7 @@ const Gd = {
       this.render(); Play.render(); return; }
     if(a === "crit"){ this.ls.crit[b.dataset.k] = b.dataset.v; this.render(); return; }
     if(a === "scanok"){ this.checkScan(); return; }
-    if(a === "fixscan"){ const S = this.ls; if(S){ S.step = "scan"; S.done = false; S.revealed = true; S.coach = null; S.hideCard = false; S.zone = null; const p0 = (S.items || []).find(x => x.k !== "ok" && x.sq); this.flash("À toi de corriger : change tes marques, puis clique « Valider mon scan »."); } this.render(); Play.render(); return; }
+    if(a === "fixscan"){ const S = this.ls; if(S){ S.step = "scan"; S.done = false; S.coach = null; S.hideCard = false; S.zone = null; const p0 = (S.items || []).find(x => x.k !== "ok" && x.sq); this.flash("À toi de corriger : change tes marques, puis clique « Valider mon scan »."); } this.render(); Play.render(); return; }
     if(a === "cardmin"){ if(this.ls) this.ls.cardMin = !this.ls.cardMin; Play.render(); return; }
     if(a === "cardhide"){ if(this.ls) this.ls.hideCard = true; this.render(); Play.render(); return; }
     if(a === "coachok"){ if(this.ls) this.ls.coach = null; this.render(); Play.render(); return; }
