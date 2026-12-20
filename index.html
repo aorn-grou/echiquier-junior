@@ -265,7 +265,7 @@ body{padding-bottom:64px}#vxBadge[data-vk="x"]{background:#E68F00}
 #cxCoach .cc-eye{position:absolute;top:8px;right:9px;border:1px solid #4A5568;background:transparent;color:#C9D1DD;border-radius:7px;font:inherit;font-size:11.5px;font-weight:700;padding:3px 8px;cursor:pointer}
 #cxCoach.min p,#cxCoach.min .cc-b{display:none}#cxCoach.min .cc-card{opacity:.92}
 #cxSpot{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);pointer-events:none}
-#cxSpot i{background:rgba(12,14,20,.58);transition:background .25s}#cxSpot i.on{background:transparent;box-shadow:inset 0 0 0 3px rgba(245,197,66,.85)}
+#cxSpot i{background:rgba(12,14,20,.2);transition:background .25s}#cxSpot i.on{background:transparent;box-shadow:inset 0 0 0 3px rgba(245,197,66,.85)}
 #playBoard.vxmode[data-vk="c"] .sqs{filter:none}#playBoard.vxmode[data-vk="c"] .sq .mk{filter:none}
 #cxCoach .cc-card{width:min(92%,460px);background:#1B1F27;color:#F4F6FA;border-radius:12px;padding:14px 16px;border-left:6px solid #F5C542;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #cxCoach.warm .cc-card{border-left-color:#F97316}#cxCoach.cold .cc-card{border-left-color:#60A5FA}#cxCoach.ok .cc-card{border-left-color:#30A46C}
@@ -398,6 +398,11 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .pin-del{align-self:center;font-size:12.5px;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline}
 .btn.danger{background:#C8463A!important;border-color:#C8463A!important;color:#fff!important}
 .g-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F2328;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 32px);text-align:center}.g-toast[hidden]{display:none}
+/* messages de correction : sous l'échiquier, même style */
+.bwrap > #cxCoach{position:static;inset:auto;display:block;padding:8px 0 0;background:none;animation:none}
+.bwrap > #cxCoach .cc-card{width:100%;max-width:none;position:relative;left:auto!important;top:auto!important;transform:none!important;box-sizing:border-box}
+.bmsg.below{position:static;left:auto;right:auto;top:auto;margin-top:8px;overflow:hidden;background:#1B1F27}
+.bwrap > #cxCoach .cc-eye{display:none}.bwrap > #cxCoach .cc-h{padding-right:0}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2956,11 +2961,12 @@ const Play = {
         const cells = Array(64).fill(""); L.forEach(q => { const [x, y] = this.board.xy(q); cells[y * 8 + x] = "on"; }); sp.innerHTML = cells.map(c => `<i class="${c}"></i>`).join(""); }
       else if(sp) sp.remove(); }
     { let cc = $("cxCoach"); const M = Gd.coachMsg();
-      if(M){ if(!cc){ cc = document.createElement("div"); cc.id = "cxCoach"; pb.appendChild(cc); ["pointerdown", "mousedown", "touchstart", "mouseup", "pointerup"].forEach(ev => cc.addEventListener(ev, e => e.stopPropagation())); cc.addEventListener("click", e => { e.stopPropagation(); Gd.click(e); }); }
+      if(M){ if(!cc){ cc = document.createElement("div"); cc.id = "cxCoach"; pb.insertAdjacentElement("afterend", cc); ["pointerdown", "mousedown", "touchstart", "mouseup", "pointerup"].forEach(ev => cc.addEventListener(ev, e => e.stopPropagation())); cc.addEventListener("click", e => { e.stopPropagation(); Gd.click(e); }); }
         const SL = Gd.spotlight() || (M.sq ? [M.sq] : []), ys = SL.map(q => this.board.xy(q)[1]), low = ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length >= 3.5 : false;
-        cc.className = M.tone + " nobg" + (Gd.ls.cardMin ? " min" : "");
+        cc.className = M.tone + " nobg" + (Gd.ls.cardMin && cc.parentElement === pb ? " min" : "");
         cc.innerHTML = `<div class="cc-card" role="dialog" aria-live="polite"><div class="cc-h">${M.nobg ? "" : M.tone === "ok" ? "✓ " : M.tone === "warm" ? "🔥 " : M.tone === "cold" ? "❄ " : "💡 "}${esc(M.title)}</div>${M.text ? `<p${M.html ? ' class="cc-l"' : ""}>${M.html ? M.text : esc(M.text)}</p>` : ""}<button class="cc-eye" data-a="cardmin" title="${Gd.ls.cardMin ? "Afficher le message" : "Réduire pour voir l'échiquier"}">${Gd.ls.cardMin ? "▴ Lire" : "▾ Voir l'échiquier"}</button><div class="cc-b">${M.nav ? `<button class="ghost" data-a="${M.nav.p || "cfp"}" data-v="${M.nav.pv || ""}" aria-label="Précédent">◀</button><button class="ghost" data-a="${M.nav.n || "cfn"}" data-v="${M.nav.nv || ""}" aria-label="Suivant">▶</button><span style="flex:1"></span>` : ""}${M.reveal ? `<button class="ghost" data-a="${M.revealAct || "coachshow"}">Voir la correction</button>` : ""}<button data-a="${M.act || "coachok"}">${esc(M.btn)}</button></div></div>`;
-        this.placeCard(cc, M, SL); }
+        if(cc.parentElement === pb) this.placeCard(cc, M, SL);
+        else if(cc.dataset.t !== M.title){ cc.dataset.t = M.title; requestAnimationFrame(() => { const r = cc.getBoundingClientRect(); if(r.bottom > innerHeight) cc.scrollIntoView({block:"end", behavior:"smooth"}); }); } }
       else if(cc) cc.remove(); }
     let vb = $("vxBadge"); const sb = Gd.scanBadge(); if(Gd.vx || sb){ if(!vb){ vb = document.createElement("div"); vb.id = "vxBadge"; pb.parentElement.insertBefore(vb, pb); } if(Gd.vx){ vb.textContent = Gd.vxTitle(); vb.dataset.vk = Gd.vxKind(); vb.style.background = ""; } else { vb.textContent = sb.t; vb.dataset.vk = "s"; vb.style.background = sb.c; } } else if(vb) vb.remove();
     const top = this.board.orient === "w" ? "b" : "w", bot = this.board.orient;
@@ -3797,10 +3803,10 @@ const OpTabs = {
 /* ---------- RÉPERTOIRE : réviser puis s'entraîner sur toutes les lignes ---------- */
 /* Message sur l'échiquier (même style que l'apprentissage) : titre, texte, bouton « J'ai compris » */
 function boardMsg(host, m){
-  let el = host.querySelector(":scope > .bmsg"); if(!m){ if(el) el.remove(); return; }
-  if(getComputedStyle(host).position === "static") host.style.position = "relative";
-  if(!el){ el = document.createElement("div"); el.className = "bmsg"; host.appendChild(el); }
-  el.className = "bmsg " + (m.tone || "warn") + (m.low ? " low" : "");
+  /* le message s'affiche sous l'échiquier (plus par-dessus) : on voit toujours les pièces et les flèches */
+  const nx = host.nextElementSibling; let el = nx && nx.classList.contains("bmsg") ? nx : null; if(!m){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.className = "bmsg"; host.insertAdjacentElement("afterend", el); }
+  el.className = "bmsg below " + (m.tone || "warn");
   el.innerHTML = `<b>${m.tone === "ok" ? "✓ " : "💡 "}${esc(m.title || "")}</b>${m.text ? `<p>${esc(m.text)}</p>` : ""}${m.btn ? `<button class="bmsg-ok">${esc(m.btn)}</button>` : ""}`;
   const b = el.querySelector(".bmsg-ok"); if(b) b.onclick = e => { e.stopPropagation(); el.remove(); if(m.onOk) m.onOk(); };
 }
@@ -4528,7 +4534,7 @@ const Gd = {
       if(v.idx > 0){ const u = v.plies[v.idx - 1], r = v.review && v.res ? v.res[v.idx - 1] : null;
         out.arrows = this.reasonArrows(v.fens[v.idx - 1], u);
         if(r && (!["best", "exc", "good", "mate", "book"].includes(r.c) || r.out5) && r.bu !== u) out.arrows.push([r.bu.slice(0, 2), r.bu.slice(2, 4), "#30A46C", .2]); }
-      const So = this.ls && this.ls.sol; if(So && So.fen === f){ const me = this.side(), g1 = new Chess(f); out.arrows = So.pv.map((u, i) => { const col = g1.turn() === me ? "#15781B" : "#C8463A"; g1.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); return [u.slice(0, 2), u.slice(2, 4), col, i ? .1 : .16, String(i + 1)]; }); }
+      const So = this.ls && this.ls.sol; if(So && So.fen === f){ const me = this.side(), g1 = new Chess(f); out.arrows = So.pv.map((u, i) => { const col = g1.turn() === me ? "#15781B" : "#C8463A"; g1.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); return [u.slice(0, 2), u.slice(2, 4), col, i ? .18 : .24, String(i + 1)]; }); }
       if(g.in_check()) out.check = kingSq(f, g.turn());
       return out;
     }
