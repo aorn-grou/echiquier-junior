@@ -234,7 +234,7 @@ body{padding-bottom:64px}#vxBadge[data-vk="x"]{background:#E68F00}
 .vx-open .t{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vx-open .t b{color:var(--fg)}
 .vx-open .go{font-size:12px;font-weight:800;color:var(--link)}
 
-/* ===== professeur : bulles, correction, variantes imaginées ===== */
+/* ===== coach : bulles, correction, variantes imaginées ===== */
 #playBoard.vxmode[data-vk="c"]{box-shadow:0 0 0 5px #7C66DC,0 6px 24px rgba(0,0,0,.25)}
 #playBoard.vxmode .sqs{filter:saturate(.35) brightness(.62) contrast(1.05)}
 #playBoard.vxmode .sq .mk{filter:brightness(1.65) saturate(2.6);border-width:5px}
@@ -437,6 +437,7 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .cx-ans .ans-line li.me b{color:#15781B}.cx-ans .ans-line li.op b{color:#C8463A}
 .cx-ans li .evb{display:inline-flex;vertical-align:middle;width:90px;margin:0 6px}
 .ca-stu{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:13.5px}.ca-stu select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
+.ca-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13.5px}.ca-steps span{font-weight:700}.ca-steps label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}.ca-stu .ca-steps{flex-basis:100%;margin-top:4px}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -947,30 +948,30 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
   <div class="auth">
     <div class="auth-head"><img alt="" src="" id="authLogo"><h1 id="authTitle">Bienvenue sur Échiquier Junior</h1><p id="authSub">Choisis ton type de compte.</p></div>
     <div class="auth-roles" id="authRoles">
-      <button class="auth-role stu" id="roleStu"><span class="ic">♟</span><b>Compte élève</b><small>Je viens apprendre et m'entraîner</small></button>
-      <button class="auth-role tea" id="roleTea"><span class="ic">♛</span><b>Compte professeur</b><small>Je suis le coach : ma classe, le suivi, le planning</small></button>
+      <button class="auth-role stu" id="roleStu"><span class="ic">♟</span><b>Compte joueur</b><small>Je viens apprendre et m'entraîner</small></button>
+      <button class="auth-role tea" id="roleTea"><span class="ic">♛</span><b>Compte coach</b><small>Je suis le coach : ma classe, le suivi, le planning</small></button>
     </div>
     <button class="btn ghost auth-back" id="authBack" hidden>← Retour au choix du compte</button>
-    <div class="accgrp" id="grpStu" hidden><p class="label">Élèves</p><div class="accs" id="accStu"></div></div>
-    <div class="accgrp" id="grpTea" hidden><p class="label">Professeurs</p><div class="accs" id="accTea"></div></div>
+    <div class="accgrp" id="grpStu" hidden><p class="label">Joueurs</p><div class="accs" id="accStu"></div></div>
+    <div class="accgrp" id="grpTea" hidden><p class="label">Coachs</p><div class="accs" id="accTea"></div></div>
     <div class="card pinbox" id="pinBox" hidden>
       <p class="label" id="pinFor" style="margin:0"></p>
       <div class="pinrow field"><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code secret"><button class="btn primary" id="pinGo">Entrer</button></div>
       <p class="err" id="pinErr"></p>
       <button class="linkbtn pin-del" id="pinDel">Supprimer ce compte</button>
     </div>
-    <div class="auth-actions" id="authActs" hidden><button class="btn primary" id="newStu">Créer un compte élève</button><button class="btn blue" id="newTea">Créer un compte professeur</button></div>
+    <div class="auth-actions" id="authActs" hidden><button class="btn primary" id="newStu">Créer un compte joueur</button><button class="btn blue" id="newTea">Créer un compte coach</button></div>
     <form class="card form" id="fStu" hidden novalidate>
-      <h2>Nouveau compte élève</h2>
+      <h2>Nouveau compte joueur</h2>
       <div class="field"><label for="fsName">Prénom</label><input id="fsName" maxlength="20" autocomplete="off"></div>
-      <div class="field"><label for="fsClass">Code de la classe (donné par le professeur)</label><input id="fsClass" maxlength="10" placeholder="ECH-2026" autocomplete="off" style="text-transform:uppercase"></div>
+      <div class="field"><label for="fsClass">Code de la classe (donné par le coach)</label><input id="fsClass" maxlength="10" placeholder="ECH-2026" autocomplete="off" style="text-transform:uppercase"></div>
       <div class="field"><label for="fsPin">Code secret (4 chiffres)</label><input id="fsPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
       <div class="field"><label for="fsPin2">Répète le code secret</label><input id="fsPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
       <p class="err full" id="fsErr"></p>
       <div class="row"><button type="button" class="btn ghost" id="fsCancel">Annuler</button><button type="submit" class="btn primary">Créer mon compte</button></div>
     </form>
     <form class="card form" id="fTea" hidden novalidate>
-      <h2>Nouveau compte professeur</h2>
+      <h2>Nouveau compte coach</h2>
       <div class="field"><label for="ftName">Nom affiché</label><input id="ftName" maxlength="24" placeholder="M. Rakoto" autocomplete="off"></div>
       <div class="field"><label for="ftClub">École ou club</label><input id="ftClub" maxlength="30" placeholder="Club d'échecs" autocomplete="off"></div>
       <div class="field"><label for="ftPin">Code secret (4 chiffres)</label><input id="ftPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
@@ -978,7 +979,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <p class="err full" id="ftErr"></p>
       <div class="row"><button type="button" class="btn ghost" id="ftCancel">Annuler</button><button type="submit" class="btn blue">Créer la classe</button></div>
     </form>
-    <p class="hint" id="authHint" hidden>Comptes d'exemple pour la démonstration : code <b>1234</b> pour les élèves, <b>0000</b> pour le professeur. Dans cette démo, les comptes sont gardés sur cet appareil. Dans la version finale, ils seront enregistrés sur le serveur et accessibles partout.</p>
+    <p class="hint" id="authHint" hidden>Comptes d'exemple pour la démonstration : code <b>1234</b> pour les joueurs, <b>0000</b> pour le coach. Dans cette démo, les comptes sont gardés sur cet appareil. Dans la version finale, ils seront enregistrés sur le serveur et accessibles partout.</p>
   </div>
 </section>
 
@@ -1286,7 +1287,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
   </div>
 </section>
 
-<!-- ============ PROGRESSION (élève) ============ -->
+<!-- ============ PROGRESSION (joueur) ============ -->
 <section class="view" id="v-progression" hidden>
   <div class="prof">
     <aside class="card idcard">
@@ -1315,27 +1316,27 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
   </div>
 </section>
 
-<!-- ============ MA CLASSE (professeur) ============ -->
+<!-- ============ MA CLASSE (coach) ============ -->
 <section class="view" id="v-classe" hidden>
   <div class="classhead">
     <div><h1>Ma classe</h1><p id="clSub"></p></div>
-    <div class="code"><div><small>Code à donner aux élèves</small><b id="clCode"></b></div><button class="btn ghost small" id="clCopy">Copier</button></div>
+    <div class="code"><div><small>Code à donner aux joueurs</small><b id="clCode"></b></div><button class="btn ghost small" id="clCopy">Copier</button></div>
   </div>
   <div class="card sect profmail"><h3>Rapports d'apprentissage par e-mail</h3>
-    <p class="small-note" style="margin:-6px 0 10px">À la fin de chaque séance d'Apprentissage, le rapport de l'élève est envoyé automatiquement à cette adresse. La première fois, ouvrez l'e-mail de confirmation reçu et cliquez sur « Activate ».</p>
-    <div class="pm-row"><input type="email" id="pmEmail" placeholder="adresse.du.professeur@exemple.com" aria-label="Adresse e-mail du professeur"><button class="btn primary small" id="pmSave">Enregistrer</button><button class="btn ghost small" id="pmTest">Envoyer un e-mail de test</button></div>
+    <p class="small-note" style="margin:-6px 0 10px">À la fin de chaque séance d'Apprentissage, le rapport du joueur est envoyé automatiquement à cette adresse. La première fois, ouvrez l'e-mail de confirmation reçu et cliquez sur « Activate ».</p>
+    <div class="pm-row"><input type="email" id="pmEmail" placeholder="adresse.du.coach@exemple.com" aria-label="Adresse e-mail du coach"><button class="btn primary small" id="pmSave">Enregistrer</button><button class="btn ghost small" id="pmTest">Envoyer un e-mail de test</button></div>
     <p class="small-note" id="pmMsg" style="margin:6px 0 0"></p></div>
   <div class="card sect ca-box"><h3>Bouton « Réponse du coach »</h3>
-    <p class="small-note" style="margin:-6px 0 10px">Quand un élève est vraiment bloqué (Scan, DANGER, WIN, Confirmer), ce bouton lui montre la bonne réponse avec les explications (stratégie, position, calcul). Il coûte des points dans la note. Vous pouvez l'activer ou le griser pour toute la classe, ou élève par élève (fiche de l'élève).</p>
-    <div class="pm-row"><button class="btn small" id="caToggle" type="button"></button><span class="small-note" id="caMsg"></span></div></div>
+    <p class="small-note" style="margin:-6px 0 10px">Quand un joueur est vraiment bloqué (Scan, DANGER, WIN, Confirmer), ce bouton lui montre la bonne réponse avec les explications (stratégie, position, calcul). Il coûte des points dans la note. Vous pouvez l'activer ou le griser pour toute la classe, ou joueur par joueur (fiche du joueur).</p>
+    <div class="pm-row"><button class="btn small" id="caToggle" type="button"></button><span class="small-note" id="caMsg"></span></div><div id="caStepsBox"></div></div>
   <div class="tiles">
-    <div class="card tile"><b id="ctN">0</b><span>Élèves inscrits</span></div>
+    <div class="card tile"><b id="ctN">0</b><span>Joueurs inscrits</span></div>
     <div class="card tile"><b id="ctAct">0</b><span>Actifs cette semaine</span></div>
     <div class="card tile"><b id="ctLes">0</b><span>Leçons terminées (moyenne sur 6)</span></div>
-    <div class="card tile"><b id="ctAlert">0</b><span>Élèves à aider</span></div>
+    <div class="card tile"><b id="ctAlert">0</b><span>Joueurs à aider</span></div>
   </div>
-  <div class="card sect"><h3>Suivi des élèves</h3><p class="small-note" style="margin:-6px 0 10px">Touchez un élève pour voir sa progression détaillée.</p>
-    <div class="scroll"><table class="tbl"><thead><tr><th>Élève</th><th>Étape</th><th>Classement</th><th>Leçons</th><th>Exercices</th><th>Ouvertures</th><th>Parties (V-N-D)</th><th>Dernière activité</th><th>Points à travailler</th></tr></thead><tbody id="clBody"></tbody></table></div>
+  <div class="card sect"><h3>Suivi des joueurs</h3><p class="small-note" style="margin:-6px 0 10px">Touchez un joueur pour voir sa progression détaillée.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Joueur</th><th>Étape</th><th>Classement</th><th>Leçons</th><th>Exercices</th><th>Ouvertures</th><th>Parties (V-N-D)</th><th>Dernière activité</th><th>Points à travailler</th></tr></thead><tbody id="clBody"></tbody></table></div>
   </div>
   <div class="card detail" id="clDetail" hidden></div>
 </section>
@@ -1633,7 +1634,7 @@ class Analyzer {
 }
 
 /* Chances de gain (0-100) pour les Blancs, à partir de l'évaluation en centipions */
-/* Barre d'évaluation : cp et mat du point de vue de l'élève. Gagnant / perdant / nulle. */
+/* Barre d'évaluation : cp et mat du point de vue du joueur. Gagnant / perdant / nulle. */
 function evalBar(cp, mate, small){
   if(cp === null || cp === undefined){ if(mate === null || mate === undefined) return ""; }
   const m = mate !== null && mate !== undefined ? mate : (Math.abs(cp) >= 90000 ? (cp > 0 ? 1 : -1) : null);
@@ -1929,10 +1930,16 @@ const store = {
 };
 let P = null;
 const isT = () => P && P.role === "teacher";
-/* bouton « Réponse du coach » : activé ou désactivé par le professeur (classe entière, ou élève par élève) */
-function coachAnsOn(){ if(!P || P.role !== "student") return true; if(P.coachAns === false) return false; if(P.coachAns === true) return true;
+/* bouton « Réponse du coach » : activé ou désactivé par le coach (classe entière, ou joueur par joueur) */
+const CA_STEPS = [["scan", "Scan"], ["d", "DANGER"], ["w", "WIN"], ["confirm", "Confirmer"]];
+const caBlocked = (o, k) => !!o && o.coachAns === false && (!o.caSteps || !k || o.caSteps[k] !== false);
+function coachAnsOn(k){ if(!P || P.role !== "student") return true; if(P.coachAns === true) return true; if(P.coachAns === false) return !caBlocked(P, k);
   const T = P.classCode ? Object.values((typeof Acc !== "undefined" && Acc.data && Acc.data.users) || {}).find(t => t.role === "teacher" && t.classCode === P.classCode) : null;
-  return !(T && T.coachAns === false); }
+  return !caBlocked(T, k); }
+/* les cases à cocher : à quelles étapes le bouton est bloqué */
+function caStepsHtml(o, id){ return `<div class="ca-steps" id="${id}"><span>Bloquer le bouton à ces étapes :</span>${CA_STEPS.map(([k, t]) => `<label><input type="checkbox" data-k="${k}" ${!o.caSteps || o.caSteps[k] !== false ? "checked" : ""}> ${t}</label>`).join("")}</div>`; }
+function caStepsBind(o, id, done){ const el = $(id); if(!el) return; el.querySelectorAll("input").forEach(c => c.onchange = () => { o.caSteps = o.caSteps || {}; o.caSteps[c.dataset.k] = c.checked; Acc.save(); if(done) done(); }); }
+function caStepsTxt(o){ const L = CA_STEPS.filter(([k]) => caBlocked(o, k)).map(x => x[1]); return L.length ? "grisé à : " + L.join(", ") : "aucune étape bloquée (bouton disponible partout)"; }
 function sound(k){ if(!Play.set.sound) return; try { const a = new Audio(SN[k]); a.volume = .6; a.play().catch(()=>{}); } catch(e){} }
 
 /* ---------- Plateau (style Lichess) ---------- */
@@ -2265,7 +2272,7 @@ const Auth = {
       const err = m => $("fsErr").textContent = m;
       if(n.length < 2) return err("Écris ton prénom (au moins 2 lettres).");
       if(Acc.list("student").some(u => u.name.toLowerCase() === n.toLowerCase())) return err("Ce prénom existe déjà. Ajoute la première lettre de ton nom, par exemple « " + n + " R. ».");
-      if(c && !Acc.teacherByCode(c)) return err("Ce code de classe n'existe pas. Vérifie avec ton professeur.");
+      if(c && !Acc.teacherByCode(c)) return err("Ce code de classe n'existe pas. Vérifie avec ton coach.");
       if(!pinOk(p)) return err("Le code secret doit avoir 4 chiffres.");
       if(p !== p2) return err("Les deux codes secrets ne sont pas pareils.");
       const u = blank("student", n, p, {classCode:c}); Acc.data.users[u.id] = u; Acc.save();
@@ -2275,7 +2282,7 @@ const Auth = {
       e.preventDefault();
       const n = $("ftName").value.trim(), club = $("ftClub").value.trim(), p = $("ftPin").value, p2 = $("ftPin2").value;
       const err = m => $("ftErr").textContent = m;
-      if(n.length < 2) return err("Écris le nom affiché pour les élèves.");
+      if(n.length < 2) return err("Écris le nom affiché pour les joueurs.");
       if(!pinOk(p)) return err("Le code secret doit avoir 4 chiffres.");
       if(p !== p2) return err("Les deux codes secrets ne sont pas pareils.");
       const u = blank("teacher", n, p, {classCode:Acc.newCode(), club}); Acc.data.users[u.id] = u; Acc.save();
@@ -2289,15 +2296,15 @@ const Auth = {
     const R = this.role, st = R === "student", te = R === "teacher";
     $("authRoles").hidden = !!R; $("authBack").hidden = !R; $("grpStu").hidden = !st; $("grpTea").hidden = !te; $("authActs").hidden = !R; $("authHint").hidden = !R;
     $("newStu").hidden = !st; $("newTea").hidden = !te;
-    $("authTitle").textContent = !R ? "Bienvenue sur Échiquier Junior" : st ? "Qui joue aujourd'hui ?" : "Compte professeur";
-    $("authSub").textContent = !R ? "Choisis ton type de compte." : st ? "Choisis ton compte, puis tape ton code secret à 4 chiffres. Nouveau ? Crée ton compte." : "Choisissez votre compte, puis tapez votre code secret à 4 chiffres. Nouveau professeur ? Créez votre classe.";
+    $("authTitle").textContent = !R ? "Bienvenue sur Échiquier Junior" : st ? "Qui joue aujourd'hui ?" : "Compte coach";
+    $("authSub").textContent = !R ? "Choisis ton type de compte." : st ? "Choisis ton compte, puis tape ton code secret à 4 chiffres. Nouveau ? Crée ton compte." : "Choisissez votre compte, puis tapez votre code secret à 4 chiffres. Nouveau coach ? Créez votre classe.";
     if(!R){ ["fStu","fTea"].forEach(f => $(f).hidden = true); }
     const card = u => {
-      const sub = u.role === "teacher" ? `${esc(u.club || "Professeur")} · ${u.classCode}` : `${levelName(u.rating)} · ${u.rating} pts`;
+      const sub = u.role === "teacher" ? `${esc(u.club || "Coach")} · ${u.classCode}` : `${levelName(u.rating)} · ${u.rating} pts`;
       return `<button class="acc ${Acc.pick === u.id ? "on" : ""}" data-id="${u.id}" id="acc-${u.id}"><span class="avatar ${u.role === "teacher" ? "t" : ""}">${esc(u.name[0].toUpperCase())}</span><div><div class="t">${esc(u.name)}</div><div class="d">${sub}${u.demo ? " · exemple" : ""}</div></div></button>`;
     };
-    $("accStu").innerHTML = Acc.list("student").map(card).join("") || '<p class="small-note">Aucun élève pour l\'instant.</p>';
-    $("accTea").innerHTML = Acc.list("teacher").map(card).join("") || '<p class="small-note">Aucun professeur pour l\'instant.</p>';
+    $("accStu").innerHTML = Acc.list("student").map(card).join("") || '<p class="small-note">Aucun joueur pour l\'instant.</p>';
+    $("accTea").innerHTML = Acc.list("teacher").map(card).join("") || '<p class="small-note">Aucun coach pour l\'instant.</p>';
     document.querySelectorAll(".acc").forEach(b => b.onclick = () => {
       Acc.pick = b.dataset.id; this.del = false; this.form(null); this.render(); this.delMode(false);
       $("pinBox").hidden = false; $("pinFor").textContent = "Code secret de " + Acc.data.users[Acc.pick].name;
@@ -2521,7 +2528,7 @@ const Fin = {
       <div id="fnSum">${this.sumHtml || ""}</div>`;
   },
   async judge(u){
-    /* le coup de l'élève est-il bon ? → {ok, best, why} */
+    /* le coup du joueur est-il bon ? → {ok, best, why} */
     const E = this.ex, fb = this.g.fen(), me = E.me, sgn = me === "w" ? 1 : -1;
     if(E.sol && E.onSol && E.sol[E.ply] && (E.sol[E.ply] === u || E.sol[E.ply].slice(0, 4) === u.slice(0, 4))) return {ok:true, sol:true};
     const B = E.best && E.best.fen === fb ? E.best : await getAN().analyse(fb, {multipv:2, movetime:700, depth:16});
@@ -2727,7 +2734,7 @@ function updateMe(){
   if(!P){ $("me").hidden = true; return; }
   $("me").hidden = false; $("meName").textContent = P.name; $("meAv").textContent = P.name[0].toUpperCase();
   $("meAv").className = "avatar" + (isT() ? " t" : "");
-  $("meRt").textContent = isT() ? "Professeur · " + P.classCode : P.rating + " pts · étape " + Math.min(4, stageOf(P));
+  $("meRt").textContent = isT() ? "Coach · " + P.classCode : P.rating + " pts · étape " + Math.min(4, stageOf(P));
   renderNav();
 }
 $("logoutBtn").onclick = () => Acc.logout();
@@ -2811,7 +2818,7 @@ const Play = {
     s.mode = s.mode || "free"; if(s.mode === "learn") s.opp = "ai";
     $("sMode").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === s.mode));
     $("oppBox").hidden = s.mode === "learn";
-    $("gdNote").textContent = s.mode === "learn" ? "Apprentissage : à chaque coup, tu fais ton scan (pièces en danger, cibles, pièces mal défendues, 5 critères) et tu montres tes coups candidats. Le logiciel corrige, note, et envoie le rapport au professeur." : "Le coach t'aide à chaque coup, contre l'ordinateur ou contre un ami. Tu peux aussi jouer sans lui.";
+    $("gdNote").textContent = s.mode === "learn" ? "Apprentissage : à chaque coup, tu fais ton scan (pièces en danger, cibles, pièces mal défendues, 5 critères) et tu montres tes coups candidats. Le logiciel corrige, note, et envoie le rapport au coach." : "Le coach t'aide à chaque coup, contre l'ordinateur ou contre un ami. Tu peux aussi jouer sans lui.";
     $("startBtn").textContent = s.mode === "learn" ? "Commencer l'apprentissage" : "Commencer la partie";
     $("sOpp").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === s.opp));
     $("sLvl").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === s.lvl));
@@ -2819,7 +2826,7 @@ const Play = {
     $("sTc").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (s.tc || "0")));
     if(!this.tcEdit){ const [tb, ti] = (s.tc || "0").split("+").map(Number); $("tcMin").value = tb ? +(tb / 60).toFixed(2) : ""; $("tcInc").value = tb ? (ti || 0) : ""; $("tcMin").placeholder = "0"; $("tcInc").placeholder = "0"; }
     let max = 1; while(max < LEVELS.length && P && lvlUnlocked(P, max + 1)) max++;
-    $("lvlNote").textContent = isT() ? "Mode professeur : tous les niveaux sont ouverts." : "Tous les niveaux sont ouverts : du niveau 1 (débutant) au niveau 10 (Stockfish 19 à pleine force).";
+    $("lvlNote").textContent = isT() ? "Mode coach : tous les niveaux sont ouverts." : "Tous les niveaux sont ouverts : du niveau 1 (débutant) au niveau 10 (Stockfish 19 à pleine force).";
     $("lvlBox").hidden = s.opp !== "ai"; $("colBox").hidden = s.opp !== "ai";
     $("tDest").checked = s.dest; $("tEval").checked = s.eval; $("tSound").checked = s.sound;
     if($("opSel")){ this.opSync(); if(this.opPicking) this.opList(); }
@@ -3186,7 +3193,7 @@ const Puz = {
     if(this.g.in_checkmate()){
       this.state = "done";
       Track.res({module:"Exercices", item:`Exercice ${this.i + 1} (mat en 1)`, source:"Exercices", camp:m.color === "w" ? "Blancs" : "Noirs", result:this.nerr ? `Réussi (${this.nerr} erreur${this.nerr > 1 ? "s" : ""})` : "Réussi sans erreur", errors:this.nerr || 0, moves:1, ms:Date.now() - (this.t0 || Date.now()), score:this.nerr ? Math.max(20, 100 - 30 * this.nerr) : 100});
-      if(isT()){ this.result("win", "Bravo, échec et mat !", "Mode professeur : le résultat n'est pas compté."); this.side(); return; }
+      if(isT()){ this.result("win", "Bravo, échec et mat !", "Mode coach : le résultat n'est pas compté."); this.side(); return; }
       const wasStage = stageOf(P), first = P.puzzles[this.i] !== 1;
       const d = Math.max(4, Math.round(16 + (PUZZLES[this.i].r - P.puzRating) / 25));
       P.puzzles[this.i] = 1; if(first && !this.tried) P.puzRating += d; P.streak = (P.streak || 0) + 1; save();
@@ -3417,7 +3424,7 @@ function stepsHtml(u){
   const prog = [`${lessonsCount(u)}/${LESSONS.length} leçons`, `${puzCount(u)}/${PUZZLES.length} exercices`, `${OPENINGS.filter(o => o.g === "bases" && opDone(u, o)).length}/3 ouvertures`, `${opVarCount(u)}/${OP_TOTAL} variantes`];
   return STAGES.map((S, i) => {
     const cls = S.n < r ? "done" : S.n === Math.min(s, 4) ? "cur" : S.n <= s ? "" : "lock";
-    const note = S.n > r && S.n <= s ? " · débloqué par le professeur" : "";
+    const note = S.n > r && S.n <= s ? " · débloqué par le coach" : "";
     return `<div class="step ${cls}"><span class="k"><i>${S.n < r ? "✓" : S.n > s ? LOCK.replace('class="lk"', 'class="lk" style="width:12px;height:12px"') : S.n}</i>${S.t}</span><small>${prog[i]}${note}</small></div>`;
   }).join("");
 }
@@ -3434,7 +3441,7 @@ document.addEventListener("click", e => { const b = e.target.closest(".rvbtn"); 
 const weakHtml = W => W.length ? W.map(w => `<div><span class="chip ${w.lvl}">${w.lvl === "high" ? "Prioritaire" : "À revoir"}</span><span><b>${esc(w.t)}</b><small>${esc(w.d)}</small></span></div>`).join("") : `<div><span class="chip ok">Bien</span><span><b>Rien à signaler</b><small>Tout se passe bien. Continuer le parcours.</small></span></div>`;
 const lessonBars = u => LESSONS.map(L => { const s = u.lessons[L.id] || [], got = s.reduce((a, b) => a + (b || 0), 0), max = L.levels.length * 3; return `<div class="lp"><img alt="" src="${PI["w" + L.p]}"><span>${L.name}</span><div class="bar"><i style="width:${got/max*100}%"></i></div><em>${got}/${max}</em></div>`; }).join("");
 
-/* ---------- PROGRESSION (élève) ---------- */
+/* ---------- PROGRESSION (joueur) ---------- */
 const BADGES = [
   {t:"Première partie", d:"Jouer 1 partie", ic:"wP", ok:u => u.games.length >= 1},
   {t:"Première victoire", d:"Gagner 1 partie", ic:"wK", ok:u => u.games.some(g => g.res === "w")},
@@ -3452,7 +3459,7 @@ const Prof = {
     const H = P.ratingHist || [P.rating], d = H[H.length - 1] - H[0]; $("pDelta").textContent = H.length > 1 ? `${d >= 0 ? "+" : ""}${d} depuis le début` : "";
     spark($("spark"), H);
     const T = Acc.teacherByCode(P.classCode);
-    $("pClass").innerHTML = T ? `<p class="label">Ma classe</p><p style="margin:0"><b>${esc(T.name)}</b> · ${esc(T.club || "")} <span class="chip info">${T.classCode}</span></p><p class="small-note">Ton professeur voit ta progression.</p>`
+    $("pClass").innerHTML = T ? `<p class="label">Ma classe</p><p style="margin:0"><b>${esc(T.name)}</b> · ${esc(T.club || "")} <span class="chip info">${T.classCode}</span></p><p class="small-note">Ton coach voit ta progression.</p>`
       : `<p class="label">Rejoindre une classe</p><div class="joinrow field"><input id="joinCode" placeholder="ECH-2026" maxlength="10" style="text-transform:uppercase" aria-label="Code de la classe"><button class="btn primary small" id="joinBtn">Rejoindre</button></div><p class="err" id="joinErr"></p>`;
     if(!T) $("joinBtn").onclick = () => { const c = $("joinCode").value.trim().toUpperCase(); if(!Acc.teacherByCode(c)){ $("joinErr").textContent = "Ce code n'existe pas."; return; } P.classCode = c; save(); this.render(); };
     $("pSteps").innerHTML = stepsHtml(P);
@@ -3466,7 +3473,7 @@ const Prof = {
   }
 };
 
-/* ---------- MA CLASSE (professeur) ---------- */
+/* ---------- MA CLASSE (coach) ---------- */
 /* Envoi d'e-mail (FormSubmit). La 1re fois, FormSubmit demande d'activer l'adresse : tant que ce n'est pas fait,
    on ne renvoie rien automatiquement (sinon l'e-mail d'activation revient à chaque ouverture du logiciel). */
 async function fsPost(to, body){
@@ -3484,7 +3491,7 @@ const Cls = {
     $("pmEmail").value = LearnRep.email();
     $("pmSave").onclick = () => { const v = $("pmEmail").value.trim(); if(v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ $("pmMsg").textContent = "Cette adresse e-mail n'est pas valide."; return; } LearnRep.setEmail(v); $("pmMsg").textContent = v ? "Adresse enregistrée : les rapports seront envoyés à " + v + "." : "Adresse effacée : plus d'envoi automatique."; LearnRep.retry(); };
     $("pmTest").onclick = async () => { const v = $("pmEmail").value.trim(); if(!v){ $("pmMsg").textContent = "Écrivez d'abord l'adresse e-mail."; return; } LearnRep.setEmail(v); $("pmMsg").textContent = "Envoi en cours…";
-      try{ const r = await fsPost(v, {_subject:"Échiquier Junior · e-mail de test", _captcha:"false", Message:"Les rapports d'apprentissage de vos élèves arriveront à cette adresse."});
+      try{ const r = await fsPost(v, {_subject:"Échiquier Junior · e-mail de test", _captcha:"false", Message:"Les rapports d'apprentissage de vos joueurs arriveront à cette adresse."});
         $("pmMsg").textContent = r.act ? "Presque fini : ouvrez l'e-mail « FormSubmit » reçu et cliquez une seule fois sur « Activate Form ». Ensuite, cliquez encore ici sur « Envoyer un e-mail de test »." : r.ok ? "E-mail de test envoyé à " + v + ". Les envois automatiques fonctionnent." : "L'envoi a échoué. Vérifiez la connexion Internet et réessayez.";
         if(r.ok){ Acc.data.fsRetryT = 0; LearnRep.retry(); } }
       catch(e){ $("pmMsg").textContent = "Pas de connexion Internet : l'envoi se fera plus tard."; } };
@@ -3496,8 +3503,11 @@ const Cls = {
   render(){
     const S = this.students();
     { const on = P.coachAns !== false, b = $("caToggle"); b.textContent = on ? "✓ Activé pour la classe (cliquer pour griser)" : "✕ Désactivé pour la classe (cliquer pour activer)"; b.className = "btn small " + (on ? "primary" : "ghost");
-      b.onclick = () => { P.coachAns = P.coachAns === false ? true : false; Acc.save(); $("caMsg").textContent = P.coachAns === false ? "Le bouton est grisé pour les élèves (sauf ceux que vous activez un par un)." : "Le bouton est disponible pour les élèves."; this.render(); }; }
-    $("clCode").textContent = P.classCode; $("clSub").textContent = `${P.club ? P.club + " · " : ""}${S.length} élève${S.length > 1 ? "s" : ""}. Les élèves créent leur compte avec ce code.`;
+      b.onclick = () => { P.coachAns = P.coachAns === false ? true : false; if(P.coachAns === false) P.caSteps = {scan:true, d:true, w:true, confirm:true}; Acc.save(); this.render(); };
+      $("caStepsBox").innerHTML = on ? "" : caStepsHtml(P, "caSteps");
+      $("caMsg").textContent = on ? "Le bouton est disponible pour les joueurs, à toutes les étapes." : "Pour la classe : " + caStepsTxt(P) + ". Cochez les étapes à bloquer.";
+      caStepsBind(P, "caSteps", () => { $("caMsg").textContent = "Pour la classe : " + caStepsTxt(P) + ". Cochez les étapes à bloquer."; }); }
+    $("clCode").textContent = P.classCode; $("clSub").textContent = `${P.club ? P.club + " · " : ""}${S.length} joueur${S.length > 1 ? "s" : ""}. Les joueurs créent leur compte avec ce code.`;
     $("ctN").textContent = S.length;
     $("ctAct").textContent = S.filter(u => Date.now() - new Date(u.last).getTime() < 7 * 864e5).length;
     $("ctLes").textContent = S.length ? (S.reduce((a, u) => a + lessonsCount(u), 0) / S.length).toFixed(1) : "0";
@@ -3505,7 +3515,7 @@ const Cls = {
     $("clBody").innerHTML = S.length ? S.map(u => {
       const W = weakPoints(u), w = u.games.filter(g => g.res === "w").length, l = u.games.filter(g => g.res === "l").length, d = u.games.length - w - l;
       return `<tr class="click ${this.sel === u.id ? "sel" : ""}" data-id="${u.id}" tabindex="0"><td><span class="stu"><span class="avatar">${esc(u.name[0].toUpperCase())}</span>${esc(u.name)}</span></td><td>${Math.min(4, stageOf(u))} · ${STAGES[Math.min(4, stageOf(u)) - 1].t}</td><td>${u.rating}</td><td>${lessonsCount(u)}/${LESSONS.length}</td><td>${puzCount(u)}/${PUZZLES.length}</td><td>${opVarCount(u)}</td><td>${w}-${d}-${l}</td><td>${relDay(u.last)}</td><td>${W.length ? W.slice(0, 2).map(x => `<span class="chip ${x.lvl}">${esc(x.t)}</span>`).join(" ") + (W.length > 2 ? ` <span class="chip info">+${W.length - 2}</span>` : "") : '<span class="chip ok">Rien à signaler</span>'}</td></tr>`;
-    }).join("") : `<tr><td colspan="9"><div class="empty-state">Aucun élève pour l'instant. Donnez le code <b>${P.classCode}</b> aux élèves : ils l'écrivent en créant leur compte.</div></td></tr>`;
+    }).join("") : `<tr><td colspan="9"><div class="empty-state">Aucun joueur pour l'instant. Donnez le code <b>${P.classCode}</b> aux joueurs : ils l'écrivent en créant leur compte.</div></td></tr>`;
     $("clBody").querySelectorAll("tr.click").forEach(tr => { tr.onclick = () => { this.sel = tr.dataset.id; this.render(); $("clDetail").scrollIntoView({behavior:"smooth", block:"start"}); }; tr.onkeydown = e => { if(e.key === "Enter") tr.onclick(); }; });
     this.detail();
   },
@@ -3518,7 +3528,7 @@ const Cls = {
     el.innerHTML = `
       <div class="dh"><div><span class="avatar" style="width:48px;height:48px;font-size:22px">${esc(u.name[0].toUpperCase())}</span><div><h2>${esc(u.name)}</h2><span class="tag">${levelName(u.rating)} · ${u.rating} pts</span></div></div>
         <div class="btnrow">${s < 4 ? `<button class="btn ghost small" id="clForce">Débloquer l'étape ${s + 1}</button>` : ""}${u.force ? `<button class="btn ghost small" id="clUnforce">Annuler le déblocage</button>` : ""}<button class="btn ghost small" id="clDel">Supprimer ce compte</button><button class="btn ghost small" id="clClose">Fermer</button></div></div>
-      <div class="ca-stu"><span>Bouton « Réponse du coach » pour ${esc(u.name)} :</span><select id="clCa" aria-label="Bouton Réponse du coach pour cet élève"><option value="" ${u.coachAns === undefined ? "selected" : ""}>Comme la classe (${P.coachAns === false ? "désactivé" : "activé"})</option><option value="1" ${u.coachAns === true ? "selected" : ""}>Activé</option><option value="0" ${u.coachAns === false ? "selected" : ""}>Désactivé (grisé)</option></select></div>
+      <div class="ca-stu"><span>Bouton « Réponse du coach » pour ${esc(u.name)} :</span><select id="clCa" aria-label="Bouton Réponse du coach pour ce joueur"><option value="" ${u.coachAns === undefined ? "selected" : ""}>Comme la classe (${P.coachAns === false ? caStepsTxt(P) : "activé"})</option><option value="1" ${u.coachAns === true ? "selected" : ""}>Activé</option><option value="0" ${u.coachAns === false ? "selected" : ""}>Désactivé (grisé)</option></select>${u.coachAns === false ? caStepsHtml(u, "clCaSteps") : ""}</div>
       <div class="steps">${stepsHtml(u)}</div>${methodHtml(u)}${LearnRep.html(u, true)}
       <div class="cols2" style="margin-top:14px">
         <div><p class="label">Points à travailler</p><div class="weak">${weakHtml(weakPoints(u))}</div></div>
@@ -3533,7 +3543,8 @@ const Cls = {
       </div>`;
     spark($("clSpark"), u.ratingHist);
     $("clClose").onclick = () => { this.sel = null; this.render(); };
-    $("clCa").onchange = e => { const v = e.target.value; if(v === "") delete u.coachAns; else u.coachAns = v === "1"; Acc.save(); toastMsg(`Réponse du coach pour ${u.name} : ${v === "" ? "comme la classe" : v === "1" ? "activée" : "désactivée"}.`); };
+    $("clCa").onchange = e => { const v = e.target.value; if(v === "") delete u.coachAns; else u.coachAns = v === "1"; if(v === "0") u.caSteps = {scan:true, d:true, w:true, confirm:true}; Acc.save(); toastMsg(`Réponse du coach pour ${u.name} : ${v === "" ? "comme la classe" : v === "1" ? "activée" : "désactivée : choisissez les étapes à bloquer"}.`); this.detail(); };
+    caStepsBind(u, "clCaSteps", () => toastMsg(`${u.name} : ${caStepsTxt(u)}.`));
     $("clDel").onclick = e => { const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = 1; b.textContent = `Confirmer : supprimer ${u.name} et tout son travail`; b.classList.add("danger"); setTimeout(() => { if(b.isConnected){ delete b.dataset.c; b.textContent = "Supprimer ce compte"; b.classList.remove("danger"); } }, 5000); return; }
       Acc.remove(u.id); this.sel = null; this.render(); toastMsg(`Le compte de ${u.name} est supprimé.`); };
     if($("clForce")) $("clForce").onclick = () => { u.force = Math.min(4, s + 1); Acc.save(); this.render(); };
@@ -4640,10 +4651,10 @@ const Gd = {
     const L = (kind === "d" ? R.vD : R.vW).slice(0, 3); if(!L.length) return "";
     return `<p class="cx-h">${kind === "d" ? "La suite des 3 meilleurs coups de l'adversaire" : "La suite de mes 3 meilleurs coups"}</p>` + L.map((V, i) => `<button class="vx-open ${kind}" data-a="vxopen" data-k="${kind}" data-i="${i}"><span class="n">${i + 1}</span><span class="t"><b>${V.sans[0]}</b> ${V.sans.slice(1, 6).join(" ")}…${evalBar(V.cp, V.mate, true)}</span><span class="go">Voir la suite ▶</span></button>`).join("");
   },
-  /* ===== Explications du professeur (scan) ===== */
+  /* ===== Explications du coach (scan) ===== */
   pcName(fen, q){ const p = new Chess(fen).get(q); return p ? (PART[p.type] || "la pièce") : "la pièce"; },
   whoList(A, q, col){ const L = ((A[q] || {})[col] || []); return L.map(a => `${PART[a.t] || "une pièce"} ${a.from}`); },
-  /* liste des erreurs du scan, dans l'ordre où le professeur les traite */
+  /* liste des erreurs du scan, dans l'ordre où le coach les traite */
   scanProblems(det, truth, crit){
     const P = [];
     for(const k of ["myDanger", "loose"]){ const d = det[k], pre = k === "myDanger" ? "md" : "lo";
@@ -4874,7 +4885,7 @@ const Gd = {
     }
     return {text:L.join("<br>"), zone:[...Z]};
   },
-  /* ===== Constructeur de variantes : l'élève déplace les pièces ===== */
+  /* ===== Constructeur de variantes : le joueur déplace les pièces ===== */
   dCands(){ const S = this.ls, I = S.im && S.im.w, L = []; const add = u => { if(!u || L.some(x => x.u === u)) return; const m = uciToMove(S.fen, u); if(m) L.push({u, san:frSan(m.san)}); }; (I ? I.vars : []).forEach(p => add(p[0])); if(!L.length && this.res) add(this.res.win[0].u); return L; },
   async dangerSet(u){
     const S = this.ls, R = this.res, g = new Chess(R.fen); g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); const f2 = g.fen();
@@ -5031,7 +5042,7 @@ const Gd = {
     /* le 1er coup de chaque variante doit faire partie de DANGER / WIN */
     const top = (kind === "d" ? (S.dset ? S.dset.danger : R.danger) : R.win).map(x => x.u), firsts = I.vars.filter(p => p.length).map(p => p[0]), inTop = firsts.filter(u => top.includes(u)).length;
     const raw = Math.round((pc.ok ? 30 : 0) + 50 * avg / 100 + 20 * (firsts.length ? inTop / firsts.length : 0)); I.checking = false;
-    /* le professeur : indices jusqu'à ce que l'élève trouve */
+    /* le coach : indices jusqu'à ce que le joueur trouve */
     I.tries = (I.tries || 0) + 1; if(I.tries === 1) I.first = raw;
     const probs = this.imProblems(kind, res, pc, top);
     if(force) I.revealed = true;
@@ -5056,7 +5067,7 @@ const Gd = {
       if(!review){
         h += `<p class="cx-none" style="margin:0"><b>Obligatoire :</b> 3 variantes. Chacune commence par un coup différent et dure <b>au moins 3 coups</b> (conseillé 5, jusqu'à 10). <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b> : le logiciel passe de l'un à l'autre tout seul et corrige chaque coup. Déplace les pièces <b>des deux camps</b> l'une après l'autre. Flèches : <span style="color:#E5484D">rouge = menace</span>, <span style="color:#E8A13A">orange = attaque une pièce défendue</span>, <span style="color:#30A46C">vert = contrôle du centre</span>.</p>`;
         h += `<div class="vx-ctl im"><button data-a="vxstep" data-v="-1" aria-label="Revenir d'un coup">◀</button><button data-a="vxstep" data-v="1" aria-label="Avancer d'un coup">▶</button><button data-a="imundo">↶ Annuler</button><button data-a="imclear">Effacer</button></div>`;
-        h += I.checking ? `<div class="cx-alert ok-a"><span>Le professeur corrige tes variantes… ${I.prog || 0} %</span></div><div class="cx-prog"><i></i></div>` : (() => { const left = I.vars.slice(0, 3).reduce((a, p) => a + Math.max(0, 3 - p.length), 0); return `<button class="cx-next" data-a="imdone" data-k="${kind}">${left ? `Fini (il manque ${left} coup${left > 1 ? "s" : ""})` : "Fini : corriger mes variantes"}</button>`; })();
+        h += I.checking ? `<div class="cx-alert ok-a"><span>Le coach corrige tes variantes… ${I.prog || 0} %</span></div><div class="cx-prog"><i></i></div>` : (() => { const left = I.vars.slice(0, 3).reduce((a, p) => a + Math.max(0, 3 - p.length), 0); return `<button class="cx-next" data-a="imdone" data-k="${kind}">${left ? `Fini (il manque ${left} coup${left > 1 ? "s" : ""})` : "Fini : corriger mes variantes"}</button>`; })();
       } else {
         const r = v.res && v.res[v.idx - 1];
         if(r){ const bad = !["best", "exc", "good", "mate", "book"].includes(r.c) || r.out5;
@@ -5078,7 +5089,7 @@ const Gd = {
   vxSquare(sq){
     this.lastSq = sq; const v = this.vx, S = this.ls; if(!this.learn || !S || (!v.build && !v.review)) return false;
     if(S.coach){ this.toast("Lis le message sur l'échiquier, puis clique « " + (S.coach.btn || "J'ai compris") + " »."); return true; }
-    if(v.busy){ this.toast("Patiente, le professeur corrige tes variantes…"); return true; }
+    if(v.busy){ this.toast("Patiente, le coach corrige tes variantes…"); return true; }
     if(v.review){ this.toast("C'est la correction. Pour changer ta variante, clique « Je vais corriger »."); return true; }
     const g = new Chess(this.vxFen()), p = g.get(sq), bs = Play.board.sel;
     if(bs && new Chess(this.vxFen()).moves({square:bs, verbose:true}).some(m => m.to === sq)) return false;
@@ -5178,7 +5189,7 @@ const Gd = {
     Z.res = {plan:pc, found:found.map(x => x.u), score}; S.step = "dres"; this.render(); Play.render();
   },
   /* ===================== APPRENTISSAGE v2 : DANGER → WIN → CONFIRMER → JOUER → BILAN =====================
-     L'élève décide d'abord (plan + 3 variantes à la profondeur choisie), puis il valide ; ensuite seulement
+     Le joueur décide d'abord (plan + 3 variantes à la profondeur choisie), puis il valide ; ensuite seulement
      le logiciel évalue, explique, et le guide avec des indices pour corriger (retour au moment de l'erreur). */
   depthGet(){ if(!this.depth){ let d = 5; try{ d = +localStorage.getItem("ej_depth") || 5; }catch(e){} this.depth = Math.max(1, Math.min(20, d)); } return this.depth; },
   depthSet(n){ this.depth = Math.max(1, Math.min(20, +n || 5)); try{ localStorage.setItem("ej_depth", String(this.depth)); }catch(e){} },
@@ -5226,13 +5237,13 @@ const Gd = {
   lvEndFen(I, i){ const g = new Chess(I.start); for(const u of I.vars[i] || []) if(!g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"})) break; return g.fen(); },
   lvPairs(n){ return Math.floor(n / 2); },
   /* la note : le 1er essai, moins les aides reçues (correction −5, indice −10, solution −20 à chaque endroit) */
-  /* le détail de la note, coup par coup : ce que l'élève a bien fait et moins bien fait */
+  /* le détail de la note, coup par coup : ce que le joueur a bien fait et moins bien fait */
   lvNoteHtml(I, kind){
     if(I && I.ansPre && I.ansDone) return `<div class="cx-note"><p class="cx-h" style="margin:0">Le détail de ta note ${kind === "d" ? "DANGER" : "WIN"}</p><div class="nt"><span>Tu as demandé la réponse du coach avant d'essayer : note de départ</span><b>50 %</b></div>${(I.aids || []).map(a => `<div class="nt aid"><span>Aide reçue : ${a.k === 4 ? "réponse du coach" : ["", "correction", "indice", "solution montrée"][a.k]} (${esc(a.where)})</span><b>−${a.pts}</b></div>`).join("")}<div class="nt tot"><span>Ta note ${kind === "d" ? "DANGER" : "WIN"}</span><b>${this.lvNote(I)} %</b></div><p class="nx">Les variantes ci-dessous sont celles du coach : rejoue-les avec ◀ ▶ pour bien les retenir.</p></div>`;
     if(!I || !I.res1) return "";
     const W = {best:["meilleur coup", "ok"], exc:["excellent", "ok"], mate:["mat", "ok"], good:["bon coup", "ok"], inac:["imprécis", "mid"], mist:["erreur", "bad"], blun:["grosse erreur", "bad"]};
     const AID = {1:"correction", 2:"indice", 3:"solution montrée", 4:"réponse du coach"};
-    let h = `<div class="cx-note"><p class="cx-h" style="margin:0">Le détail de ta note ${kind === "d" ? "DANGER" : "WIN"}</p><p class="nx">Au premier essai, le professeur a noté chaque coup de tes variantes :</p>`;
+    let h = `<div class="cx-note"><p class="cx-h" style="margin:0">Le détail de ta note ${kind === "d" ? "DANGER" : "WIN"}</p><p class="nx">Au premier essai, le coach a noté chaque coup de tes variantes :</p>`;
     I.res1.forEach((r, vi) => { if(!r.plies.length) return;
       h += `<div class="nv"><b>Variante ${vi + 1} · ${r.score} %</b><span class="mv">${r.plies.map(x => { const w = W[x.c] || ["?", "mid"], t = x.out5 ? "pas dans les 5 meilleurs" : w[0], cl = x.out5 ? "bad" : w[1]; return `<i class="${cl} ${x.role === "WIN" ? "me" : "op"}" title="${x.role === "WIN" ? "ton coup" : "coup de l'adversaire"}">${esc(x.san)} <small>${t} · ${x.pts}</small></i>`; }).join("")}</span></div>`; });
     const bad = I.res1.reduce((a, r) => a + r.plies.filter(x => ["inac", "mist", "blun"].includes(x.c) || x.out5).length, 0), all = I.res1.reduce((a, r) => a + r.plies.length, 0);
@@ -5266,7 +5277,7 @@ const Gd = {
   lvMove(f, t){
     const S = this.ls, v = this.vx; if(!S || !v) return;
     if(S.coach){ this.toast("Lis le message sur l'échiquier, puis clique « " + (S.coach.btn || "J'ai compris") + " »."); return; }
-    const I0 = S.im[v.kind]; if(I0 && I0.checking){ this.toast("Patiente : le professeur évalue tes variantes…"); return; }
+    const I0 = S.im[v.kind]; if(I0 && I0.checking){ this.toast("Patiente : le coach évalue tes variantes…"); return; }
     const g = new Chess(this.vxFen()), m = g.move({from:f, to:t, promotion:"q"}); if(!m) return;
     const D = this.depthGet(), I = S.im[v.kind];
     if(v.idx >= D * 2){ this.lvCard({tone:"warn", title:`Variante ${I.vi + 1} : ${D} coup${D > 1 ? "s" : ""}, c'est la profondeur choisie`, text:`Ta variante est déjà complète. Tu peux passer à la variante suivante (boutons à gauche), ou augmenter la profondeur dans la liste « profondeur » si tu veux calculer plus loin.`, btn:"J'ai compris"}); return; }
@@ -5336,10 +5347,10 @@ const Gd = {
     S.zone = null; S.cardMin = false;
     if(!P.length){ I.hideCard = true; S.coach = {tone:"ok", title:I.tries === 1 ? `Bravo ! Ton ${kind === "d" ? "DANGER" : "WIN"} est juste du premier coup.` : `Bravo, tout est juste maintenant ! (${I.tries} essais)`, text:`Note ${kind === "d" ? "DANGER" : "WIN"} : ${this.lvNote(I)} %${I.pen ? ` (1er essai ${I.score1} %, aides −${I.pen})` : " au premier essai"}. ${kind === "d" ? "Étape suivante : WIN, à toi de trouver ton coup." : "Étape suivante : choisis ton coup parmi tes variantes."}`, btn:"Continuer"}; this.render(); Play.render(); return; }
     if(fresh){ const T = this.closeTitle(P.length, I.lastE); I.lastE = P.length; I.hideCard = false;
-      S.coach = {tone:T.tone, title:`${kind === "d" ? "DANGER" : "WIN"} : ${I.score} % · ${T.title}`, text:`Le professeur a corrigé tes variantes${I.plan && I.plan.ok ? " et ton plan est juste ✓" : ""}. ${P.length} chose${P.length > 1 ? "s" : ""} à revoir. Clique « Voir la 1re correction » : l'échiquier revient au moment de l'erreur et tu cherches avec des indices.`, btn:"Voir la 1re correction", act:"lvcorr"}; }
+      S.coach = {tone:T.tone, title:`${kind === "d" ? "DANGER" : "WIN"} : ${I.score} % · ${T.title}`, text:`Le coach a corrigé tes variantes${I.plan && I.plan.ok ? " et ton plan est juste ✓" : ""}. ${P.length} chose${P.length > 1 ? "s" : ""} à revoir. Clique « Voir la 1re correction » : l'échiquier revient au moment de l'erreur et tu cherches avec des indices.`, btn:"Voir la 1re correction", act:"lvcorr"}; }
     this.render(); Play.render();
   },
-  /* Correction en 3 niveaux (même endroit) : 1) correction  2) indice  3) l'ordinateur montre la meilleure suite ; ensuite l'élève refait sa variante. */
+  /* Correction en 3 niveaux (même endroit) : 1) correction  2) indice  3) l'ordinateur montre la meilleure suite ; ensuite le joueur refait sa variante. */
   lvCorr(kind, force){
     const S = this.ls, I = S.im[kind], P = this.lvProblems(kind); if(!P.length) return this.lvReview(kind);
     const p = P[0]; S.hl = S.hl || {}; S.hlT = S.hlT || {}; S.penL = S.penL || {}; S.sol = null;
@@ -5426,7 +5437,7 @@ const Gd = {
     h += `<div class="vx-moves">${v.sans.length ? v.sans.map((sn, j) => { const ply = j + (wtm ? 0 : 1), no = startNo + Math.floor(ply / 2), white = ply % 2 === 0, r = review && v.res ? v.res[j] : null; return `${white ? `<span class="vx-no">${no}.</span>` : j === 0 ? `<span class="vx-no">${no}…</span>` : ""}<button data-a="vxgo" data-v="${j + 1}" class="${j + 1 === v.idx ? "on" : ""}">${sn}${r ? sym(r, j) : ""}</button>`; }).join(" ") : `<span class="cx-none">Commence par ton coup : déplace une pièce ${this.side() === "w" ? "blanche" : "noire"} sur l'échiquier.</span>`}</div>`;
     if(!review){
       h += `<div class="vx-ctl im"><button data-a="vxstep" data-v="-1" aria-label="Revenir d'un coup">◀</button><button data-a="vxstep" data-v="1" aria-label="Avancer d'un coup">▶</button><button data-a="imundo">↶ Annuler</button><button data-a="imclear">Effacer</button></div>`;
-      if(I.checking) h += `<div class="cx-alert ok-a"><span>Le professeur évalue tes variantes… ${I.prog || 0} %</span></div><div class="cx-prog"><i></i></div>`;
+      if(I.checking) h += `<div class="cx-alert ok-a"><span>Le coach évalue tes variantes… ${I.prog || 0} %</span></div><div class="cx-prog"><i></i></div>`;
       else { const left = I.vars.slice(0, 3).reduce((a, p, i) => a + (p.length && new Chess(this.lvEndFen(I, i)).game_over() ? 0 : Math.max(0, D - this.lvPairs(p.length))), 0);
         h += `<button class="cx-next" data-a="lvval" data-k="${kind}">${left ? `Valider (il manque ${left} coup${left > 1 ? "s" : ""})` : `Valider mon ${kind === "d" ? "DANGER" : "WIN"}`}</button>`; }
     } else {
@@ -5449,7 +5460,7 @@ const Gd = {
       if(S.lastCard && !S.coach) h += `<button class="cx-again" data-a="lvagain">↺ Revoir l'explication : ${esc(S.lastCard.title || "")}</button>`;
       h += `<div id="cxPlanBox" class="cx-pbox${S.planNeed === kind ? " need" : ""}"><p class="cx-h">${kind === "d" ? "1. Le plan de l'adversaire" : "1. Mon plan"}${S.planNeed === kind ? ` <span class="cx-need">← choisis ici</span>` : ""}</p>${this.lvPlanSel(kind, plan)}${this.lvPlanInfo(kind, plan)}</div>`;
       h += `<p class="cx-h">2. Mes 3 variantes · profondeur <select class="cx-sel sm" data-a="depth" aria-label="Profondeur de calcul">${Array.from({length:20}, (_, i) => `<option value="${i + 1}" ${D === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select> coup${D > 1 ? "s" : ""}</p>`;
-      h += `<p class="cx-none" style="margin:0">Déplace les pièces <b>des deux camps</b> : ton coup (WIN), puis sa réponse (DANGER), et ainsi de suite. 1 coup = un coup blanc + un coup noir. Tes variantes peuvent commencer par le même coup si la suite est différente. <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b>. Le professeur corrige quand tu cliques « Valider ».</p>`;
+      h += `<p class="cx-none" style="margin:0">Déplace les pièces <b>des deux camps</b> : ton coup (WIN), puis sa réponse (DANGER), et ainsi de suite. 1 coup = un coup blanc + un coup noir. Tes variantes peuvent commencer par le même coup si la suite est différente. <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b>. Le coach corrige quand tu cliques « Valider ».</p>`;
       if(tm !== null) h += `<div class="cx-turn ${tm ? "w" : "d"}">${tm ? `À toi (${col}) de jouer dans ta variante` : `À l'adversaire (${ocol}) de jouer dans ta variante`}</div>`;
     } else {
       const sc1 = I.score1, sc = I.score, pl = I.plan || {}, P = kind === "d" ? DP[pl.id] : WP[pl.id];
@@ -5469,7 +5480,7 @@ const Gd = {
     }
     return h + this.lvVarsHtml(kind) + (I.ansDone || I.checking ? "" : this.ansBtn(kind));
   },
-  /* ---------- correction du scan de l'élève ---------- */
+  /* ---------- correction du scan du joueur ---------- */
   checkScan(force){
     const S = this.ls; if(!S) return;
     if(!this.res || this.res.fen !== S.fen){ this.waitScan = true; this.run(); return; }
@@ -5490,7 +5501,7 @@ const Gd = {
     }
     const crit = R.axes.map(x => ({k:x.k, t:x.t, me:S.crit[x.k], ok:S.crit[x.k] === x.v, v:x.v}));
     let scanP = Math.round(tot / 3), critP = Math.round(crit.filter(x => x.ok).length / 5 * 100);
-    /* le professeur : pas de réponse directe, des indices jusqu'à ce que l'élève trouve */
+    /* le coach : pas de réponse directe, des indices jusqu'à ce que le joueur trouve */
     const probs = this.scanProblems(det, truth, crit);
     S.tries = (S.tries || 0) + 1; if(S.tries === 1) S.first = {scan:scanP, crit:critP}; if(!S.coachAns && !S.first0) S.first0 = {scan:scanP, crit:critP};
     /* même règle que DANGER et WIN : 1re erreur = correction détaillée, 2e erreur = indice, 3e erreur = la solution */
@@ -5513,7 +5524,7 @@ const Gd = {
     if(this.on && lr && Play.ply === n && Play.hist[lr.i]){ const sq = Play.hist[lr.i].to, pc = Play.g.get(sq); if(pc && pc.color === Play.hist[lr.i].color){ const C = CLS[lr.c]; out.badge = {sq, c:C.c, s:QSYM[lr.c]}; } }
     if(!this.on || !this.myTurn()) return out;
     const marks = {}, arrows = [];
-    /* Apprentissage : le scan de l'élève */
+    /* Apprentissage : le scan du joueur */
     if(this.learn && this.ls && (this.ls.step === "scan" || this.ls.step === "scanres")){
       const S = this.ls, col = {myDanger:"#C8463A", targets:"#15781B", loose:"#9B3BC8"};
       if(!S.done){ (S.zone || []).forEach(q => marks[q] = {c:"#F5C542", k:"dash"}); Object.entries(S.marks).forEach(([k, L]) => L.forEach(q => marks[q] = {c:col[k]})); if(S.tsel) marks[S.tsel] = {c:"#15781B", k:"dash"}; }
@@ -5695,7 +5706,7 @@ const Gd = {
     const ev = (cp, mt) => mt !== null && mt !== undefined ? (mt > 0 ? "M" + mt : "−M" + (-mt)) : (cp > 0 ? "+" : cp < 0 ? "−" : "") + Math.abs(cp / 100).toFixed(1).replace(".", ",");
     const neg = (cp, mt) => (mt !== null && mt !== undefined) ? mt < 0 : cp < -30;
     let h = `<div class="cx-head"><div><b>${this.learn ? "Apprentissage" : "Coach"}</b><small>Coup ${this.myMoveNo()} · ${this.hu() ? "trait aux " : ""}${this.side() === "w" ? "Blancs" : "Noirs"}</small></div>
-      ${this.learn ? `<span class="cx-chip">Mode élève</span>` : `<label class="cx-switch" title="Le coach analyse tout seul à chaque coup"><input type="checkbox" data-a="auto" ${this.auto ? "checked" : ""}><span></span>Auto</label>`}</div>`;
+      ${this.learn ? `<span class="cx-chip">Mode joueur</span>` : `<label class="cx-switch" title="Le coach analyse tout seul à chaque coup"><input type="checkbox" data-a="auto" ${this.auto ? "checked" : ""}><span></span>Auto</label>`}</div>`;
     /* ouverture */
     const opName = opFr(this.fixed ? this.fixed.label : this.opening ? this.opening.label : "");
     const outW = this.leftTheory % 2 === 1, outWho = this.hu() ? (outW ? "Les Blancs sont sortis" : "Les Noirs sont sortis") : (outW === (Play.me === "w")) ? "Tu es sorti" : "L'adversaire est sorti";
@@ -5772,7 +5783,7 @@ const Gd = {
     h += `<p class="cx-h">WIN · mes 5 meilleures variantes</p><p class="cx-none" style="margin:0">Clique sur une variante : tes 5 meilleurs coups (en gras) s'affichent en flèches vertes numérotées.</p>` + R.vW.map((V, i) => varRow("w", V, i)).join("");
     return h;
   },
-  /* ---- onglet « Mon coup candidat » : l'élève montre ses idées, le logiciel corrige ---- */
+  /* ---- onglet « Mon coup candidat » : le joueur montre ses idées, le logiciel corrige ---- */
   candHtml(R, ev, neg){
     const c = this.cand || {list:[]};
     let h = `<div class="cx-grp"><div class="hd"><i style="background:#2E78C9"></i>${PHASE_NAME[R.ph]} · plan : ${R.plan.t}</div><span>${R.plan.x}</span></div>`;
@@ -5795,9 +5806,9 @@ const Gd = {
     }
     return h;
   },
-  /* ---- Réponse du coach : l'élève est bloqué, le coach donne la réponse expliquée ---- */
-  ansBtn(k){ const on = coachAnsOn();
-    return `<button class="cx-ansbtn" data-a="coachans" data-k="${k}" ${on ? "" : `disabled title="Le professeur a désactivé ce bouton"`}><b>${on ? "🧑‍🏫 Je suis bloqué : le coach me donne la réponse" : "🔒 Réponse du coach désactivée par le professeur"}</b><small>${on ? "Seulement si tu ne trouves vraiment pas · coûte 20 points" : "Essaie encore : relis les indices du coach"}</small></button>`; },
+  /* ---- Réponse du coach : le joueur est bloqué, le coach donne la réponse expliquée ---- */
+  ansBtn(k){ const on = coachAnsOn(k);
+    return `<button class="cx-ansbtn" data-a="coachans" data-k="${k}" ${on ? "" : `disabled title="Le coach a désactivé ce bouton"`}><b>${on ? "🧑‍🏫 Je suis bloqué : le coach me donne la réponse" : "🔒 Réponse du coach désactivée par le coach"}</b><small>${on ? "Seulement si tu ne trouves vraiment pas · coûte 20 points" : "Essaie encore : relis les indices du coach"}</small></button>`; },
   evWords(cp, mate){ if(mate !== null && mate !== undefined) return mate > 0 ? "tu peux faire échec et mat" : "attention : l'adversaire a un mat"; const c = cp || 0;
     return c > 300 ? "tu gagnes (gros avantage pour toi)" : c > 120 ? "tu es nettement mieux" : c > 40 ? "tu es un peu mieux" : c >= -40 ? "position équilibrée" : c >= -120 ? "l'adversaire est un peu mieux" : c >= -300 ? "l'adversaire est nettement mieux" : "l'adversaire gagne"; },
   why(fen, u){ return (this.reasonText(fen, u) || "").replace(/^(WIN|DANGER) · [^:]*: /, ""); },
@@ -5815,7 +5826,7 @@ const Gd = {
     return `<div class="cx-ans"><p class="ans-t">🧑‍🏫 La réponse du coach · ${A.title}</p>${A.html}<button class="cx-next" data-a="ansok">${A.btn}</button></div>`; },
   ansLine(i){ const S = this.ls, A = S && S.ans; if(!A || !A.lines || !A.lines[i]) return; A.sel = i; S.sol = {fen:A.start, pv:(A.lines[i].full || A.lines[i].pv).slice(0, 6)}; A.html = A.build(); this.render(); Play.render(); },
   coachAnswer(k){
-    const S = this.ls, R = this.res; if(!S || !coachAnsOn()) return;
+    const S = this.ls, R = this.res; if(!S || !coachAnsOn(k)) return;
     if(!R || R.fen !== S.fen){ this.waitAns = k; this.render(); this.run(); return; }
     this.waitAns = null; S.coach = null; S.zone = null; S.sol = null; S.cardMin = false;
     Track.ev("Apprentissage", `Réponse du coach demandée (${k === "scan" ? "Scan" : k === "d" ? "DANGER" : k === "w" ? "WIN" : "Confirmer"})`, "aide");
@@ -5909,7 +5920,7 @@ const Gd = {
       h += this.lvStepHtml("w", R);
     } else if(S.step === "confirm"){
       const L = this.lvConfList();
-      h += `<p class="cx-h">4. Quel coup je joue ?</p><p class="cx-none" style="margin:0">Choisis un des premiers coups de tes variantes WIN, <b>d'après ta propre évaluation</b>. Le professeur ne donne pas d'indice ici : c'est ta décision. Tu auras l'évaluation de l'ordinateur après avoir joué.</p>`;
+      h += `<p class="cx-h">4. Quel coup je joue ?</p><p class="cx-none" style="margin:0">Choisis un des premiers coups de tes variantes WIN, <b>d'après ta propre évaluation</b>. Le coach ne donne pas d'indice ici : c'est ta décision. Tu auras l'évaluation de l'ordinateur après avoir joué.</p>`;
       h += `<div class="cx-confs">${L.map(x => `<button data-a="conf" data-u="${x.u}" aria-pressed="${S.pickConf === x.u}"><b>${x.san}</b><small>variante ${x.vi + 1} : ${esc(x.line.slice(1, 5).join(" "))}…</small></button>`).join("")}</div>`;
       h += `<button class="cx-next" data-a="lvconf" ${S.pickConf ? "" : "disabled"}>Je joue ce coup</button>`;
       if(!S.confAns) h += this.ansBtn("confirm");
@@ -5926,7 +5937,7 @@ const Gd = {
   }
 };
 
-/* ---------- Apprentissage : sauvegarde des séances, rapport, e-mail au professeur ---------- */
+/* ---------- Apprentissage : sauvegarde des séances, rapport, e-mail au coach ---------- */
 const LearnRep = {
   email(){ return (Acc.data && Acc.data.profEmail) || ""; },
   setEmail(v){ Acc.data.profEmail = (v || "").trim(); Acc.save(); },
@@ -5967,7 +5978,7 @@ const LearnRep = {
     if(fsPending(to) && !manual){ s.sent = "act"; Acc.save(); return s.sent; }
     s.tries = (s.tries || 0) + 1;
     try{
-      const r = await fsPost(to, ({_subject:`Échiquier Junior · rapport de ${u.name} (${new Date(s.date).toLocaleDateString("fr-FR")})`, _template:"box", _captcha:"false", Eleve:u.name, Scan:s.scan + " %", Criteres:s.crit + " %", Danger:(s.danger === null || s.danger === undefined ? "–" : s.danger + " %"), Win:(s.win === null || s.win === undefined ? (s.cand === null ? "–" : s.cand + " %") : s.win + " %"), Coup_joue:(s.choice === null || s.choice === undefined ? "–" : s.choice + " %"), Evaluation_globale:(s.glob === null || s.glob === undefined ? "–" : s.glob + " %"), Qualite:(s.qual === null ? "–" : s.qual + " %"), Rapport:this.report(u, s)}));
+      const r = await fsPost(to, ({_subject:`Échiquier Junior · rapport de ${u.name} (${new Date(s.date).toLocaleDateString("fr-FR")})`, _template:"box", _captcha:"false", Joueur:u.name, Scan:s.scan + " %", Criteres:s.crit + " %", Danger:(s.danger === null || s.danger === undefined ? "–" : s.danger + " %"), Win:(s.win === null || s.win === undefined ? (s.cand === null ? "–" : s.cand + " %") : s.win + " %"), Coup_joue:(s.choice === null || s.choice === undefined ? "–" : s.choice + " %"), Evaluation_globale:(s.glob === null || s.glob === undefined ? "–" : s.glob + " %"), Qualite:(s.qual === null ? "–" : s.qual + " %"), Rapport:this.report(u, s)}));
       s.sent = r.ok ? "ok" : r.act ? "act" : "err";
     }catch(e){ s.sent = "err"; }
     Acc.save(); return s.sent;
@@ -5983,11 +5994,11 @@ const LearnRep = {
     const a = L[0];
     h += `<div class="tiles">${[["Évaluation globale", "glob", "#1B1F27"], ["Scan", "scan", "#9B3BC8"], ["Critères", "crit", "#2E78C9"], ["WIN", "cand", "#E68F00"], ["DANGER", "danger", "#C8463A"], ["Coup joué", "choice", "#2563EB"], ["Qualité des coups", "qual", "#15781B"]].filter(([, k]) => k !== "glob" && k !== "choice" || a[k] !== undefined).map(([t, k, c]) => `<div class="tile" style="background:var(--surface-2);border-radius:8px"><b>${pct(a[k])}</b><span>${t} (dernière séance)</span>${bar(k, c)}</div>`).join("")}</div>`;
     h += `<p class="small-note">Évolution sur les ${last.length} dernières séances (une barre = une séance).</p>`;
-    h += `<div class="lr-list">${L.slice(0, 12).map((s, i) => `<details><summary><b>${new Date(s.date).toLocaleDateString("fr-FR")}</b> · niveau ${s.lvl} · ${s.res} · scan ${pct(s.scan)} · DANGER ${pct(s.danger)} · WIN ${pct(s.cand)} <span class="lr-sent ${s.sent === "ok" ? "ok" : ""}">${s.demo ? "exemple" : s.sent === "ok" ? "envoyé au prof" : s.sent === "noaddr" ? "pas d'adresse e-mail" : s.sent === "act" ? "en attente : activer l'adresse (e-mail FormSubmit)" : "pas encore envoyé"}</span></summary><pre>${esc(this.report(u, s))}</pre>${teacher ? `<button class="btn ghost small" data-lr-send="${u.id}|${s.id}">Envoyer par e-mail</button> <a class="btn ghost small" href="mailto:${encodeURIComponent(this.email())}?subject=${encodeURIComponent("Rapport de " + u.name)}&body=${encodeURIComponent(this.report(u, s))}">Ouvrir dans ma messagerie</a>` : ""}</details>`).join("")}</div></div>`;
+    h += `<div class="lr-list">${L.slice(0, 12).map((s, i) => `<details><summary><b>${new Date(s.date).toLocaleDateString("fr-FR")}</b> · niveau ${s.lvl} · ${s.res} · scan ${pct(s.scan)} · DANGER ${pct(s.danger)} · WIN ${pct(s.cand)} <span class="lr-sent ${s.sent === "ok" ? "ok" : ""}">${s.demo ? "exemple" : s.sent === "ok" ? "envoyé au coach" : s.sent === "noaddr" ? "pas d'adresse e-mail" : s.sent === "act" ? "en attente : activer l'adresse (e-mail FormSubmit)" : "pas encore envoyé"}</span></summary><pre>${esc(this.report(u, s))}</pre>${teacher ? `<button class="btn ghost small" data-lr-send="${u.id}|${s.id}">Envoyer par e-mail</button> <a class="btn ghost small" href="mailto:${encodeURIComponent(this.email())}?subject=${encodeURIComponent("Rapport de " + u.name)}&body=${encodeURIComponent(this.report(u, s))}">Ouvrir dans ma messagerie</a>` : ""}</details>`).join("")}</div></div>`;
     return h;
   }
 };
-document.addEventListener("click", async e => { const b = e.target.closest("[data-lr-send]"); if(!b) return; const [uid, sid] = b.dataset.lrSend.split("|"), u = Acc.data.users[uid], s = u && (u.learn || []).find(x => x.id === sid); if(!s) return; b.textContent = "Envoi…"; const r = await LearnRep.send(u, s, true); b.textContent = r === "ok" ? "Envoyé ✓" : r === "noaddr" ? "Ajoute d'abord l'adresse du prof" : r === "act" ? "Active d'abord l'adresse (e-mail FormSubmit)" : "Échec : réessaie plus tard"; });
+document.addEventListener("click", async e => { const b = e.target.closest("[data-lr-send]"); if(!b) return; const [uid, sid] = b.dataset.lrSend.split("|"), u = Acc.data.users[uid], s = u && (u.learn || []).find(x => x.id === sid); if(!s) return; b.textContent = "Envoi…"; const r = await LearnRep.send(u, s, true); b.textContent = r === "ok" ? "Envoyé ✓" : r === "noaddr" ? "Ajoute d'abord l'adresse du coach" : r === "act" ? "Active d'abord l'adresse (e-mail FormSubmit)" : "Échec : réessaie plus tard"; });
 
 
 function methodAgg(u){
@@ -6339,7 +6350,7 @@ const Rapport = {
     const load = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
     return (window.jspdf ? Promise.resolve() : load("jspdf.umd.min.js")).then(() => window.jspdf.jsPDF.API.autoTable ? null : load("jspdf.plugin.autotable.min.js")).then(() => window.jspdf.jsPDF); },
   txt(t){ return String(t === undefined || t === null ? "" : t).replace(/[✓✔]/g, "OK").replace(/[✗✕]/g, "X").replace(/≈/g, "~").replace(/…/g, "...").replace(/[’‘]/g, "'").replace(/[«»]/g, '"').replace(/→/g, "->").replace(/œ/g, "oe").replace(/Œ/g, "OE").replace(/[^\x00-\xFF]/g, ""); },
-  fname(S, u){ const d = new Date(S.start), z = n => String(n).padStart(2, "0"); return `Bilan_${(u.name || "eleve").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_")}_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}.pdf`; },
+  fname(S, u){ const d = new Date(S.start), z = n => String(n).padStart(2, "0"); return `Bilan_${(u.name || "joueur").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_")}_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}.pdf`; },
   async pdf(S, u){
     const J = await this.pdfLib(), doc = new J({unit:"mm", format:"a4"}), T = t => this.txt(t), sum = S.sum || Acmp.summary(S), W = 210;
     doc.setFillColor(21, 120, 27); doc.rect(0, 0, W, 26, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text(T("Échiquier Junior · Bilan d'accompagnement"), 12, 13);
@@ -6377,7 +6388,7 @@ const Rapport = {
       try{ const doc = await this.pdf(S, u), b64 = doc.output("datauristring").split(",")[1];
         await fetch(c.gateway, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({to:to.join(","), subject, body, pdfBase64:b64, filename:this.fname(S, u), senderName:c.sender || "Échiquier Junior"})});
         S.mailed = new Date().toISOString(); save(); return {ok:true, msg:`E-mail avec le PDF envoyé à ${to.join(", ")}.`}; }catch(e){ /* on passe au secours */ } }
-    let ok = 0, act = []; for(const a of to){ if(fsPending(a) && !manual){ act.push(a); continue; } const r = await fsPost(a, {_subject:subject, _captcha:"false", _template:"box", Eleve:u.name, Bilan:body}); if(r.ok) ok++; else if(r.act) act.push(a); }
+    let ok = 0, act = []; for(const a of to){ if(fsPending(a) && !manual){ act.push(a); continue; } const r = await fsPost(a, {_subject:subject, _captcha:"false", _template:"box", Joueur:u.name, Bilan:body}); if(r.ok) ok++; else if(r.act) act.push(a); }
     if(act.length && !ok) return {ok:false, msg:`L'adresse ${act.join(", ")} n'est pas encore activée : ouvrez l'e-mail « FormSubmit » et cliquez une seule fois sur « Activate Form », puis faites « Tester l'envoi d'un e-mail » dans Paramétrage. Le PDF est téléchargé sur cet ordinateur.`};
     if(ok){ S.mailed = new Date().toISOString(); save(); return {ok:true, msg:`Bilan envoyé par e-mail à ${to.join(", ")} (le PDF est téléchargé sur cet ordinateur).`}; }
     return {ok:false, msg:"L'e-mail n'a pas pu partir (pas de connexion Internet ?). Le PDF est téléchargé : vous pouvez l'envoyer vous-même."};
@@ -6393,7 +6404,7 @@ const Suivi = {
   tab:"seance", sel:null, det:null,
   enter(){ if(isT() && ["seance"].includes(this.tab)) this.tab = "eleves"; this.render(); },
   renderSoon(){ clearTimeout(this._r); this._r = setTimeout(() => this.render(), 400); },
-  tabs(){ return isT() ? [["eleves", "Élèves et séances"], ["planning", "Planning"], ["param", "Paramétrage"]] : [["seance", "Séance"], ["histo", "Historique"]]; },
+  tabs(){ return isT() ? [["eleves", "Joueurs et séances"], ["planning", "Planning"], ["param", "Paramétrage"]] : [["seance", "Séance"], ["histo", "Historique"]]; },
   render(){
     if(!P) return; const T = this.tabs(); if(!T.some(x => x[0] === this.tab)) this.tab = T[0][0];
     let h = `<div class="sv-head"><div><span class="mk-tag">Accompagnement</span><h2 style="margin-top:6px">${isT() ? "Suivi" : "Séance d'accompagnement"}</h2></div><div class="seg" style="grid-template-columns:repeat(${T.length},auto)">${T.map(([k, t]) => `<button data-sv="tab" data-v="${k}" aria-pressed="${this.tab === k}">${t}</button>`).join("")}</div></div>`;
@@ -6411,8 +6422,8 @@ const Suivi = {
   seanceHtml(){
     const S = Acmp.cur();
     if(!S){ const pl = Plan.today(P), back = this.back ? ` pour ouvrir « ${esc(this.back)} »` : "";
-      return `<div class="sv-start"><div class="big">♟</div><h3>Bonjour ${esc(P.name)}, prêt pour la séance ?</h3><p>Démarre l'accompagnement${back} : le chronomètre se lance et tout ce que tu fais est enregistré (coups, exercices, parties). À la fin, ton bilan part en PDF à ton professeur.</p>
-        ${pl ? `<div class="sv-plan"><p class="cx-h" style="margin:0">🗓 Planning du jour préparé par ton professeur : « ${esc(pl.name)} »</p>${this.planSteps({steps:pl.steps.map(x => Object.assign({state:"todo"}, x)), i:-1}, false)}<button class="btn primary" data-sv="start" data-v="${pl.id}">▶ Début de l'accompagnement avec le planning</button></div>` : ""}
+      return `<div class="sv-start"><div class="big">♟</div><h3>Bonjour ${esc(P.name)}, prêt pour la séance ?</h3><p>Démarre l'accompagnement${back} : le chronomètre se lance et tout ce que tu fais est enregistré (coups, exercices, parties). À la fin, ton bilan part en PDF à ton coach.</p>
+        ${pl ? `<div class="sv-plan"><p class="cx-h" style="margin:0">🗓 Planning du jour préparé par ton coach : « ${esc(pl.name)} »</p>${this.planSteps({steps:pl.steps.map(x => Object.assign({state:"todo"}, x)), i:-1}, false)}<button class="btn primary" data-sv="start" data-v="${pl.id}">▶ Début de l'accompagnement avec le planning</button></div>` : ""}
         <button class="btn ${pl ? "ghost" : "primary"}" data-sv="start">▶ Début de l'accompagnement${pl ? " (séance libre)" : ""}</button></div>` + (P.sess && P.sess.length ? `<p class="small-note" style="text-align:center">Dernière séance : ${new Date(P.sess[P.sess.length - 1].start).toLocaleString("fr-FR")}. Voir l'onglet « Historique ».</p>` : ""); }
     const s = Acmp.summary(S);
     return `<div class="sv-live"><span class="dot"></span>Accompagnement en cours · ${esc(P.name)} · début ${fmtHM(S.start).slice(0, 5)}</div>${this.kpis(s)}
@@ -6431,14 +6442,14 @@ const Suivi = {
   },
   elevesHtml(){
     const S = Acc.list("student");
-    let h = `<p class="small-note" style="margin:0">Chaque élève a son historique : toutes ses séances, avec le détail et le journal. Cliquez sur un élève.</p><div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Élève</th><th>Séances</th><th>Dernière séance</th><th>Score moyen</th><th>En cours</th><th></th></tr></thead><tbody>${S.map(u => { const L = (u.sess || []).filter(s => s.end), sc = L.length ? Math.round(L.reduce((a, s) => a + (s.sum || Acmp.summary(s)).score, 0) / L.length) : null, cur = u.sessCur ? "● oui" : "–";
+    let h = `<p class="small-note" style="margin:0">Chaque joueur a son historique : toutes ses séances, avec le détail et le journal. Cliquez sur un joueur.</p><div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Joueur</th><th>Séances</th><th>Dernière séance</th><th>Score moyen</th><th>En cours</th><th></th></tr></thead><tbody>${S.map(u => { const L = (u.sess || []).filter(s => s.end), sc = L.length ? Math.round(L.reduce((a, s) => a + (s.sum || Acmp.summary(s)).score, 0) / L.length) : null, cur = u.sessCur ? "● oui" : "–";
       return `<tr class="${this.sel === u.id ? "sel" : ""}"><td><b>${esc(u.name)}</b></td><td>${L.length}</td><td>${L.length ? new Date(L[L.length - 1].start).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"}) : "–"}</td><td>${sc !== null ? sc + " %" : "–"}</td><td>${cur}</td><td><button class="btn ghost small" data-sv="seluser" data-v="${u.id}">Voir</button></td></tr>`; }).join("")}</tbody></table></div>`;
     if(this.sel){ const u = Acc.data.users[this.sel]; if(u) h += `<div class="sv-sec"><p class="cx-h">Historique de ${esc(u.name)}</p>${this.histoHtml(u)}</div>`; }
     return h;
   },
   planHtml(){
     const L = Plan.all(), E = this.pe;
-    let h = `<p class="small-note" style="margin:0">Préparez le planning du jour : l'élève clique sur « Début de l'accompagnement » et les activités s'enchaînent toutes seules. Le rapport final dit ce qui a été fait.</p>`;
+    let h = `<p class="small-note" style="margin:0">Préparez le planning du jour : le joueur clique sur « Début de l'accompagnement » et les activités s'enchaînent toutes seules. Le rapport final dit ce qui a été fait.</p>`;
     if(!E){ h += L.length ? `<div class="sv-plans">${L.map(p => `<div class="sv-pcard"><div class="grow"><b>${esc(p.name)}</b><small>${p.steps.length} activité${p.steps.length > 1 ? "s" : ""} · pour ${p.assign === "all" ? "toute la classe" : (p.assign || []).map(id => (Acc.data.users[id] || {}).name).filter(Boolean).join(", ") || "personne"}</small>${this.planSteps({steps:p.steps.map(x => Object.assign({state:"todo"}, x)), i:-1}, false)}</div><div class="fn-setb"><button class="btn ghost small" data-sv="pedit" data-v="${p.id}">Modifier</button><button class="btn ghost small" data-sv="pdel" data-v="${p.id}">Supprimer</button></div></div>`).join("")}</div>` : `<div class="empty-state">Aucun planning pour l'instant.</div>`;
       return h + `<button class="btn primary" data-sv="pnew">+ Nouveau planning</button>`; }
     const opt = (v, cur, t) => `<option value="${esc(v)}" ${String(cur) === String(v) ? "selected" : ""}>${esc(t)}</option>`;
@@ -6463,12 +6474,12 @@ const Suivi = {
   paramHtml(){
     const c = AcmpCfg.get(), rec = AcmpCfg.recipients();
     return `<div class="sv-sec"><p class="cx-h">👤 Séance</p>
-      <label class="chk"><input type="checkbox" id="pfForce" ${c.force ? "checked" : ""}> L'élève doit démarrer l'accompagnement avant d'utiliser le logiciel (tout est suivi)</label>
+      <label class="chk"><input type="checkbox" id="pfForce" ${c.force ? "checked" : ""}> Le joueur doit démarrer l'accompagnement avant d'utiliser le logiciel (tout est suivi)</label>
       <label class="sv-lab">Fin automatique après <input type="number" id="pfIdle" min="0" max="240" value="${c.idle}" style="width:70px"> minutes sans activité (0 = jamais)</label></div>
       <div class="sv-sec"><p class="cx-h">📧 Rapport de fin de séance</p>
       <label class="chk"><input type="checkbox" id="pfPdf" ${c.pdf ? "checked" : ""}> Télécharger le PDF du bilan à la fin de la séance</label>
       <label class="chk"><input type="checkbox" id="pfAuto" ${c.auto ? "checked" : ""}> Envoyer le bilan par e-mail automatiquement à la fin de la séance</label>
-      <label class="sv-lab">E-mail du professeur (coach) <input type="email" id="pfProf" value="${esc(LearnRep.email())}" placeholder="prof@exemple.com"></label>
+      <label class="sv-lab">E-mail du coach (coach) <input type="email" id="pfProf" value="${esc(LearnRep.email())}" placeholder="prof@exemple.com"></label>
       <label class="sv-lab">Autres destinataires (parents…), séparés par des virgules <input type="text" id="pfTo" value="${esc(c.to || "")}" placeholder="parent1@exemple.com, parent2@exemple.com"></label>
       <label class="sv-lab">Nom de l'expéditeur <input type="text" id="pfSender" value="${esc(c.sender || "")}"></label>
       <p class="small-note" style="margin:0">Destinataires actuels : ${rec.length ? rec.map(esc).join(", ") : "aucun"}.</p></div>
