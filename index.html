@@ -444,6 +444,14 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 #cxCoach .cc-leg span{display:inline-flex;align-items:center;gap:5px}
 #cxCoach .cc-leg b{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:5px;font-size:11px}
 #cxCoach .lg-r{color:#fff;background:#D93025}#cxCoach .lg-g{color:#fff;background:#15781B}#cxCoach .lg-y{background:transparent;border:2px solid #F5C542}
+.mode-ask{position:fixed;inset:0;z-index:200;background:rgba(10,12,16,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.ma-card{background:var(--surface,#fff);border-radius:14px;padding:18px;width:min(460px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.ma-card h3{margin:0 0 4px;font-size:17px}
+.ma-b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;cursor:pointer}
+.ma-b b{font-size:15px}.ma-b small{color:var(--muted);font-size:12.5px}.ma-b:hover{border-color:var(--accent,#3F8F2A)}
+.ma-b.learn{border-color:#3F8F2A;background:#F1F8EC}
+.ma-x{align-self:flex-end;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:4px 6px}
+#sMode.one{grid-template-columns:1fr}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -682,6 +690,28 @@ main{max-width:1320px;margin:18px auto 0}
 .lesson .eco{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .study{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
 .study .bwrap{max-width:min(600px,calc(100vh - 110px));margin:0 auto;width:100%}
+/* l'échiquier reste à sa place (au milieu de l'écran) quand on fait défiler le panneau */
+@media (min-width:861px){.study > .bwrap{position:sticky;top:72px;align-self:start}}
+/* Révision PGN : panneau en 2 colonnes (contenu | lignes à travailler) */
+@media (min-width:1100px){#v-repertoire .study{grid-template-columns:minmax(0,1fr) min(660px,48vw)}
+  .panel.rp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  /* tout tient dans un écran : chaque colonne défile à l'intérieur, l'échiquier ne bouge pas */
+  #v-repertoire .panel.rp2{height:calc(100vh - 150px);min-height:500px;overflow:hidden;padding:14px;box-sizing:border-box}
+  .rp2 .rp-colA{height:100%;overflow-y:auto;gap:10px;padding-right:6px;box-sizing:border-box}
+  .rp2 .rp-colA h2{font-size:19px;line-height:1.25;margin:0}
+  .rp2 .rp-colB{height:100%;min-height:0;display:flex;flex-direction:column}
+  .rp2 .rp-ser{display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box}
+  .rp2 .rp-ser .rp-lines{flex:1 1 auto;max-height:none;min-height:90px}
+  .rp2 .rp-selbar{margin:4px 0 6px}
+  .rp2 .rp-opts{margin-top:6px;gap:4px}
+  .rp2 .rp-ser .btnrow{margin-top:6px}
+  .rp2 .rp-colA > *,.rp2 .rp-ser > :not(.rp-lines){flex-shrink:0}
+  .rp2 .rp-selbar .btn{padding:4px 9px;font-size:12.5px}
+  .rp2 .rp-opts{flex-direction:row;flex-wrap:wrap;column-gap:14px;row-gap:4px;font-size:12.5px}
+  .rp2 .rp-opts label.chk{flex-wrap:nowrap;align-items:flex-start}
+  .rp2 .rp-ser .btnrow .btn{padding:8px 10px;font-size:13px}}
+.rp-colA{display:flex;flex-direction:column;gap:14px;min-width:0}.rp-colB{min-width:0}
+.rp-serh{margin:0 0 4px;font-weight:800;font-size:14px;color:var(--fg)}.rp-serh small{font-weight:600;color:var(--muted)}
 .panel{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .panel h2{font-family:var(--display);font-weight:600;font-size:24px}
 .back{border:1.5px solid var(--line);background:var(--surface);color:var(--link);cursor:pointer;padding:6px 12px;border-radius:8px;font-weight:700;font-size:13px;text-align:left;font-family:inherit}.back:hover{border-color:var(--link)}
@@ -1168,7 +1198,8 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
   <div class="study">
     <div class="bwrap"><div id="rpBoard"></div>
       <div class="rvnav"><button class="btn ghost" id="rpFirst" aria-label="Début">⏮</button><button class="btn ghost" id="rpPrev" aria-label="Coup précédent">◀</button><button class="btn ghost" id="rpNext" aria-label="Coup suivant">▶</button><button class="btn ghost" id="rpLast" aria-label="Fin de la ligne">⏭</button></div></div>
-    <aside class="card panel">
+    <aside class="card panel rp2">
+      <div class="rp-colA">
       <button class="back" id="rpBack">← Retour</button>
       <div><p class="label" id="rpSub"></p><h2 id="rpTitle"></h2></div>
       <div class="seg" style="grid-template-columns:1fr 1fr 1fr" id="rpSide"><button data-v="w" id="rps-w">Blancs</button><button data-v="b" id="rps-b">Noirs</button><button data-v="both" id="rps-both">Les deux</button></div>
@@ -1176,14 +1207,6 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <div class="seg" style="grid-template-columns:1fr 1fr" id="rpMode"><button data-v="rev" id="rpm-rev">1. Réviser</button><button data-v="train" id="rpm-train">2. M'entraîner</button></div>
       <div><p class="label">Lignes travaillées</p><div class="bar"><i id="rpBar" style="width:0"></i></div><p class="small-note" id="rpProg"></p></div>
       <div class="rp-kpi" id="rpKpi" hidden></div>
-      <details class="rp-ser" id="rpSer"><summary>Mes lignes à travailler (<span id="rpSelN">0</span> cochées)</summary>
-        <div class="rp-selbar"><button class="btn ghost small" id="rpAll">Tout</button><button class="btn ghost small" id="rpNone">Aucun</button><button class="btn ghost small" id="rpErrSel">Seulement celles à revoir</button></div>
-        <div class="rp-lines" id="rpLines"></div>
-        <div class="rp-opts"><label>Vitesse de lecture <span class="seg mini" id="rpSpeed"><button data-v="2200">Lent</button><button data-v="1300">Normal</button><button data-v="600">Rapide</button></span></label>
-          <label>Répétitions <select id="rpReps"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></label>
-          <label class="chk"><input type="checkbox" id="rpChain" checked> Enchaîner automatiquement les lignes cochées</label></div>
-        <div class="btnrow"><button class="btn ghost" id="rpSerRev">▶ Lire les lignes cochées</button><button class="btn primary" id="rpSerTrain">🎯 M'entraîner sur les lignes cochées</button></div>
-      </details>
       <div class="status" id="rpStatus" style="border:0;padding:0;min-height:0"></div>
       <div id="rpVar" class="label" style="margin:0"></div>
       <div class="rp-path" id="rpPath"></div>
@@ -1195,6 +1218,17 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <div class="btnrow" id="rpTrainBtns" hidden><button class="btn ghost" id="rpRetry">Recommencer la ligne</button><button class="btn primary" id="rpNextLine">Ligne suivante</button></div>
       <div id="rpRework"></div>
       <button class="btn ghost" id="rpPlayOn">Continuer la partie contre l'ordinateur à partir d'ici</button>
+      </div>
+      <div class="rp-colB">
+      <div class="rp-ser" id="rpSer"><p class="rp-serh">Mes lignes à travailler <small>· <span id="rpSelN">0</span> cochée(s)</small></p>
+        <div class="rp-selbar"><button class="btn ghost small" id="rpAll">Tout</button><button class="btn ghost small" id="rpNone">Aucun</button><button class="btn ghost small" id="rpErrSel">Seulement celles à revoir</button></div>
+        <div class="rp-lines" id="rpLines"></div>
+        <div class="rp-opts"><label>Vitesse de lecture <span class="seg mini" id="rpSpeed"><button data-v="2200">Lent</button><button data-v="1300">Normal</button><button data-v="600">Rapide</button></span></label>
+          <label>Répétitions <select id="rpReps"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></label>
+          <label class="chk"><input type="checkbox" id="rpChain" checked> Enchaîner automatiquement les lignes cochées</label></div>
+        <div class="btnrow"><button class="btn ghost" id="rpSerRev">▶ Lire les lignes cochées</button><button class="btn primary" id="rpSerTrain">🎯 M'entraîner sur les lignes cochées</button></div>
+      </div>
+      </div>
     </aside>
   </div>
 </section>
@@ -1968,7 +2002,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-21e";
+const APP_V = "2026-12-21g";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -2409,7 +2443,7 @@ const FinStore = {
 const Fin = {
   board:null, view:"home", tab:"sets", set:null, list:[], k:0, g:null, ex:null, errOnly:false, pick:"wQ", edit:null, busy:false, msg:"", tone:"",
   init(){
-    Play.startFromFen = FIN_PLAYFEN;
+    Play.startFromFen = function(...a){ this.backFrom = this.curView() || "finales"; this.askMode(() => FIN_PLAYFEN.apply(this, a)); };
     this.board = new Board($("fnBoard"), {
       interactive: () => this.view === "solve" && this.ex && !this.ex.done && !this.busy && this.g && this.g.turn() === this.ex.me,
       movable: sq => { const p = this.g.get(sq); return !!p && p.color === this.g.turn(); },
@@ -2757,7 +2791,6 @@ function navItems(){
   const s = stageOf(P);
   const base = [
     {r:"apprendre", t:"Apprendre les bases", open:true},
-    {r:"exercices", t:"Exercices", open:s >= 2},
     {r:"ouvertures", t:"Ouvertures", open:true},
     {r:"jouer", t:"Calculer", open:true},
     {r:"finales", t:"Finales", open:true},
@@ -2767,10 +2800,10 @@ function navItems(){
 }
 function renderNav(){
   $("nav").innerHTML = navItems().map(i => `<a href="#${i.r}" data-r="${i.r}" class="${i.open ? "" : "locked"}">${i.open ? "" : LOCK}${i.t}</a>`).join("");
-  const r0 = (location.hash || "").slice(1), r = ({analyser:"etude", repertoire:"ouvertures", revue:"jouer", suivi:P && !isT() ? "progression" : "suivi"})[r0] || r0;
+  const r0 = (location.hash || "").slice(1), r = ({analyser:"etude", exercices:"apprendre", repertoire:"ouvertures", revue:"jouer", suivi:P && !isT() ? "progression" : "suivi"})[r0] || r0;
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a.dataset.r === r));
   /* sous-menu : Étudier (analyser + étude) et Ma progression (progression + séance d'accompagnement) */
-  const sn = $("subNav"); if(sn){ const G = [[["etude", "Étudier une partie"], ["analyser", "Analyser une position"]]].concat(P && !isT() ? [[["progression", "Ma progression"], ["suivi", "Séance d'accompagnement"]]] : []), g = G.find(x => x.some(y => y[0] === r0));
+  const sn = $("subNav"); if(sn){ const G = [[["apprendre", "Les leçons"], ["exercices", (P && stageOf(P) < 2 ? LOCK : "") + "Exercices"]], [["etude", "Étudier une partie"], ["analyser", "Analyser une position"]]].concat(P && !isT() ? [[["progression", "Ma progression"], ["suivi", "Séance d'accompagnement"]]] : []), g = G.find(x => x.some(y => y[0] === r0));
     sn.hidden = !g; if(g) sn.innerHTML = g.map(([k, t]) => `<a href="#${k}" class="${k === r0 ? "on" : ""}">${t}</a>`).join(""); }
 }
 function updateMe(){
@@ -2838,7 +2871,7 @@ const Play = {
     $("tDest").onchange = e => { this.set.dest = e.target.checked; store.set("settings", this.set); this.render(); };
     $("tEval").onchange = e => { this.set.eval = e.target.checked; store.set("settings", this.set); this.render(); this.analyse(); };
     $("tSound").onchange = e => { this.set.sound = e.target.checked; store.set("settings", this.set); };
-    $("startBtn").onclick = () => { this.opOpen(false); this.newGame(); this.arm(); };
+    $("startBtn").onclick = () => { this.keepFree = false; this.syncSetup(); this.opOpen(false); this.newGame(); this.arm(); };
     $("opSel").onclick = () => this.opOpen(!this.opPicking);
     $("opFree").onclick = () => { this.opChoice = null; this.opOpen(false); };
     $("opQ").oninput = () => this.opList();
@@ -2858,7 +2891,9 @@ const Play = {
     const s = this.set;
     $("sLvl").innerHTML = LEVELS.map((L, i) => { const n = i + 1, ok = true; return `<button id="lv${n}" data-v="${n}" ${ok ? "" : "disabled"} aria-label="Niveau ${n}${ok ? "" : " verrouillé"}">${ok ? n : LOCK}</button>`; }).join("");
     if(P && !lvlUnlocked(P, s.lvl)){ let n = 1; while(n < LEVELS.length && lvlUnlocked(P, n + 1)) n++; s.lvl = n; }
+    const forced = !!P && !isT() && !this.keepFree; if(forced) s.mode = "learn";
     s.mode = s.mode || "free"; if(s.mode === "learn") s.opp = "ai";
+    { const fb = $("sMode").querySelector('[data-v="free"]'); if(fb) fb.hidden = forced; $("sMode").classList.toggle("one", forced); }
     $("sMode").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === s.mode));
     $("oppBox").hidden = s.mode === "learn";
     $("gdNote").textContent = s.mode === "learn" ? "Apprentissage : à chaque coup, tu fais ton scan (pièces en danger, cibles, pièces mal défendues, 5 critères) et tu montres tes coups candidats. Le logiciel corrige, note, et envoie le rapport au coach." : "Le coach t'aide à chaque coup, contre l'ordinateur ou contre un ami. Tu peux aussi jouer sans lui.";
@@ -2897,8 +2932,23 @@ const Play = {
     $("startBtn").classList.remove("ghost");
   },
   arm(){ this.armed = true; Gd.begin(this.opChoice ? {label:this.opChoice.label, lines:this.opChoice.lines} : null); this.layout(); this.render(); if(this.set.opp === "ai" && this.me === "b" && !this.hist.length) this.ai(); },
-  layout(){ const g = this.armed && !this.over; $("gdPanel").hidden = !g; $("setupPanel").hidden = g; $("playWrap").classList.toggle("guided", g); },
-  startFrom(sans, me, label, lines){
+  layout(){ const g = this.armed && !this.over; if(!g && this.keepFree && !this.starting){ this.keepFree = false; this.syncSetup(); } $("gdPanel").hidden = !g; $("setupPanel").hidden = g; $("playWrap").classList.toggle("guided", g); },
+  /* venant d'une autre fonctionnalité (ouvertures, finales, analyse…) : le joueur choisit avec ou sans Apprentissage */
+  askMode(run){
+    const old = document.getElementById("modeAsk"); if(old) old.remove();
+    const d = document.createElement("div"); d.id = "modeAsk"; d.className = "mode-ask";
+    d.innerHTML = `<div class="ma-card" role="dialog" aria-modal="true" aria-labelledby="maT"><h3 id="maT">Comment veux-tu jouer cette partie ?</h3>
+      <button data-v="learn" class="ma-b learn"><b>🎓 Avec l'Apprentissage</b><small>À chaque coup : Scan, DANGER, WIN, Confirmer. Corrigé et noté.</small></button>
+      <button data-v="free" class="ma-b"><b>♟ Partie libre (sans Apprentissage)</b><small>Tu joues directement. Le coach t'aide seulement si tu le demandes.</small></button>
+      <button data-v="" class="ma-x">Annuler</button></div>`;
+    document.body.appendChild(d);
+    d.onclick = e => { const b = e.target.closest("button"); if(!b && e.target !== d) return; d.remove(); const v = b ? b.dataset.v : "";
+      if(!v){ location.hash = "#" + (this.backFrom || "ouvertures"); return; }
+      this.set.mode = v; this.keepFree = v === "free"; store.set("settings", this.set); this.starting = true; try{ run(); } finally { this.starting = false; } };
+  },
+  curView(){ const v = [...document.querySelectorAll("section.view")].find(x => !x.hidden); return v && v.id !== "v-jouer" ? v.id.slice(2) : null; },
+  startFrom(...a){ this.backFrom = this.curView() || "ouvertures"; this.askMode(() => this._startFrom(...a)); },
+  _startFrom(sans, me, label, lines){
     this.set.opp = "ai"; this.set.col = me; this.syncSetup(); this.newGame(true);
     for(const sn of sans){ const m = this.g.move(sn); if(!m) break; this.hist.push(m); this.fens.push(this.g.fen()); }
     this.ply = this.hist.length; this.armed = true; Gd.begin(label ? {label, lines:lines || [sans]} : null); this.layout(); this.render();
@@ -4179,7 +4229,7 @@ const Rp = {
     }
     const s = $("rpStatus");
     s.className = "status " + (msg && this.wrong ? "warn" : "");
-    s.textContent = msg || (train ? (this.lineDone ? "Ligne terminée." : !n.children.length ? "" : (this.side === "both" || g.turn() === this.side) ? `À toi : joue le coup ${Math.ceil((n.ply + 1) / 2)} de la théorie${this.side === "both" ? (g.turn() === "w" ? " (Blancs)" : " (Noirs)") : ""}.` : "L'adversaire joue…") : "Révision : avance coup par coup, ou coche des lignes et clique « ▶ Lire les lignes cochées ». Puis entraîne-toi.");
+    s.textContent = msg || (train ? (this.lineDone ? "Ligne terminée." : !n.children.length ? "" : (this.side === "both" || g.turn() === this.side) ? `À toi : joue le coup ${Math.ceil((n.ply + 1) / 2)} de la théorie${this.side === "both" ? (g.turn() === "w" ? " (Blancs)" : " (Noirs)") : ""}.` : "L'adversaire joue…") : "Révision : avance coup par coup, ou coche des lignes à droite et clique « ▶ Lire les lignes cochées ».");
     this.kpi();
     $("rpRevBtns").hidden = train; $("rpTrainBtns").hidden = !train || !this.lineDone;
   },
