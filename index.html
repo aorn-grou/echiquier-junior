@@ -403,6 +403,7 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .bwrap > #cxCoach .cc-card{width:100%;max-width:none;position:relative;left:auto!important;top:auto!important;transform:none!important;box-sizing:border-box}
 .bmsg.below{position:static;left:auto;right:auto;top:auto;margin-top:8px;overflow:hidden;background:#1B1F27}
 .bwrap > #cxCoach .cc-eye{display:none}.bwrap > #cxCoach .cc-h{padding-right:0}
+.op-free{margin-top:6px;width:100%}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -977,6 +978,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <div id="opBox">
         <p class="label">Ouverture que je veux jouer</p>
         <button class="opsel" id="opSel" type="button"></button>
+        <button class="btn ghost small op-free" id="opFree" type="button" hidden>✕ Ne plus suivre cette ouverture : je joue librement</button>
         <div id="opPick" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
           <input id="opQ" placeholder="Chercher : espagnole, sicilienne, Londres…" aria-label="Chercher une ouverture" style="border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface-2);font:inherit;color:inherit">
           <div class="oplist" id="opPL"></div>
@@ -2748,6 +2750,7 @@ const Play = {
     $("tSound").onchange = e => { this.set.sound = e.target.checked; store.set("settings", this.set); };
     $("startBtn").onclick = () => { this.opOpen(false); this.newGame(); this.arm(); };
     $("opSel").onclick = () => this.opOpen(!this.opPicking);
+    $("opFree").onclick = () => { this.opChoice = null; this.opOpen(false); };
     $("opQ").oninput = () => this.opList();
     $("opPL").onclick = e => { const b = e.target.closest("button[data-i]"); if(!b) return; this.opChoice = this.opCands[+b.dataset.i]; this.opOpen(false); };
     $("aUndo").onclick = () => this.undo();
@@ -2799,6 +2802,7 @@ const Play = {
     $("opBox").hidden = false;
     $("opSel").innerHTML = o ? `<b>${esc(o.label)}</b><small>${esc(o.eco || "")} · ${o.lines[0].slice(0, 6).map((m, i) => (i % 2 ? "" : (i / 2 + 1) + ".") + frSan(m)).join(" ")}… · changer</small>` : `<b>${this.opPicking ? "Choisis dans la liste" : "Choisir une ouverture (facultatif)"}</b><small>Ou joue librement : le coach reconnaîtra l'ouverture tout seul</small>`;
     $("opSel").classList.toggle("empty", !o);
+    $("opFree").hidden = !o && !this.opPicking; $("opFree").textContent = o ? "✕ Ne plus suivre cette ouverture : je joue librement" : "✕ Fermer la liste : je joue librement";
     $("startBtn").textContent = this.set.mode === "learn" ? "Commencer l'apprentissage" : "Commencer la partie";
     $("startBtn").classList.remove("ghost");
   },
@@ -5628,7 +5632,7 @@ const Gd = {
       <div class="s">${this.fixed ? "Ouverture choisie" + (this.played && this.played !== this.fixed.label ? ` · sur l'échiquier : ${esc(opFr(this.played))}` : "") : opName ? `Reconnue automatiquement${this.opening && this.opening.eco ? " · " + this.opening.eco : ""}` : "Joue librement : le coach reconnaît l'ouverture."}</div>
       ${this.theory === "in" && this.next.length && my && !this.locked() ? `<div class="s">Coup de la théorie : ${this.next.map(x => `<b style="color:var(--fg)">${frSan(x.san)}</b>`).join(" ou ")}</div>` : ""}
       ${this.theory === "out" ? `<div class="s">${outWho} de la théorie au demi-coup ${this.leftTheory}. DANGER et WIN prennent le relais.</div>` : ""}
-      ${!Play.over ? `<div class="cx-links"><button data-a="annonce">${this.picker ? "Fermer" : this.fixed ? "Changer d'ouverture" : "Choisir une ouverture"}</button>${this.fixed ? `<button data-a="unop">Retirer</button>` : ""}</div>` : ""}</div></div>`;
+      ${!Play.over ? `<div class="cx-links"><button data-a="annonce">${this.picker ? "Fermer" : this.fixed ? "Changer d'ouverture" : "Choisir une ouverture"}</button>${this.fixed ? `<button data-a="unop">Ne plus suivre l'ouverture (jouer librement)</button>` : ""}</div>` : ""}</div></div>`;
     if(this.picker && !Play.over) h += `<div class="gdsec"><input id="gdOpQ" placeholder="Chercher : espagnole, sicilienne, Londres…" value="${esc(this.opQ || "")}" style="border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface-2);font:inherit" aria-label="Chercher une ouverture"><div class="oplist" id="gdOpList"></div></div>`;
     const lens = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>`;
     if(Play.over){ h += `<p class="cx-none">Partie terminée.${this.learnDone ? " Ton rapport d'apprentissage est enregistré." : " Ouvre la revue de partie pour voir toutes tes notes."}</p>`; }
