@@ -1819,8 +1819,27 @@ function looseMove(g, san){
   const c = g.moves({verbose:true}).filter(m => m.piece === pc && m.to === r[4] && (!r[2] || m.from[0] === r[2]) && (!r[3] || m.from[1] === r[3]) && (!r[5] || m.promotion === r[5].toLowerCase()));
   return c.length === 1 ? g.move(c[0]) : null;
 }
+/* lecture rapide d'un coup SAN (ex. Cf3, exd5, e8=Q) : on ne cherche que parmi les pièces concernées */
+function fastSan(g, san){
+  const x = san.replace(/[+#!?]/g, "").match(/^([NBRQK])?([a-h])?([1-8])?(x)?([a-h][1-8])(?:=?([NBRQ]))?$/); if(!x) return null;
+  const fen = g.fen().split(" "), col = fen[1], pt = (x[1] || "p").toLowerCase(), want = col === "w" ? pt.toUpperCase() : pt, to = x[5], pr = x[6] ? x[6].toLowerCase() : undefined;
+  const bd = {}; fen[0].split("/").forEach((row, r) => { let f = 0; for(const ch of row){ if(ch >= "1" && ch <= "8"){ f += +ch; continue; } bd["abcdefgh"[f] + (8 - r)] = ch; f++; } });
+  const tf = to.charCodeAt(0) - 97, tr = +to[1], found = [];
+  const clear = (ff, fr, df, dr) => { let a = ff + df, b = fr + dr; while(a !== tf || b !== tr){ if(bd["abcdefgh"[a] + b]) return false; a += df; b += dr; } return true; };
+  for(const sq in bd){ if(bd[sq] !== want) continue; if(x[2] && sq[0] !== x[2]) continue; if(x[3] && sq[1] !== x[3]) continue;
+    const ff = sq.charCodeAt(0) - 97, fr = +sq[1], df = tf - ff, dr = tr - fr, adf = Math.abs(df), adr = Math.abs(dr); let ok = false;
+    if(pt === "n") ok = adf * adr === 2;
+    else if(pt === "k") ok = Math.max(adf, adr) === 1;
+    else if(pt === "p"){ const dir = col === "w" ? 1 : -1; if(x[4]) ok = adf === 1 && dr === dir; else ok = df === 0 && (dr === dir && !bd[to] || dr === 2 * dir && fr === (col === "w" ? 2 : 7) && !bd[to] && !bd["abcdefgh"[ff] + (fr + dir)]); }
+    else { const line = df === 0 || dr === 0, diag = adf === adr; if((pt === "r" && line) || (pt === "b" && diag) || (pt === "q" && (line || diag))) ok = (adf || adr) && clear(ff, fr, Math.sign(df), Math.sign(dr)); }
+    if(ok) found.push(sq); }
+  if(found.length !== 1) return null;
+  return g.move({from:found[0], to, promotion:pr || (pt === "p" && (tr === 8 || tr === 1) ? "q" : undefined)});
+}
 function addMove(node, san){
-  const g = new Chess(node.fen); const m = g.move(san, {sloppy:true}) || looseMove(g, san);
+  /* chemin rapide : coup déjà connu dans l'arbre (parties qui partagent la même ouverture) */
+  if(node.children.length){ const k = san.replace(/[+#]/g, ""); const c0 = node.children.find(x => x.san && x.san.replace(/[+#]/g, "") === k); if(c0) return c0; }
+  const g = new Chess(node.fen); const m = fastSan(g, san) || g.move(san, {sloppy:true}) || looseMove(g, san);
   if(!m) return null;
   let c = node.children.find(x => x.uci === m.from + m.to + (m.promotion || ""));
   if(!c){ c = mkNode(node, m, g.fen()); node.children.push(c); }
@@ -1931,12 +1950,25 @@ $("logoImg").src = PI.wN; $("authLogo").src = PI.wN;
 
 /* ---------- Stockage local (démo) ---------- */
 const store = {
-  get(k, d){ try { const v = localStorage.getItem("ej_" + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
-  set(k, v){ try { localStorage.setItem("ej_" + k, JSON.stringify(v)); } catch(e){} }
+  _c:{},
+  get(k, d){ try { const v = localStorage.getItem("ej_" + k); if(!v) return d; if(k === "pgnlib"){ const c = this._c[k]; if(c && c.raw === v) return c.val; const val = JSON.parse(v); this._c[k] = {raw:v, val}; return val; } return JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { const raw = JSON.stringify(v); localStorage.setItem("ej_" + k, raw); if(k === "pgnlib") this._c[k] = {raw, val:v}; } catch(e){} }
+};
+/* résumé d'un fichier PGN (parties, lignes, positions) : calculé une seule fois, puis gardé */
+const PgnInfo = {
+  mem:{},
+  sig(it){ const t = it.text || ""; let h = t.length; for(let i = 0; i < t.length; i += Math.max(1, Math.floor(t.length / 400))) h = (h * 31 + t.charCodeAt(i)) | 0; return it.id + ":" + t.length + ":" + h; },
+  saved(){ return store.get("pgnmeta", {}); },
+  meta(it){ const sg = this.sig(it), m = this.mem[sg]; if(m) return m; const S = this.saved()[it.id]; return S && S.sig === sg ? (this.mem[sg] = S) : null; },
+  full(it){ const sg = this.sig(it); let m = this.mem[sg]; if(m) return m;
+    let G = [], T = [], lines = []; try { G = parsePGN(it.text); T = buildRepertoire(G); if(T.length) lines = treeLines(T[0]); } catch(e){}
+    m = this.mem[sg] = {sig:sg, games:G.length, nodes:T.length ? countNodes(T[0]) : 1, keys:lines.map(lineKey)};
+    const S = this.saved(); S[it.id] = {sig:sg, games:m.games, nodes:m.nodes, keys:m.keys}; Object.keys(S).forEach(id => { if(!PgnLib.get(id)) delete S[id]; }); store.set("pgnmeta", S);
+    return m; }
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-21d";
+const APP_V = "2026-12-21e";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -3861,16 +3893,20 @@ const OpTabs = {
     $("dbList").innerHTML = html ? `<div class="lessons">${html}</div>` : `<div class="empty-state">Aucune ouverture ne correspond à « ${esc(this.q)} ».</div>`;
     $("dbList").querySelectorAll("button[data-i]").forEach(b => b.onclick = () => Rp.openDb(+b.dataset.i, this.q));
   },
+  pgnInfoHtml(m, id){ if(!m) return {t:"Lecture du fichier…", w:0};
+    const p = (P.rep || {})["pgn:" + id] || {}, done = m.keys.filter(k => p[k] && p[k].s >= 2).length, n = m.keys.length;
+    return {t:`${m.games} partie${m.games > 1 ? "s" : ""} · ${n} lignes · ${m.nodes - 1} positions · ${done} ligne${done > 1 ? "s" : ""} maîtrisée${done > 1 ? "s" : ""}`, w:n ? done / n * 100 : 0}; },
   renderPgn(){
-    const L = PgnLib.list();
+    const L = PgnLib.list(), todo = [], tk = this.pgnTk = (this.pgnTk || 0) + 1;
     $("pgnList").innerHTML = L.map(it => {
-      let lines = [], nodes = 0, games = 0;
-      try { const G = parsePGN(it.text); games = G.length; const T = buildRepertoire(G); if(T.length){ lines = treeLines(T[0]); nodes = countNodes(T[0]); } } catch(e){}
-      const st = repStats(P, "pgn:" + it.id, lines);
-      return `<div class="pgnfile"><img alt="" src="${PI.wN}" style="width:36px;height:36px"><div class="grow"><div class="t">${esc(it.name)}</div><small>${games} partie${games > 1 ? "s" : ""} · ${lines.length} lignes · ${nodes - 1} positions · ${st.done} ligne${st.done > 1 ? "s" : ""} maîtrisée${st.done > 1 ? "s" : ""}</small><div class="bar mini" style="margin-top:6px"><i style="width:${lines.length ? st.done / lines.length * 100 : 0}%"></i></div></div>
+      const m = PgnInfo.meta(it); if(!m) todo.push(it); const f = this.pgnInfoHtml(m, it.id);
+      return `<div class="pgnfile" data-pid="${it.id}"><img alt="" src="${PI.wN}" style="width:36px;height:36px"><div class="grow"><div class="t">${esc(it.name)}</div><small>${f.t}</small><div class="bar mini" style="margin-top:6px"><i style="width:${f.w}%"></i></div></div>
         <button class="btn primary small" data-open="${it.id}">Réviser et s'entraîner</button><button class="btn ghost small" data-del="${it.id}">Supprimer</button></div>`;
     }).join("") || '<div class="empty-state">Aucun fichier pour l\'instant. Importez votre premier fichier PGN.</div>';
-    $("pgnList").querySelectorAll("[data-open]").forEach(b => b.onclick = () => Rp.openPgn(b.dataset.open));
+    $("pgnList").querySelectorAll("[data-open]").forEach(b => b.onclick = () => { b.disabled = true; b.textContent = "Ouverture…"; setTimeout(() => Rp.openPgn(b.dataset.open), 20); });
+    const next = () => { if(tk !== this.pgnTk || !todo.length) return; const it = todo.shift(), m = PgnInfo.full(it), f = this.pgnInfoHtml(m, it.id), row = $("pgnList").querySelector(`[data-pid="${it.id}"]`);
+      if(row){ row.querySelector("small").textContent = f.t; row.querySelector(".bar i").style.width = f.w + "%"; } setTimeout(next, 16); };
+    if(todo.length) setTimeout(next, 60);
     $("pgnList").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if(b.dataset.c){ PgnLib.remove(b.dataset.del); this.renderPgn(); } else { b.dataset.c = 1; b.textContent = "Confirmer la suppression"; } });
   }
 };
