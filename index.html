@@ -412,6 +412,31 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .cx-op3 button:disabled{cursor:default}
 .cx-op3 button.danger{background:#C8463A;border-color:#C8463A;color:#fff}.cx-op3 button.danger small{color:#fff}
 .oplist button.bad{border-color:#E7B3AD}.oplist button.bad small{color:#C8463A}
+.cx-ansbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin-top:8px;padding:9px 12px;border-radius:10px;border:1.5px dashed #7A5AF8;background:#F4F1FF;color:#3B2A8C;font:inherit;text-align:left;cursor:pointer}
+.cx-ansbtn b{font-size:13.5px}.cx-ansbtn small{font-size:11.5px;color:#5B4BA8}
+.cx-ansbtn.sure{border-style:solid;background:#7A5AF8;color:#fff}.cx-ansbtn.sure small{color:#EDE9FF}
+.cx-ansbtn:disabled{cursor:not-allowed;opacity:.6;border-color:#B8B8C4;background:#F2F2F4;color:#6B6B78}.cx-ansbtn:disabled small{color:#8A8A96}
+.cx-ans{border:1.5px solid #7A5AF8;border-radius:12px;background:#FBFAFF;padding:10px 12px;margin-top:6px}
+.cx-ans .ans-t{margin:0 0 6px;font-weight:800;color:#3B2A8C;font-size:14.5px}
+.cx-ans .ans-intro{margin:0 0 8px;font-size:13px}
+.cx-ans .ans-sec{border-top:1px solid #E4DEFF;padding:7px 0 4px}
+.cx-ans .ans-h{margin:0 0 4px;font-weight:800;font-size:13px}
+.cx-ans ul,.cx-ans ol{margin:0;padding-left:18px;font-size:12.8px;line-height:1.45}
+.cx-ans li{margin:2px 0}.cx-ans li span{color:var(--muted)}
+.cx-ans li.best b{color:#15781B}
+.cx-ans .fam{font-size:11px;background:#EDE9FF;color:#3B2A8C;border-radius:6px;padding:1px 6px;margin-left:4px;color:#3B2A8C}
+.cx-ans .ans-sum{margin:4px 0 0;font-size:12.5px}
+.cx-ans .key{background:#FFF8E1;border-radius:8px;padding:7px 9px;border-top:0;margin-top:4px}
+.cx-ans .key p{margin:0;font-size:12.8px}
+.cx-ans .ans-line{border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin:6px 0;background:var(--surface)}
+.cx-ans .ans-line.on{border-color:#15781B;box-shadow:0 0 0 1px #15781B inset}
+.cx-ans .ans-line .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cx-ans .ans-line .hd .evb{flex:1 1 100%;order:3;min-width:0}
+.cx-ans .ans-line ol{list-style:none;padding-left:2px}
+.cx-ans .ans-line .hd button{font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;cursor:pointer}
+.cx-ans .ans-line li.me b{color:#15781B}.cx-ans .ans-line li.op b{color:#C8463A}
+.cx-ans li .evb{display:inline-flex;vertical-align:middle;width:90px;margin:0 6px}
+.ca-stu{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:13.5px}.ca-stu select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1300,6 +1325,9 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     <p class="small-note" style="margin:-6px 0 10px">À la fin de chaque séance d'Apprentissage, le rapport de l'élève est envoyé automatiquement à cette adresse. La première fois, ouvrez l'e-mail de confirmation reçu et cliquez sur « Activate ».</p>
     <div class="pm-row"><input type="email" id="pmEmail" placeholder="adresse.du.professeur@exemple.com" aria-label="Adresse e-mail du professeur"><button class="btn primary small" id="pmSave">Enregistrer</button><button class="btn ghost small" id="pmTest">Envoyer un e-mail de test</button></div>
     <p class="small-note" id="pmMsg" style="margin:6px 0 0"></p></div>
+  <div class="card sect ca-box"><h3>Bouton « Réponse du coach »</h3>
+    <p class="small-note" style="margin:-6px 0 10px">Quand un élève est vraiment bloqué (Scan, DANGER, WIN, Confirmer), ce bouton lui montre la bonne réponse avec les explications (stratégie, position, calcul). Il coûte des points dans la note. Vous pouvez l'activer ou le griser pour toute la classe, ou élève par élève (fiche de l'élève).</p>
+    <div class="pm-row"><button class="btn small" id="caToggle" type="button"></button><span class="small-note" id="caMsg"></span></div></div>
   <div class="tiles">
     <div class="card tile"><b id="ctN">0</b><span>Élèves inscrits</span></div>
     <div class="card tile"><b id="ctAct">0</b><span>Actifs cette semaine</span></div>
@@ -1901,6 +1929,10 @@ const store = {
 };
 let P = null;
 const isT = () => P && P.role === "teacher";
+/* bouton « Réponse du coach » : activé ou désactivé par le professeur (classe entière, ou élève par élève) */
+function coachAnsOn(){ if(!P || P.role !== "student") return true; if(P.coachAns === false) return false; if(P.coachAns === true) return true;
+  const T = P.classCode ? Object.values((typeof Acc !== "undefined" && Acc.data && Acc.data.users) || {}).find(t => t.role === "teacher" && t.classCode === P.classCode) : null;
+  return !(T && T.coachAns === false); }
 function sound(k){ if(!Play.set.sound) return; try { const a = new Audio(SN[k]); a.volume = .6; a.play().catch(()=>{}); } catch(e){} }
 
 /* ---------- Plateau (style Lichess) ---------- */
@@ -3463,6 +3495,8 @@ const Cls = {
   students(){ return Acc.list("student").filter(u => u.classCode === P.classCode); },
   render(){
     const S = this.students();
+    { const on = P.coachAns !== false, b = $("caToggle"); b.textContent = on ? "✓ Activé pour la classe (cliquer pour griser)" : "✕ Désactivé pour la classe (cliquer pour activer)"; b.className = "btn small " + (on ? "primary" : "ghost");
+      b.onclick = () => { P.coachAns = P.coachAns === false ? true : false; Acc.save(); $("caMsg").textContent = P.coachAns === false ? "Le bouton est grisé pour les élèves (sauf ceux que vous activez un par un)." : "Le bouton est disponible pour les élèves."; this.render(); }; }
     $("clCode").textContent = P.classCode; $("clSub").textContent = `${P.club ? P.club + " · " : ""}${S.length} élève${S.length > 1 ? "s" : ""}. Les élèves créent leur compte avec ce code.`;
     $("ctN").textContent = S.length;
     $("ctAct").textContent = S.filter(u => Date.now() - new Date(u.last).getTime() < 7 * 864e5).length;
@@ -3484,6 +3518,7 @@ const Cls = {
     el.innerHTML = `
       <div class="dh"><div><span class="avatar" style="width:48px;height:48px;font-size:22px">${esc(u.name[0].toUpperCase())}</span><div><h2>${esc(u.name)}</h2><span class="tag">${levelName(u.rating)} · ${u.rating} pts</span></div></div>
         <div class="btnrow">${s < 4 ? `<button class="btn ghost small" id="clForce">Débloquer l'étape ${s + 1}</button>` : ""}${u.force ? `<button class="btn ghost small" id="clUnforce">Annuler le déblocage</button>` : ""}<button class="btn ghost small" id="clDel">Supprimer ce compte</button><button class="btn ghost small" id="clClose">Fermer</button></div></div>
+      <div class="ca-stu"><span>Bouton « Réponse du coach » pour ${esc(u.name)} :</span><select id="clCa" aria-label="Bouton Réponse du coach pour cet élève"><option value="" ${u.coachAns === undefined ? "selected" : ""}>Comme la classe (${P.coachAns === false ? "désactivé" : "activé"})</option><option value="1" ${u.coachAns === true ? "selected" : ""}>Activé</option><option value="0" ${u.coachAns === false ? "selected" : ""}>Désactivé (grisé)</option></select></div>
       <div class="steps">${stepsHtml(u)}</div>${methodHtml(u)}${LearnRep.html(u, true)}
       <div class="cols2" style="margin-top:14px">
         <div><p class="label">Points à travailler</p><div class="weak">${weakHtml(weakPoints(u))}</div></div>
@@ -3498,6 +3533,7 @@ const Cls = {
       </div>`;
     spark($("clSpark"), u.ratingHist);
     $("clClose").onclick = () => { this.sel = null; this.render(); };
+    $("clCa").onchange = e => { const v = e.target.value; if(v === "") delete u.coachAns; else u.coachAns = v === "1"; Acc.save(); toastMsg(`Réponse du coach pour ${u.name} : ${v === "" ? "comme la classe" : v === "1" ? "activée" : "désactivée"}.`); };
     $("clDel").onclick = e => { const b = e.currentTarget; if(!b.dataset.c){ b.dataset.c = 1; b.textContent = `Confirmer : supprimer ${u.name} et tout son travail`; b.classList.add("danger"); setTimeout(() => { if(b.isConnected){ delete b.dataset.c; b.textContent = "Supprimer ce compte"; b.classList.remove("danger"); } }, 5000); return; }
       Acc.remove(u.id); this.sel = null; this.render(); toastMsg(`Le compte de ${u.name} est supprimé.`); };
     if($("clForce")) $("clForce").onclick = () => { u.force = Math.min(4, s + 1); Acc.save(); this.render(); };
@@ -4448,7 +4484,7 @@ const Gd = {
     if(!this.myTurn() || this.busy) return;
     const fen = Play.g.fen(); if(this.res && this.res.fen === fen) return;
     this.busy = true; this.render();
-    this.q = this.q.then(() => this.compute(fen)).then(r => { this.busy = false; if(r && this.on && Play.g.fen() === fen){ this.res = r; } this.render(); Play.render(); if(this.waitCand) { this.waitCand = false; this.checkCand(); } if(this.waitScan) { this.waitScan = false; this.checkScan(); } if(this.waitDanger) { this.waitDanger = false; this.checkDanger(); } }).catch(e => { console.warn(e); this.busy = false; this.render(); });
+    this.q = this.q.then(() => this.compute(fen)).then(r => { this.busy = false; if(r && this.on && Play.g.fen() === fen){ this.res = r; } this.render(); Play.render(); if(this.waitCand) { this.waitCand = false; this.checkCand(); } if(this.waitScan) { this.waitScan = false; this.checkScan(); } if(this.waitAns) { const k = this.waitAns; this.waitAns = null; this.coachAnswer(k); } if(this.waitDanger) { this.waitDanger = false; this.checkDanger(); } }).catch(e => { console.warn(e); this.busy = false; this.render(); });
   },
   async compute(fen, opts){
     opts = opts || {};
@@ -5192,9 +5228,10 @@ const Gd = {
   /* la note : le 1er essai, moins les aides reçues (correction −5, indice −10, solution −20 à chaque endroit) */
   /* le détail de la note, coup par coup : ce que l'élève a bien fait et moins bien fait */
   lvNoteHtml(I, kind){
+    if(I && I.ansPre && I.ansDone) return `<div class="cx-note"><p class="cx-h" style="margin:0">Le détail de ta note ${kind === "d" ? "DANGER" : "WIN"}</p><div class="nt"><span>Tu as demandé la réponse du coach avant d'essayer : note de départ</span><b>50 %</b></div>${(I.aids || []).map(a => `<div class="nt aid"><span>Aide reçue : ${a.k === 4 ? "réponse du coach" : ["", "correction", "indice", "solution montrée"][a.k]} (${esc(a.where)})</span><b>−${a.pts}</b></div>`).join("")}<div class="nt tot"><span>Ta note ${kind === "d" ? "DANGER" : "WIN"}</span><b>${this.lvNote(I)} %</b></div><p class="nx">Les variantes ci-dessous sont celles du coach : rejoue-les avec ◀ ▶ pour bien les retenir.</p></div>`;
     if(!I || !I.res1) return "";
     const W = {best:["meilleur coup", "ok"], exc:["excellent", "ok"], mate:["mat", "ok"], good:["bon coup", "ok"], inac:["imprécis", "mid"], mist:["erreur", "bad"], blun:["grosse erreur", "bad"]};
-    const AID = {1:"correction", 2:"indice", 3:"solution montrée"};
+    const AID = {1:"correction", 2:"indice", 3:"solution montrée", 4:"réponse du coach"};
     let h = `<div class="cx-note"><p class="cx-h" style="margin:0">Le détail de ta note ${kind === "d" ? "DANGER" : "WIN"}</p><p class="nx">Au premier essai, le professeur a noté chaque coup de tes variantes :</p>`;
     I.res1.forEach((r, vi) => { if(!r.plies.length) return;
       h += `<div class="nv"><b>Variante ${vi + 1} · ${r.score} %</b><span class="mv">${r.plies.map(x => { const w = W[x.c] || ["?", "mid"], t = x.out5 ? "pas dans les 5 meilleurs" : w[0], cl = x.out5 ? "bad" : w[1]; return `<i class="${cl} ${x.role === "WIN" ? "me" : "op"}" title="${x.role === "WIN" ? "ton coup" : "coup de l'adversaire"}">${esc(x.san)} <small>${t} · ${x.pts}</small></i>`; }).join("")}</span></div>`; });
@@ -5204,7 +5241,7 @@ const Gd = {
     h += `<div class="nt"><span>Note au premier essai</span><b>${I.score1} %</b></div>`;
     (I.aids || []).forEach(a => { h += `<div class="nt aid"><span>Aide reçue : ${AID[a.k]} (${esc(a.where)})</span><b>−${a.pts}</b></div>`; });
     h += `<div class="nt tot"><span>Ta note ${kind === "d" ? "DANGER" : "WIN"}</span><b>${this.lvNote(I)} %</b></div>`;
-    h += `<p class="nx">Points par coup : meilleur coup ou excellent 100 · bon coup 85 · imprécis 55 · erreur 25 · grosse erreur 0 (le 1er coup d'une variante qui n'est pas dans les 5 meilleurs : 60 au plus). Aides : correction −5, indice −10, solution −20.</p></div>`;
+    h += `<p class="nx">Points par coup : meilleur coup ou excellent 100 · bon coup 85 · imprécis 55 · erreur 25 · grosse erreur 0 (le 1er coup d'une variante qui n'est pas dans les 5 meilleurs : 60 au plus). Aides : correction −5, indice −10, solution −20, réponse du coach −20.</p></div>`;
     return h; },
   lvNote(I){ return !I || I.score1 === null || I.score1 === undefined ? null : Math.max(0, I.score1 - (I.pen || 0)); },
   lvFamD(){ const S = this.ls; return S && S.dset && S.dset.fam ? S.dset.fam : ["cen"]; },
@@ -5272,7 +5309,7 @@ const Gd = {
     const S = this.ls, I = S.im[kind], v = this.vx, R = this.res; if(!I || !R || I.checking) return; if(v && v.build) this.imSave();
     const D = this.depthGet(), need = D * 2, plan = kind === "d" ? S.dz.plan : S.wplan;
     for(let i = 0; i < 3; i++){ const p = I.vars[i] || []; const end = p.length && new Chess(this.lvEndFen(I, i)).game_over();
-      if(p.length < need && !end){ this.imSwitch(i); S.zone = null; const k = this.lvPairs(p.length), first = new Chess(this.vxFen()).turn() === this.side();
+      if(p.length < need && !end && !I.coachFill){ this.imSwitch(i); S.zone = null; const k = this.lvPairs(p.length), first = new Chess(this.vxFen()).turn() === this.side();
         this.lvCard({tone:"warn", title:p.length ? `Variante ${i + 1} : pas encore finie (${k} / ${D})` : `Variante ${i + 1} : vide`, text:p.length ? `L'échiquier est revenu à la fin de ta variante ${i + 1}. Tu as calculé ${k} coup${k > 1 ? "s" : ""} sur ${D}. Continue ta suite : c'est ${first ? "ton tour (WIN)" : "au tour de l'adversaire (DANGER)"}. 1 coup = un coup blanc + un coup noir.` : `Les 3 variantes sont obligatoires. L'échiquier montre le départ de la variante ${i + 1} : ${kind === "d" ? "commence par le coup de l'adversaire" : "commence par ton coup"}, puis continue jusqu'à ${D} coup${D > 1 ? "s" : ""}.`, btn:"J'ai compris"}); return; } }
     if(!plan){ S.planNeed = kind; S.zone = null; this.lvCard({tone:"warn", title:kind === "d" ? "Il manque le plan de l'adversaire" : "Il manque ton plan", text:`Tes 3 variantes sont prêtes ✓ Il reste à choisir ${kind === "d" ? "ce que l'adversaire veut faire" : "ton plan"} dans la liste en haut du bloc de gauche (elle clignote en orange). Lis l'explication qui s'affiche, vérifie sur l'échiquier, puis clique « Valider ».`, btn:"J'ai compris"}); setTimeout(() => { const e = $("cxPlanBox"); if(e) e.scrollIntoView({behavior:"smooth", block:"center"}); }, 60); return; }
     S.planNeed = null; I.tries = (I.tries || 0) + 1;
@@ -5282,6 +5319,7 @@ const Gd = {
     const sc = Math.round(mv * .7 + (planOk ? 30 : 0));
     I.res = res.map(pl => ({plies:pl, score:pl.length ? Math.round(pl.reduce((a, r) => a + this.lvPts(r), 0) / pl.length) : null, end:pl.length ? pl[pl.length - 1].me : null}));
     I.plan = {id:plan, ok:planOk, truth}; I.mv = mv; I.score = sc; if(I.score1 === undefined){ I.res1 = I.res.map(r => ({score:r.score, plies:r.plies.map(x => ({san:x.san, c:x.c, out5:x.out5, role:x.role, pts:this.lvPts(x)}))})); I.mv1 = mv; I.planOk1 = planOk; I.aids = []; I.score1 = sc; I.plan1 = planOk; I.planId1 = plan; I.depth = D; }
+    if(I.coachFill && !I.ansDone){ I.ansDone = true; I.aids = I.aids || []; if(I.ansPre){ I.score1 = 50; I.res1 = null; } I.pen = (I.pen || 0) + 20; I.aids.push({k:4, pts:20, where:"réponse complète du coach"}); }
     if(kind === "d"){ S.dz.res = {plan:{ok:planOk}, score:I.score1, found:[]}; } else S.wres = {ok:planOk};
     S.step = kind === "d" ? "dres" : "wres"; S.hl = S.hl || {};
     this.lvReview(kind, true);
@@ -5376,7 +5414,8 @@ const Gd = {
     if(l.times) h += `<p class="cx-none" style="margin:6px 0 0">Temps : scan ${sec(l.times.scan)} · DANGER ${sec(l.times.danger)} · WIN ${sec(l.times.win)} · choix ${sec(l.times.conf)}</p>`;
     return h + `<button class="cx-next" data-a="bilanok">J'ai compris : nouveau scan →</button></div>`;
   },
-  lvChoice(rec){ if(rec.rank >= 0) return [100, 90, 80, 70, 60][rec.rank]; if(!rec.c) return null; return {best:100, exc:90, good:70, book:90, mate:100, inac:40, mist:20, blun:0}[rec.c]; },
+  lvChoice(rec){ const c = this.lvChoice0(rec); return c === null || !rec.learn || !rec.learn.confAns ? c : Math.max(0, c - 20); },
+  lvChoice0(rec){ if(rec.rank >= 0) return [100, 90, 80, 70, 60][rec.rank]; if(!rec.c) return null; return {best:100, exc:90, good:70, book:90, mate:100, inac:40, mist:20, blun:0}[rec.c]; },
   lvGlob(l){ const v = [l.scan, l.danger, l.win, l.choice].filter(x => x !== null && x !== undefined); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; },
   lvVarsHtml(kind){
     const S = this.ls, I = S.im && S.im[kind]; if(!I) return ""; const v = this.vx, review = !!(v && v.review), D = this.depthGet();
@@ -5422,13 +5461,13 @@ const Gd = {
       if(I.res && I.res.some(r => r && r.end !== null && r.end !== undefined)) h += `<div class="evb-box"><p class="cx-h" style="margin:0">Où mènent mes variantes ? <small style="text-transform:none;font-weight:600">(évaluation de l'ordinateur à la fin)</small></p>${I.res.map((r, i) => r && r.end !== null && r.end !== undefined ? `<div class="evb-row"><span>Variante ${i + 1}</span>${evalBar(r.end, null)}</div>` : "").join("")}</div>`;
       const nb = this.lvProblems(kind).length;
       if(S.lastCard && !S.coach) h += `<button class="cx-again" data-a="lvagain">↺ Revoir l'explication : ${esc(S.lastCard.title || "")}</button>`;
-      if(nb) h += `<button class="cx-next" data-a="lvcorr" data-k="${kind}" style="background:#F5C542;color:#1B1F27">Voir la correction et corriger (${nb})</button>`;
+      if(nb) h += `<button class="cx-next" data-a="lvcorr" data-k="${kind}" style="background:#F5C542;color:#1B1F27">Voir la correction et corriger (${nb})</button>` + (I.ansDone ? "" : this.ansBtn(kind));
       if(R) h += `<details class="cx-cmp"><summary>Comparer avec les 3 suites de l'ordinateur</summary>${this.vxList(kind, kind === "d" && S.dset ? Object.assign({}, R, {vD:S.dset.vD}) : R)}</details>`;
       if(kind === "d") h += `<div class="cx-refl"><b>Les 5 réflexes du défenseur</b><ol>${REFLEXES.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`;
       h += `<button class="cx-next" data-a="lvnext" data-k="${kind}"${nb ? ' style="background:var(--surface);color:var(--fg);border:1.5px solid var(--line)"' : ""}>${kind === "d" ? "Étape suivante : WIN (c'est ton tour) →" : "Étape suivante : choisir mon coup →"}</button>`;
       return h;
     }
-    return h + this.lvVarsHtml(kind);
+    return h + this.lvVarsHtml(kind) + (I.ansDone || I.checking ? "" : this.ansBtn(kind));
   },
   /* ---------- correction du scan de l'élève ---------- */
   checkScan(force){
@@ -5453,14 +5492,17 @@ const Gd = {
     let scanP = Math.round(tot / 3), critP = Math.round(crit.filter(x => x.ok).length / 5 * 100);
     /* le professeur : pas de réponse directe, des indices jusqu'à ce que l'élève trouve */
     const probs = this.scanProblems(det, truth, crit);
-    S.tries = (S.tries || 0) + 1; if(S.tries === 1) S.first = {scan:scanP, crit:critP};
+    S.tries = (S.tries || 0) + 1; if(S.tries === 1) S.first = {scan:scanP, crit:critP}; if(!S.coachAns && !S.first0) S.first0 = {scan:scanP, crit:critP};
     /* même règle que DANGER et WIN : 1re erreur = correction détaillée, 2e erreur = indice, 3e erreur = la solution */
     if(probs.length && !force && S.tries > 1){
       if(S.tries >= 3) S.revealed = true; else { S.hl = S.hl || {}; probs.forEach(p => S.hl[p.key] = Math.max(S.hl[p.key] || 0, 1)); }
       this.scanCoach(probs, R); if(S.coach) S.coach.title = (S.tries >= 3 ? "3e erreur · la solution — " : "2e erreur · indice — ") + S.coach.title;
       this.render(); Play.render(); return; }
     if(S.first && S.tries > 1){ scanP = probs.length ? Math.min(scanP, Math.max(S.first.scan, scanP)) : Math.max(S.first.scan, 100 - 15 * (S.tries - 1)); critP = probs.length ? critP : Math.max(S.first.crit, 100 - 15 * (S.tries - 1)); }
+    if(S.coachAns && !probs.length){ const f0 = S.ansPre ? null : S.first0; scanP = f0 ? Math.max(0, f0.scan - 20) : 30; critP = f0 ? Math.max(0, f0.crit - 20) : 30; }
     S.zone = null;
+    if(S.coachAns && !probs.length){ S.coach = {tone:"ok", title:"Réponse du coach : bien retenue ?", text:S.ansPre ? "Tu as demandé la réponse avant d'essayer : ta note de scan est 30 %. La prochaine fois, essaie d'abord, le coach t'aidera avec des indices." : "Ta note de scan = ton premier essai moins 20 points (réponse du coach). Relis les explications ci-dessous, puis passe à DANGER.", btn:"J'ai compris"};
+      S.res = {det, scan:scanP, crit:critP, critD:crit, tries:S.tries, revealed:true, coach:true}; S.hideCard = false; S.done = true; S.step = "scanres"; S.items = this.scanItems(); S.cf = 0; this.render(); Play.render(); return; }
     S.coach = probs.length ? (force ? null : {tone:"warn", title:`1re erreur · correction : ${probs.length} chose${probs.length > 1 ? "s" : ""} à revoir`, text:"Regarde chaque correction (boutons ◀ ▶ dans le panneau : les cases oubliées sont en pointillés). Ensuite, clique « Je vais corriger mon scan » et corrige-le toi-même.", btn:"J'ai compris"}) : {tone:"ok", title:S.tries === 1 ? "Bravo, scan parfait du premier coup !" : `Bravo, tu as trouvé ! (${S.tries} essais)`, text:"Tu as bien répondu aux 3 questions et aux 5 critères. Passe à DANGER : regarde d'abord ce que menace l'adversaire.", btn:"Continuer"};
     S.res = {det, scan:scanP, crit:critP, critD:crit, tries:S.tries, revealed:!!(probs.length && force)}; S.hideCard = !probs.length;
     S.done = true; S.step = "scanres"; S.items = this.scanItems(); S.cf = Math.max(0, S.items.findIndex(x => x.k !== "ok")); this.render(); Play.render();
@@ -5522,7 +5564,7 @@ const Gd = {
       if(this.learn && ls && ls.fen === fb && ls.res){ this.ls = ls; this.lvClock(null); const Im = ls.im || {}, Dd = Im.d || {}, Ww = Im.w || {};
         rec.learn = {scan:ls.res.scan, crit:ls.res.crit, danger:Dd.score1 !== undefined ? this.lvNote(Dd) : null, win:Ww.score1 !== undefined ? this.lvNote(Ww) : null, danger1:Dd.score1 !== undefined ? Dd.score1 : null, win1:Ww.score1 !== undefined ? Ww.score1 : null, dpen:Dd.pen || 0, wpen:Ww.pen || 0, dplan:Dd.plan1 !== undefined ? Dd.plan1 : null, wplan:Ww.plan1 !== undefined ? Ww.plan1 : null,
           dplanT:DP[Dd.planId1] ? DP[Dd.planId1].t : "", wplanT:WP[Ww.planId1] ? WP[Ww.planId1].t : "", dplanF:ls.dz && DP[ls.dz.plan] && ls.dz.plan !== Dd.planId1 ? DP[ls.dz.plan].t : "", wplanF:WP[ls.wplan] && ls.wplan !== Ww.planId1 ? WP[ls.wplan].t : "", depth:Ww.depth || this.depthGet(), conf:ls.conf ? frSan(uciToMove(fb, ls.conf).san) : "", inCand:!!(Ww.vars && Ww.vars.some(p => p[0] === u)),
-          cands:(Ww.vars || []).filter(p => p[0]).map(p => frSan(uciToMove(fb, p[0]).san)), times:Object.assign({}, ls.times), dfix:Dd.tries || 0, wfix:Ww.tries || 0, miss:Object.fromEntries(Object.entries(ls.res.det).map(([k, d]) => [k, d.miss.length]))};
+          cands:(Ww.vars || []).filter(p => p[0]).map(p => frSan(uciToMove(fb, p[0]).san)), times:Object.assign({}, ls.times), confAns:!!ls.confAns, ansScan:!!ls.coachAns, ansD:!!Dd.ansDone, ansW:!!Ww.ansDone, dfix:Dd.tries || 0, wfix:Ww.tries || 0, miss:Object.fromEntries(Object.entries(ls.res.det).map(([k, d]) => [k, d.miss.length]))};
         rec.learn.choice = this.lvChoice(rec); rec.learn.glob = this.lvGlob(rec.learn); rec.learn.cand = rec.learn.win;
         if(used) this.bilan = {rec, top:before.win.slice(0, 5).map(w => ({san:w.san, txt:w.txt, ev:w.mate !== null ? (w.mate > 0 ? "mat en " + w.mate : "mat contre toi") : (w.cp > 0 ? "+" : w.cp < 0 ? "−" : "") + Math.abs(w.cp / 100).toFixed(1).replace(".", ",")})), seen:false}; }
       Track.ev(this.learn ? "Apprentissage" : "Partie", `Coup ${rec.n}${rec.col === "w" ? "." : "…"} ${frSan(rec.san)}${rec.learn && rec.learn.glob !== null ? ` · score ${rec.learn.glob} %` : ""}`, rec.learn ? (rec.learn.glob >= 80 ? "ok" : rec.learn.glob >= 50 ? "moyen" : "à revoir") : "");
@@ -5584,6 +5626,9 @@ const Gd = {
       this.render(); Play.render(); return; }
     if(a === "crit"){ this.ls.crit[b.dataset.k] = b.dataset.v; this.render(); return; }
     if(a === "scanok"){ this.checkScan(); return; }
+    if(a === "coachans"){ if(b.disabled) return; if(!b.dataset.c){ b.dataset.c = 1; b.classList.add("sure"); b.innerHTML = `<b>Tu es sûr ? Montre-moi la réponse</b><small>D'abord, essaie encore une fois si tu peux. La réponse coûte 20 points.</small>`; setTimeout(() => { if(b.isConnected && b.dataset.c){ this.render(); } }, 7000); return; } this.coachAnswer(b.dataset.k); return; }
+    if(a === "ansline"){ this.ansLine(+b.dataset.i); return; }
+    if(a === "ansok"){ this.ansDone(); return; }
     if(a === "fixscan"){ const S = this.ls; if(S){ S.step = "scan"; S.done = false; S.coach = null; S.hideCard = false; S.zone = null; const p0 = (S.items || []).find(x => x.k !== "ok" && x.sq); this.flash("À toi de corriger : change tes marques, puis clique « Valider mon scan »."); } this.render(); Play.render(); return; }
     if(a === "cardmin"){ if(this.ls) this.ls.cardMin = !this.ls.cardMin; Play.render(); return; }
     if(a === "cardhide"){ if(this.ls) this.ls.hideCard = true; this.render(); Play.render(); return; }
@@ -5750,6 +5795,86 @@ const Gd = {
     }
     return h;
   },
+  /* ---- Réponse du coach : l'élève est bloqué, le coach donne la réponse expliquée ---- */
+  ansBtn(k){ const on = coachAnsOn();
+    return `<button class="cx-ansbtn" data-a="coachans" data-k="${k}" ${on ? "" : `disabled title="Le professeur a désactivé ce bouton"`}><b>${on ? "🧑‍🏫 Je suis bloqué : le coach me donne la réponse" : "🔒 Réponse du coach désactivée par le professeur"}</b><small>${on ? "Seulement si tu ne trouves vraiment pas · coûte 20 points" : "Essaie encore : relis les indices du coach"}</small></button>`; },
+  evWords(cp, mate){ if(mate !== null && mate !== undefined) return mate > 0 ? "tu peux faire échec et mat" : "attention : l'adversaire a un mat"; const c = cp || 0;
+    return c > 300 ? "tu gagnes (gros avantage pour toi)" : c > 120 ? "tu es nettement mieux" : c > 40 ? "tu es un peu mieux" : c >= -40 ? "position équilibrée" : c >= -120 ? "l'adversaire est un peu mieux" : c >= -300 ? "l'adversaire est nettement mieux" : "l'adversaire gagne"; },
+  why(fen, u){ return (this.reasonText(fen, u) || "").replace(/^(WIN|DANGER) · [^:]*: /, ""); },
+  /* la position en mots : les 5 critères */
+  ansPosHtml(R){ const lab = x => x === "+" ? "toi" : x === "-" ? "l'adversaire" : "égalité";
+    const A = R.axes || [], plus = A.filter(x => x.v === "+").length, minus = A.filter(x => x.v === "-").length;
+    return `<div class="ans-sec"><p class="ans-h">📍 La position (les 5 critères)</p><ul>${A.map(x => `<li><b>${esc(x.t)}</b> → ${lab(x.v)}. <span>${esc(x.x || "")}</span></li>`).join("")}</ul><p class="ans-sum">${plus > minus ? `Bilan : tu es mieux sur ${plus} critère${plus > 1 ? "s" : ""} sur 5. Garde ces atouts et améliore les autres.` : minus > plus ? `Bilan : l'adversaire est mieux sur ${minus} critère${minus > 1 ? "s" : ""} sur 5. Ton plan doit corriger ces points faibles.` : "Bilan : la position est équilibrée. Le meilleur plan est d'améliorer tes pièces et de surveiller ses menaces."}</p></div>`; },
+  /* une suite de l'ordinateur, expliquée coup par coup */
+  ansLineHtml(fen, V, i, on){
+    const g = new Chess(fen), me = this.side(), no0 = +fen.split(" ")[5] || 1, wtm = g.turn() === "w", pv = (V.full || V.pv || []).slice(0, Math.min(8, Math.max(4, this.depthGet() * 2)));
+    const rows = []; pv.forEach((u, j) => { const f = g.fen(), m = g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); if(!m) return; const ply = j + (wtm ? 0 : 1), no = no0 + Math.floor(ply / 2);
+      rows.push(`<li class="${m.color === me ? "me" : "op"}"><b>${ply % 2 === 0 ? no + "." : no + "…"} ${esc(frSan(m.san))}</b> <span>${m.color === me ? "toi" : "l'adversaire"} : ${esc(this.why(f, u))}</span></li>`); });
+    return `<div class="ans-line${on ? " on" : ""}"><div class="hd"><b>Suite ${i + 1}</b>${evalBar(V.cp, V.mate, true)}<button data-a="ansline" data-i="${i}">${on ? "✓ Sur l'échiquier" : "Voir sur l'échiquier"}</button></div><ol>${rows.join("")}</ol><p class="ans-sum">À la fin : ${this.evWords(V.cp, V.mate)}.</p></div>`; },
+  ansHtml(){ const S = this.ls, A = S.ans; if(!A) return "";
+    return `<div class="cx-ans"><p class="ans-t">🧑‍🏫 La réponse du coach · ${A.title}</p>${A.html}<button class="cx-next" data-a="ansok">${A.btn}</button></div>`; },
+  ansLine(i){ const S = this.ls, A = S && S.ans; if(!A || !A.lines || !A.lines[i]) return; A.sel = i; S.sol = {fen:A.start, pv:(A.lines[i].full || A.lines[i].pv).slice(0, 6)}; A.html = A.build(); this.render(); Play.render(); },
+  coachAnswer(k){
+    const S = this.ls, R = this.res; if(!S || !coachAnsOn()) return;
+    if(!R || R.fen !== S.fen){ this.waitAns = k; this.render(); this.run(); return; }
+    this.waitAns = null; S.coach = null; S.zone = null; S.sol = null; S.cardMin = false;
+    Track.ev("Apprentissage", `Réponse du coach demandée (${k === "scan" ? "Scan" : k === "d" ? "DANGER" : k === "w" ? "WIN" : "Confirmer"})`, "aide");
+    if(k === "scan") return this.ansScan(R);
+    if(k === "d" || k === "w") return this.ansVar(k, R);
+    if(k === "confirm") return this.ansConf(R);
+  },
+  ansScan(R){
+    const S = this.ls, tg = this.posTargets(S.fen, R), truth = {myDanger:R.Z.myDanger.slice(), loose:R.loose.map(x => x.q), targets:tg.map(x => x.q)};
+    S.ansPre = !S.tries; S.coachAns = true; S.done = false; S.step = "scan"; S.res = null;
+    S.marks = {myDanger:truth.myDanger.slice(), loose:truth.loose.slice(), targets:truth.targets.slice()}; S.none = {}; ["myDanger", "loose", "targets"].forEach(q => { if(!S.marks[q].length) S.none[q] = true; });
+    S.crit = {}; (R.axes || []).forEach(x => S.crit[x.k] = x.v);
+    const ex = (cat, q) => esc(cat === "targets" ? this.tgExplain(q, 0) : this.explainProblem({cat, kind:"miss", q}, 0));
+    const Q = [["myDanger", "1. Mes pièces en danger", "Aucune de tes pièces n'est attaquée sans assez de défenseurs : la bonne réponse est « Rien »."], ["loose", "2. Pièces adverses mal défendues", "Toutes les pièces de l'adversaire sont assez défendues : la bonne réponse est « Rien »."], ["targets", "3. Cibles à gagner", "Pas de pièce à gagner ni de case importante à prendre tout de suite : la bonne réponse est « Rien »."]];
+    const first = truth.myDanger.length ? `D'abord, mets à l'abri ta pièce en danger (${truth.myDanger.join(", ")}) : c'est la priorité.` : truth.targets.length ? `Rien n'est en danger chez toi : tu peux viser la cible ${truth.targets[0]}.` : truth.loose.length ? `Les pièces mal défendues de l'adversaire (${truth.loose.join(", ")}) sont des cibles pour tes prochains coups.` : "Rien n'est urgent : améliore tes pièces les moins actives et surveille le centre.";
+    S.ans = {k:"scan", title:"Scan", btn:"J'ai compris : je valide ce scan", build:() => "",
+      html:`<p class="ans-intro">Le coach a rempli ton scan sur l'échiquier avec les bonnes réponses. Lis chaque explication, regarde les cases sur l'échiquier, puis valide.</p>` +
+        Q.map(([c, t, nn]) => `<div class="ans-sec"><p class="ans-h">${t}</p>${truth[c].length ? `<ul>${truth[c].map(q => `<li><b>${q}</b> : ${ex(c, q)}</li>`).join("")}</ul>` : `<p>${nn}</p>`}</div>`).join("") +
+        this.ansPosHtml(R) + `<div class="ans-sec key"><p class="ans-h">⭐ Ce qu'il faut retenir</p><p>${esc(first)}</p></div>`};
+    this.render(); Play.render(); },
+  ansVar(kind, R){
+    const S = this.ls, I = S.im && S.im[kind]; if(!I) return;
+    if(this.vx && this.vx.build) this.imSave();
+    const start = I.start, L0 = (kind === "d" ? (S.dset && S.dset.vD && S.dset.fen === start ? S.dset.vD : R.vD) : R.vW) || [];
+    const lines = L0.filter(V => { const g = new Chess(start), pv = V.full || V.pv || []; return pv.length && pv.every(u => !!g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"})); }).slice(0, 3);
+    if(!lines.length){ this.toast("Le coach n'a pas encore les suites de l'ordinateur : réessaie dans quelques secondes."); this.run(); return; }
+    const truth = kind === "d" ? this.lvFamD() : this.lvFamW(), PLs = (kind === "d" ? DPLANS : WPLANS).filter(x => truth.includes(x[1])).slice(0, 3);
+    I.ansPre = I.score1 === undefined; I.ansLines = lines; I.ansPlan = PLs[0] ? PLs[0][0] : null; I.hideCard = true;
+    this.vx = {kind, build:true, start, plies:(I.vars[I.vi] || []).slice(), idx:0, own:true, reply:false, busy:false}; this.vxBuild(); this.vx.idx = 0;
+    const A = S.ans = {k:kind, title:kind === "d" ? "DANGER" : "WIN", start, lines, sel:0, btn:"J'ai compris : le coach remplit mes variantes avec ces suites"};
+    A.build = () => {
+      const plan = `<div class="ans-sec"><p class="ans-h">🎯 ${kind === "d" ? "Le plan de l'adversaire" : "Ton plan"} (la stratégie)</p>${PLs.length ? `<ul>${PLs.map(x => `<li><b>${esc(x[2])}</b> <span class="fam">${esc(PFAM[x[1]] || "")}</span><br><span>${esc(x[3])}${kind === "w" && x[4] ? " " + esc(x[4]) : ""}</span></li>`).join("")}</ul>` : "<p>Pas de plan particulier : améliore tes pièces.</p>"}<p class="ans-sum">Pourquoi : ${kind === "d" ? "les meilleurs coups de l'adversaire vont dans ce sens (regarde les suites ci-dessous)." : "tes meilleurs coups vont dans ce sens (regarde les suites ci-dessous)."}</p></div>`;
+      const thr = kind === "d" && R.Z && R.Z.myDanger && R.Z.myDanger.length ? `<p class="ans-sum">Attention : ta pièce en ${R.Z.myDanger.join(", ")} est déjà menacée.</p>` : "";
+      const calc = `<div class="ans-sec"><p class="ans-h">🧮 Le calcul : les ${lines.length} meilleures suites de l'ordinateur</p>${thr}<p class="ans-sum">${kind === "d" ? "Ton coup, puis la réponse la plus dangereuse de l'adversaire, puis ta défense…" : "Ton coup, puis sa meilleure réponse, puis ton coup…"} Les flèches numérotées montrent la suite choisie sur l'échiquier.</p>${lines.map((V, i) => this.ansLineHtml(start, V, i, A.sel === i)).join("")}</div>`;
+      return `<p class="ans-intro">Voici ce que tu devais trouver. Lis la stratégie, la position et le calcul, puis clique en bas : le coach mettra ces suites dans tes variantes.</p>` + plan + this.ansPosHtml(R) + calc; };
+    S.sol = {fen:start, pv:(lines[0].full || lines[0].pv).slice(0, 6)}; A.html = A.build();
+    this.render(); Play.render(); },
+  async ansConf(R){
+    const S = this.ls, L = this.lvConfList(); if(!L.length){ this.toast("Il n'y a pas encore de coup à choisir."); return; }
+    this.waitAns = "confirm"; this.render(); const me = this.side(), an = getAN();
+    for(const x of L){ const w = (R.win || []).findIndex(y => y.u === x.u); x.rank = w; if(w >= 0){ x.cp = R.win[w].cp; x.mate = R.win[w].mate; continue; }
+      const g = new Chess(S.fen); g.move({from:x.u.slice(0, 2), to:x.u.slice(2, 4), promotion:x.u[4] || "q"}); const B = g.game_over() ? null : await an.analyse(g.fen(), {multipv:1, movetime:300, depth:11}); x.cp = B ? (me === "w" ? B.w : -B.w) : (g.in_checkmate() ? 100000 : 0); x.mate = null; }
+    if(this.ls !== S){ this.waitAns = null; return; }
+    this.waitAns = null;
+    const sc = x => x.mate !== null && x.mate !== undefined ? (x.mate > 0 ? 1e5 - x.mate : -1e5 - x.mate) : x.cp; L.sort((a, b) => sc(b) - sc(a));
+    const best = L[0], top = (R.win || [])[0]; S.confAns = true; S.pickConf = best.u;
+    S.ans = {k:"confirm", title:"Confirmer", btn:`J'ai compris : je choisis ${best.san}`, build:() => "",
+      html:`<p class="ans-intro">Le coach compare les premiers coups de tes variantes WIN avec l'évaluation de l'ordinateur.</p><div class="ans-sec"><p class="ans-h">🧮 Tes coups, du meilleur au moins bon</p><ul>${L.map((x, i) => `<li class="${i === 0 ? "best" : ""}"><b>${i === 0 ? "✓ " : ""}${esc(x.san)}</b>${evalBar(x.cp, x.mate, true)}<span>${x.rank >= 0 ? `n°${x.rank + 1} des 5 meilleurs coups de l'ordinateur` : "pas dans les 5 meilleurs coups de l'ordinateur"} · ${esc(this.why(S.fen, x.u))} · ${this.evWords(x.cp, x.mate)}.</span></li>`).join("")}</ul></div>` +
+        `<div class="ans-sec key"><p class="ans-h">⭐ Le bon choix : ${esc(best.san)}</p><p>${esc(best.san)} ${esc(this.why(S.fen, best.u))} et c'est ${best.rank === 0 ? "le meilleur coup de l'ordinateur." : best.rank > 0 ? `le n°${best.rank + 1} des meilleurs coups de l'ordinateur.` : "le meilleur de tes coups."}${top && top.u !== best.u ? ` L'ordinateur, lui, préférait ${esc(top.san)} : ${esc(this.why(S.fen, top.u))}. Pense à ce coup la prochaine fois dans tes variantes.` : ""}</p></div>` + this.ansPosHtml(R)};
+    this.render(); Play.render(); },
+  ansDone(){
+    const S = this.ls, A = S && S.ans; if(!A) return; S.ans = null; S.sol = null;
+    if(A.k === "scan"){ this.checkScan(); return; }
+    if(A.k === "confirm"){ this.toast(`Le coup ${frSan(uciToMove(S.fen, S.pickConf).san)} est choisi : clique « Je joue ce coup ».`); this.render(); Play.render(); return; }
+    const kind = A.k, I = S.im[kind], D = this.depthGet();
+    I.vars = A.lines.map(V => (V.full || V.pv).slice(0, D * 2)); while(I.vars.length < 3) I.vars.push(I.vars[0].slice()); I.vi = 0; I.coachFill = true; I.hideCard = false;
+    if(I.ansPlan){ if(kind === "d") S.dz.plan = I.ansPlan; else S.wplan = I.ansPlan; }
+    this.vx = {kind, build:true, start:I.start, plies:I.vars[0].slice(), idx:I.vars[0].length, own:true, reply:false, busy:false}; this.vxBuild();
+    this.render(); Play.render(); this.lvValidate(kind); },
   /* ---- Apprentissage : étapes obligatoires ---- */
   learnHtml(R, chip){
     const S = this.ls; if(!S) return "";
@@ -5757,6 +5882,8 @@ const Gd = {
     const steps = [["scan", "1 Scan"], ["danger", "2 Danger"], ["win", "3 Win"], ["confirm", "4 Confirmer"], ["play", "5 Jouer"]];
     const tm = this.vxTurnMine(), real = ({scanres:"scan", dres:"danger", cand:"win", wres:"win"}[S.step] || S.step), ri = steps.findIndex(x => x[0] === real), ti = -1;
     let h = `<div class="cx-steps five">${steps.map(([k, t], i) => `<span class="${i === ti ? "on" + (i === 1 ? " dz" : "") : i === ri ? (i === 1 ? "on dz" : "on") : i < ri ? "done" : ""}">${t}</span>`).join("")}</div>`;
+    if(S.ans) return h + this.ansHtml() + (this.waitAns ? `<div class="cx-alert ok-a"><span>Le coach prépare la réponse…</span></div><div class="cx-prog"><i></i></div>` : "");
+    if(this.waitAns) return h + `<div class="cx-alert ok-a"><span>Le coach prépare la réponse…</span></div><div class="cx-prog"><i></i></div>`;
     const planBtns = (sel, act) => `<div class="cx-plans">${Object.entries(PL).map(([k, t]) => `<button data-a="${act}" data-v="${k}" aria-pressed="${sel === k}">${t}</button>`).join("")}</div>`;
     const planRes = (pc, who) => `<div class="cx-grp ${pc.ok ? "ok" : "warn"}"><div class="hd">${pc.ok ? "✓" : "✗"} Plan ${who} : « ${PL[pc.mine] || "–"} »</div><span class="cx-none">${pc.ok ? "Bien vu." : "Plans possibles ici :"} ${pc.truth.map(x => PL[x]).join(" · ")}</span></div>`;
     if(S.step === "scan"){
@@ -5766,6 +5893,7 @@ const Gd = {
       h += `<div class="cx-q">${cats.map(([k, t, c, sub]) => `<div class="cx-qr${S.cat === k ? " on" : ""}" style="--cc:${c}"><button class="q" data-a="cat" data-v="${k}" aria-pressed="${S.cat === k}"><i></i><span><b>${t}</b><small>${sub}</small></span><em>${S.none[k] ? "✓" : S.marks[k].length}</em></button><button class="n" data-a="none" data-v="${k}" aria-pressed="${!!S.none[k]}">Rien</button></div>`).join("")}</div>`;
       h += `<p class="cx-h">Les 5 critères : qui a l'avantage ? <small style="text-transform:none;font-weight:600">(clique sur un critère pour l'explication)</small></p>` + ["dev:Développement", "esp:Espace", "mat:Matériel", "roi:Sécurité du roi", "str:Structure de pions"].map(s => { const [kk, t] = s.split(":"); return `<div class="cx-crit"><button class="cx-cname${S.critInfo === kk ? " on" : ""}" data-a="critinfo" data-k="${kk}">${t} <i>?</i></button><span class="cx-yn">${[["+", "Moi"], ["=", "="], ["-", "Lui"]].map(([v, l]) => `<button data-a="crit" data-k="${kk}" data-v="${v}" aria-pressed="${S.crit[kk] === v}">${l}</button>`).join("")}</span></div>${S.critInfo === kk ? `<div class="cx-pinfo w" style="margin:2px 0 6px">${CRIT_HELP[kk]}</div>` : ""}`; }).join("");
       h += `<button class="cx-next" data-a="scanok" ${this.busy && this.waitScan ? "disabled" : ""}>Valider mon scan</button>`;
+      h += this.ansBtn("scan");
     } else if(S.step === "scanres"){
       const r = S.res, names = {myDanger:"Mes pièces en danger", targets:"Cibles à gagner", loose:"Pièces adverses mal défendues"};
       h += `<div class="cx-score"><b>${r.scan} %</b><span>Scan · critères ${r.crit} %</span></div>`;
@@ -5773,7 +5901,7 @@ const Gd = {
         if(it) h += `<div class="cx-teach ${it.k}"><div class="hd"><span>Explication ${cf + 1} / ${It.length}</span><span class="nav"><button data-a="cfp" aria-label="Explication précédente">◀</button><button data-a="cfn" aria-label="Explication suivante">▶</button></span></div><p>${it.k === "ok" ? "✓ " : it.k === "miss" ? "✗ " : "⚠ "}${esc(it.t)}</p><small>${it.sq ? (it.ar && it.ar.length ? "Regarde l'échiquier : la flèche verte montre la pièce qui peut aller sur cette case." : "Regarde l'échiquier : flèches rouges = attaquants, vertes = défenseurs.") : ""}</small></div>`; }
       h += Object.entries(r.det).map(([k, d]) => `<div class="cx-grp"><div class="hd">${names[k]} · ${d.s} %</div>${d.ok.length ? `<div>✓ Trouvées : ${d.ok.join(", ")}</div>` : ""}${d.miss.length ? `<div style="color:var(--bad)">✗ Oubliées (pointillés) : ${d.miss.join(", ")}</div>` : ""}${d.wrong.length ? `<div style="color:#9A6A00">⚠ En trop (cercle orange) : ${d.wrong.join(", ")}</div>` : ""}${d.useful && d.useful.length ? `<div style="color:#2563EB">≈ Cases utiles (bleu) : ${d.useful.join(", ")}</div>` : ""}${!d.ok.length && !d.miss.length && !d.wrong.length ? `<div>✓ Rien à signaler : bien vu.</div>` : ""}</div>`).join("");
       h += `<div class="cx-grp"><div class="hd">Les 5 critères · ${r.crit} %</div>${r.critD.map(x => `<div>${x.ok ? "✓" : "✗"} ${x.t} : ${x.ok ? "bien vu" : `tu as mis « ${x.me === "+" ? "Moi" : x.me === "-" ? "Lui" : "="} », la bonne réponse est « ${x.v === "+" ? "Moi" : x.v === "-" ? "Lui" : "="} »`}</div>`).join("")}</div>`;
-      if((S.items || []).some(x => x.k !== "ok")) h += `<button class="cx-next" data-a="fixscan" style="background:#F5C542;color:#1B1F27">Je vais corriger mon scan</button>`;
+      if((S.items || []).some(x => x.k !== "ok")) h += `<button class="cx-next" data-a="fixscan" style="background:#F5C542;color:#1B1F27">Je vais corriger mon scan</button>` + (S.res && S.res.coach ? "" : this.ansBtn("scan"));
       h += `<button class="cx-next" data-a="towin2">Étape suivante : DANGER (ce que menace l'adversaire) →</button>`;
     } else if(S.step === "danger" || S.step === "dres"){
       h += this.lvStepHtml("d", R);
@@ -5784,6 +5912,7 @@ const Gd = {
       h += `<p class="cx-h">4. Quel coup je joue ?</p><p class="cx-none" style="margin:0">Choisis un des premiers coups de tes variantes WIN, <b>d'après ta propre évaluation</b>. Le professeur ne donne pas d'indice ici : c'est ta décision. Tu auras l'évaluation de l'ordinateur après avoir joué.</p>`;
       h += `<div class="cx-confs">${L.map(x => `<button data-a="conf" data-u="${x.u}" aria-pressed="${S.pickConf === x.u}"><b>${x.san}</b><small>variante ${x.vi + 1} : ${esc(x.line.slice(1, 5).join(" "))}…</small></button>`).join("")}</div>`;
       h += `<button class="cx-next" data-a="lvconf" ${S.pickConf ? "" : "disabled"}>Je joue ce coup</button>`;
+      if(!S.confAns) h += this.ansBtn("confirm");
     } else if(S.step === "play"){
       const san = S.conf ? frSan(uciToMove(S.fen, S.conf).san) : "";
       h += `<p class="cx-h">5. Joue ton coup</p><div class="cx-teach ok"><p><b>Ton choix : ${san}</b>. Déplace la pièce éclairée sur l'échiquier. Après ton coup, tu verras l'évaluation de l'ordinateur et ses 5 meilleurs coups.</p></div>`;
