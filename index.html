@@ -438,6 +438,12 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .cx-ans li .evb{display:inline-flex;vertical-align:middle;width:90px;margin:0 6px}
 .ca-stu{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:13.5px}.ca-stu select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line)}
 .ca-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13.5px}.ca-steps span{font-weight:700}.ca-steps label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}.ca-stu .ca-steps{flex-basis:100%;margin-top:4px}
+#cxCoach .cc-st{display:flex;gap:8px;align-items:flex-start;margin:5px 0 0}#cxCoach .cc-st i{flex:none;font-style:normal;font-weight:800;font-size:12px;width:20px;height:20px;border-radius:50%;background:#F5C542;color:#1B1F27;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+#cxCoach.ok .cc-st i{background:#30A46C;color:#fff}#cxCoach p.cc-l{margin-top:4px}
+#cxCoach .cc-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;padding-top:7px;border-top:1px solid #3A4250;font-size:12px;color:#C9D1DD}
+#cxCoach .cc-leg span{display:inline-flex;align-items:center;gap:5px}
+#cxCoach .cc-leg b{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:5px;font-size:11px}
+#cxCoach .lg-r{color:#fff;background:#D93025}#cxCoach .lg-g{color:#fff;background:#15781B}#cxCoach .lg-y{background:transparent;border:2px solid #F5C542}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1929,6 +1935,11 @@ const store = {
   set(k, v){ try { localStorage.setItem("ej_" + k, JSON.stringify(v)); } catch(e){} }
 };
 let P = null;
+/* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
+const APP_V = "2026-12-21c";
+(function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
+  fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
+    if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
 const isT = () => P && P.role === "teacher";
 /* bouton « Réponse du coach » : activé ou désactivé par le coach (classe entière, ou joueur par joueur) */
 const CA_STEPS = [["scan", "Scan"], ["d", "DANGER"], ["w", "WIN"], ["confirm", "Confirmer"]];
@@ -3020,7 +3031,7 @@ const Play = {
       if(M){ if(!cc){ cc = document.createElement("div"); cc.id = "cxCoach"; pb.insertAdjacentElement("afterend", cc); ["pointerdown", "mousedown", "touchstart", "mouseup", "pointerup"].forEach(ev => cc.addEventListener(ev, e => e.stopPropagation())); cc.addEventListener("click", e => { e.stopPropagation(); Gd.click(e); }); }
         const SL = Gd.spotlight() || (M.sq ? [M.sq] : []), ys = SL.map(q => this.board.xy(q)[1]), low = ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length >= 3.5 : false;
         cc.className = M.tone + " nobg" + (Gd.ls.cardMin && cc.parentElement === pb ? " min" : "");
-        cc.innerHTML = `<div class="cc-card" role="dialog" aria-live="polite"><div class="cc-h">${M.nobg ? "" : M.tone === "ok" ? "✓ " : M.tone === "warm" ? "🔥 " : M.tone === "cold" ? "❄ " : "💡 "}${esc(M.title)}</div>${M.text ? `<p${M.html ? ' class="cc-l"' : ""}>${M.html ? M.text : esc(M.text)}</p>` : ""}<button class="cc-eye" data-a="cardmin" title="${Gd.ls.cardMin ? "Afficher le message" : "Réduire pour voir l'échiquier"}">${Gd.ls.cardMin ? "▴ Lire" : "▾ Voir l'échiquier"}</button><div class="cc-b">${M.nav ? `<button class="ghost" data-a="${M.nav.p || "cfp"}" data-v="${M.nav.pv || ""}" aria-label="Précédent">◀</button><button class="ghost" data-a="${M.nav.n || "cfn"}" data-v="${M.nav.nv || ""}" aria-label="Suivant">▶</button><span style="flex:1"></span>` : ""}${M.reveal ? `<button class="ghost" data-a="${M.revealAct || "coachshow"}">Voir la correction</button>` : ""}<button data-a="${M.act || "coachok"}">${esc(M.btn)}</button></div></div>`;
+        cc.innerHTML = `<div class="cc-card" role="dialog" aria-live="polite"><div class="cc-h">${M.nobg ? "" : M.tone === "ok" ? "✓ " : M.tone === "warm" ? "🔥 " : M.tone === "cold" ? "❄ " : "💡 "}${esc(M.title)}</div>${M.text ? `<p${M.html ? ' class="cc-l"' : ""}>${M.html ? M.text : esc(M.text)}</p>` : ""}<button class="cc-eye" data-a="cardmin" title="${Gd.ls.cardMin ? "Afficher le message" : "Réduire pour voir l'échiquier"}">${Gd.ls.cardMin ? "▴ Lire" : "▾ Voir l'échiquier"}</button><div class="cc-b">${M.nav ? `<button class="ghost" data-a="${M.nav.p || "cfp"}" data-v="${M.nav.pv || ""}" aria-label="Précédent">◀</button><button class="ghost" data-a="${M.nav.n || "cfn"}" data-v="${M.nav.nv || ""}" aria-label="Suivant">▶</button><span style="flex:1"></span>` : ""}${M.reveal ? `<button class="ghost" data-a="${M.revealAct || "coachshow"}">Voir la correction</button>` : ""}${M.alt ? `<button class="ghost" data-a="${M.alt.act}" data-k="${M.alt.k || M.k || ""}">${esc(M.alt.t)}</button>` : ""}<button data-a="${M.act || "coachok"}" data-k="${M.k || ""}">${esc(M.btn)}</button></div>${(M.leg || (Gd.ls.zone && Gd.ls.zone.length)) ? `<div class="cc-leg">${M.leg || `<span><b class="lg-y"></b> cases jaunes sur l'échiquier : regarde ici</span>`}</div>` : ""}</div>`;
         if(cc.parentElement === pb) this.placeCard(cc, M, SL);
         else if(cc.dataset.t !== M.title){ cc.dataset.t = M.title; requestAnimationFrame(() => { const r = cc.getBoundingClientRect(); if(r.bottom > innerHeight) cc.scrollIntoView({block:"end", behavior:"smooth"}); }); } }
       else if(cc) cc.remove(); }
@@ -4609,6 +4620,7 @@ const Gd = {
       if(v.idx > 0){ const u = v.plies[v.idx - 1], r = v.review && v.res ? v.res[v.idx - 1] : null;
         out.arrows = this.reasonArrows(v.fens[v.idx - 1], u);
         if(r && (!["best", "exc", "good", "mate", "book"].includes(r.c) || r.out5) && r.bu !== u) out.arrows.push([r.bu.slice(0, 2), r.bu.slice(2, 4), "#30A46C", .2]); }
+      const Wr = this.ls && this.ls.wrong; if(Wr && Wr.fen === f && !(this.ls.sol && this.ls.sol.fen === f)) out.arrows = out.arrows.concat([[Wr.u.slice(0, 2), Wr.u.slice(2, 4), "#D93025", .2, "✗"]]);
       const So = this.ls && this.ls.sol; if(So && So.fen === f){ const me = this.side(), g1 = new Chess(f); out.arrows = So.pv.map((u, i) => { const col = g1.turn() === me ? "#15781B" : "#C8463A"; g1.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); return [u.slice(0, 2), u.slice(2, 4), col, i ? .18 : .24, String(i + 1)]; }); }
       if(g.in_check()) out.check = kingSq(f, g.turn());
       return out;
@@ -5191,7 +5203,7 @@ const Gd = {
   /* ===================== APPRENTISSAGE v2 : DANGER → WIN → CONFIRMER → JOUER → BILAN =====================
      Le joueur décide d'abord (plan + 3 variantes à la profondeur choisie), puis il valide ; ensuite seulement
      le logiciel évalue, explique, et le guide avec des indices pour corriger (retour au moment de l'erreur). */
-  depthGet(){ if(!this.depth){ let d = 5; try{ d = +localStorage.getItem("ej_depth") || 5; }catch(e){} this.depth = Math.max(1, Math.min(20, d)); } return this.depth; },
+  depthGet(){ if(!this.depth){ let d = 3; try{ d = +localStorage.getItem("ej_depth") || 3; }catch(e){} this.depth = Math.max(1, Math.min(20, d)); } return this.depth; },
   depthSet(n){ this.depth = Math.max(1, Math.min(20, +n || 5)); try{ localStorage.setItem("ej_depth", String(this.depth)); }catch(e){} },
   lvClock(next){ const S = this.ls; if(!S) return; const now = Date.now(); S.times = S.times || {scan:0, danger:0, win:0, conf:0};
     if(S.clk && S.clkT) S.times[S.clk] = (S.times[S.clk] || 0) + (now - S.clkT); S.clk = next || null; S.clkT = now; },
@@ -5311,6 +5323,7 @@ const Gd = {
     I.checking = false; return out;
   },
   lvPts(r){ const b = {best:100, exc:100, good:85, inac:55, mist:25, blun:0, mate:100}[r.c]; return r.out5 ? Math.min(b, 60) : b; },
+  lvMust(r, j){ return ["mist", "blun"].includes(r.c) || (j === 0 && r.out5); },
   lvBad(r, j){ return ["inac", "mist", "blun"].includes(r.c) || (j === 0 && r.out5); },
   lvTxt(r){ const why = (this.reasonText(r.fb, r.u) || "").replace(/^(WIN|DANGER) · [^:]*: /, ""), who = r.role === "WIN" ? "ton coup" : "coup de l'adversaire";
     if(r.out5) return `✗ ${r.role} · ${r.san} (${who}) : ce premier coup n'est pas parmi les 5 meilleurs ${r.role === "WIN" ? "pour toi" : "de l'adversaire"}.`;
@@ -5337,7 +5350,7 @@ const Gd = {
   },
   lvProblems(kind){ const S = this.ls, I = S.im[kind], P = []; if(!I || !I.res) return P;
     if(I.plan && !I.plan.ok) P.push({key:"plan-" + kind, kind:"plan", k:kind, truth:I.plan.truth});
-    I.res.forEach((r, vi) => { const j = r.plies.findIndex((x, jj) => this.lvBad(x, jj)); if(j >= 0) P.push({key:"mv-" + kind + "-" + r.plies[j].fb, kind:"move", vi, j, r:r.plies[j], k:kind}); });
+    I.res.forEach((r, vi) => { const j = r.plies.findIndex((x, jj) => this.lvMust(x, jj)); if(j >= 0) P.push({key:"mv-" + kind + "-" + r.plies[j].fb, kind:"move", vi, j, r:r.plies[j], k:kind}); });
     return P; },
   lvReview(kind, fresh){
     const S = this.ls, I = S.im[kind]; if(!I || !I.res) return; const P = this.lvProblems(kind);
@@ -5347,7 +5360,10 @@ const Gd = {
     S.zone = null; S.cardMin = false;
     if(!P.length){ I.hideCard = true; S.coach = {tone:"ok", title:I.tries === 1 ? `Bravo ! Ton ${kind === "d" ? "DANGER" : "WIN"} est juste du premier coup.` : `Bravo, tout est juste maintenant ! (${I.tries} essais)`, text:`Note ${kind === "d" ? "DANGER" : "WIN"} : ${this.lvNote(I)} %${I.pen ? ` (1er essai ${I.score1} %, aides −${I.pen})` : " au premier essai"}. ${kind === "d" ? "Étape suivante : WIN, à toi de trouver ton coup." : "Étape suivante : choisis ton coup parmi tes variantes."}`, btn:"Continuer"}; this.render(); Play.render(); return; }
     if(fresh){ const T = this.closeTitle(P.length, I.lastE); I.lastE = P.length; I.hideCard = false;
-      S.coach = {tone:T.tone, title:`${kind === "d" ? "DANGER" : "WIN"} : ${I.score} % · ${T.title}`, text:`Le coach a corrigé tes variantes${I.plan && I.plan.ok ? " et ton plan est juste ✓" : ""}. ${P.length} chose${P.length > 1 ? "s" : ""} à revoir. Clique « Voir la 1re correction » : l'échiquier revient au moment de l'erreur et tu cherches avec des indices.`, btn:"Voir la 1re correction", act:"lvcorr"}; }
+      const K = kind === "d" ? "DANGER" : "WIN", nx = kind === "d" ? "Passer à WIN →" : "Choisir mon coup →", n = P.length, good = I.score >= 80;
+      S.coach = good
+        ? {tone:"ok", nobg:false, title:`Bien joué ! ${K} : ${I.score} %`, html:true, text:`<span class="cc-st"><span>Ton ${K} est bon${I.plan && I.plan.ok ? " et ton plan est juste" : ""}. ✓</span></span><span class="cc-st"><span>Il reste ${n} petite${n > 1 ? "s" : ""} chose${n > 1 ? "s" : ""} à améliorer : <b>c'est facultatif</b>.</span></span><span class="cc-st"><span>Tu peux continuer tout de suite, ou corriger pour progresser.</span></span>`, btn:nx, act:"lvnext", k:kind, alt:{act:"lvcorr", t:"Corriger (facultatif)"}}
+        : {tone:T.tone, title:`${K} : ${I.score} % · ${n} erreur${n > 1 ? "s" : ""} à corriger`, html:true, text:`<span class="cc-st"><i>1</i><span>Clique « Voir l'erreur » : l'échiquier revient juste avant l'erreur.</span></span><span class="cc-st"><i>2</i><span>Lis l'explication et regarde les couleurs sur l'échiquier.</span></span><span class="cc-st"><i>3</i><span>Rejoue un meilleur coup, termine la variante, puis clique « Valider ».</span></span>`, btn:"Voir l'erreur", act:"lvcorr", alt:{act:"lvnext", k:kind, t:"Passer quand même"}}; }
     this.render(); Play.render();
   },
   /* Correction en 3 niveaux (même endroit) : 1) correction  2) indice  3) l'ordinateur montre la meilleure suite ; ensuite le joueur refait sa variante. */
@@ -5371,18 +5387,22 @@ const Gd = {
       S.coach = {tone, title:`${head} · ${kind === "d" ? "plan de l'adversaire" : "ton plan"}`, text:tx + " Change ton plan dans la liste, puis clique « Valider ».", btn:lv >= 3 ? "Je refais mon choix" : "Je vais corriger", act:"lvfix", sq:mv[0] ? mv[0].slice(0, 2) : null};
       return this.lvCard(S.coach);
     }
-    const r = p.r, v = this.vx; I.vi = p.vi;
+    const r = p.r, v = this.vx; I.vi = p.vi; S.wrong = {fen:r.fb, u:r.u};
     if(v){ v.plies = I.vars[p.vi].slice(); this.vxBuild(); v.res = (I.res[p.vi] || {}).plies || []; v.idx = p.j; }
     const mine = r.role === "WIN", t = this.pieceAt(r.fb, r.bu.slice(0, 2)), where = `Variante ${p.vi + 1} · coup ${this.lvPairs(p.j) + 1}`;
-    const what = r.out5 ? (mine ? "n'est pas parmi tes 5 meilleurs coups" : "n'est pas un des 5 coups les plus dangereux de l'adversaire") : r.c === "inac" ? "est imprécis : il y avait mieux" : r.c === "mist" ? "est une erreur : il y avait bien mieux" : "est une grosse erreur";
+    const what = r.out5 ? (mine ? "Ce n'est pas un de tes 5 meilleurs coups." : "Ce n'est pas un des 5 coups les plus dangereux pour toi.") : r.c === "inac" ? "Ce coup est imprécis : il y avait mieux." : r.c === "mist" ? "Ce coup est une erreur : il y avait bien mieux." : "Ce coup est une grosse erreur.";
+    const myCol = this.side() === "w" ? "Blancs" : "Noirs", opCol = this.side() === "w" ? "Noirs" : "Blancs", who = mine ? `pour toi (${myCol})` : `pour l'adversaire (${opCol})`;
+    const look = mine ? "Cherche dans l'ordre : un échec ? une prise ? une menace ? Sinon, un coup qui améliore une pièce." : `Mets-toi à la place des ${opCol} : quel coup te ferait le plus mal ? Un échec ? Une prise ? L'attaque d'une de tes pièces ?`;
+    const howTo = `Clique « Je corrige », joue un autre coup ${who} sur l'échiquier, termine la variante, puis clique « Valider ».`;
+    const st = (n, t) => `<span class="cc-st"><i>${n}</i><span>${t}</span></span>`, LEG_R = `<span><b class="lg-r">➜</b> flèche rouge : le coup à changer</span>`, LEG_Y = `<span><b class="lg-y"></b> cases jaunes : cherche ici</span>`;
     if(lv === 1){
-      S.zone = [r.u.slice(0, 2), r.u.slice(2, 4)];
-      S.coach = {tone, sq:r.u.slice(0, 2), title:`${head} · ${where} : ${r.san}`, text:`L'échiquier est revenu au moment de l'erreur. Ici, ${r.san} ${what}. ${mine ? "Avant de rejouer, regarde dans l'ordre : échecs, prises, menaces." : "Mets-toi à la place de l'adversaire : que veut-il attaquer ?"} Clique « Je vais corriger », rejoue ce coup et termine ta variante.`, btn:"Je vais corriger", act:"lvfix"};
+      S.zone = null;
+      S.coach = {tone, sq:r.u.slice(0, 2), title:`${head} · ${where}`, html:true, text:st(1, `Dans ta variante, tu as joué <b>${esc(r.san)}</b> ${who} (flèche rouge). ${what}`) + st(2, look) + st(3, howTo), btn:"Je corrige", act:"lvfix", leg:LEG_R};
       return this.lvCard(S.coach);
     }
     if(lv === 2){
       S.zone = this.zoneOf(r.bu.slice(0, 2));
-      S.coach = {tone, sq:r.bu.slice(0, 2), title:`${head} · ${where}`, text:`Encore à revoir. Indice : pense ${this.aTo(t, mine)}, en ${r.bu.slice(0, 2)} (zone éclairée). Où peut-${"rq".includes(t || "") ? "elle" : "il"} aller pour ${mine ? "gagner du terrain ou menacer" : "te menacer"} ? Clique « Je vais corriger », puis rejoue.`, btn:"Je vais corriger", act:"lvfix"};
+      S.coach = {tone, sq:r.bu.slice(0, 2), title:`${head} · ${where}`, html:true, text:st(1, `Ce n'est toujours pas le meilleur coup ${who}.`) + st(2, `Indice : la bonne pièce est dans les <b>cases jaunes</b> : c'est ${esc((this.aTo(t, mine) || "la pièce").replace(/^à /, ""))}. Où peut-${"rq".includes(t || "") ? "elle" : "il"} aller pour ${mine ? "menacer ou gagner quelque chose" : "te menacer"} ?`) + st(3, howTo), btn:"Je corrige", act:"lvfix", leg:LEG_R + LEG_Y};
       return this.lvCard(S.coach);
     }
     /* niveau 3 : la meilleure suite de l'ordinateur, à partir de l'endroit de l'erreur */
@@ -5395,21 +5415,22 @@ const Gd = {
       const txt = sans.map((x, i) => { const ply = i + (wtm ? 0 : 1); return (ply % 2 === 0 ? `${no + Math.floor(ply / 2)}. ` : i === 0 ? `${no}… ` : "") + x; }).join(" ");
       S.sol = {fen:r.fb, pv:pv.slice(0, 6)}; S.zone = [r.bu.slice(0, 2), r.bu.slice(2, 4)];
       const why = (this.reasonText(r.fb, r.bu) || "").replace(/^(WIN|DANGER) · [^:]*: /, "");
-      S.coach = {tone, sq:r.bu.slice(0, 2), title:`${head} · ${where}`, text:`Voici la meilleure suite de l'ordinateur à partir d'ici : ${txt}. Le premier coup, ${frSan(uciToMove(r.fb, r.bu).san)}${why ? ", " + why : ""}. Les flèches numérotées la montrent sur l'échiquier. Maintenant, refais ta variante toi-même pour bien la retenir.`, btn:"Je refais ma variante", act:"lvfix"};
+      S.wrong = null;
+      S.coach = {tone, sq:r.bu.slice(0, 2), title:`${head} · ${where}`, html:true, text:`<span class="cc-st"><i>1</i><span>Le bon coup était <b>${esc(frSan(uciToMove(r.fb, r.bu).san))}</b>${why ? " : " + esc(why) : ""}.</span></span><span class="cc-st"><i>2</i><span>La meilleure suite de l'ordinateur : <b>${esc(txt)}</b>. Suis les flèches dans l'ordre 1, 2, 3…</span></span><span class="cc-st"><i>3</i><span>Clique « Je refais ma variante » et rejoue-la toi-même pour bien la retenir.</span></span>`, btn:"Je refais ma variante", act:"lvfix", leg:`<span><b class="lg-g">1</b> flèches vertes : tes coups</span><span><b class="lg-r">2</b> flèches rouges : l'adversaire</span>`};
       this.lvCard(S.coach);
     });
   },
   lvFix(){
-    const S = this.ls, p = S.pending; S.coach = null; S.sol = null; if(!p){ this.render(); return; }
+    const S = this.ls, p = S.pending; S.coach = null; S.sol = null; if(!p){ this.render(); return; } if(p.kind === "move") S.wrong = {fen:p.r.fb, u:p.r.u};
     const k = p.k, I = S.im[k]; I.res = null; I.hideCard = false; S.step = k === "d" ? "danger" : "cand";
     if(p.kind === "move"){ I.vi = p.vi; I.vars[p.vi] = I.vars[p.vi].slice(0, p.j); }
     else S.planNeed = k;
     this.vx = {kind:k, build:true, start:I.start, plies:I.vars[I.vi].slice(), idx:I.vars[I.vi].length, own:true, reply:false, busy:false}; this.vxBuild();
-    if(p.kind === "move") this.toast(`À toi : rejoue ${p.r.role === "WIN" ? "ton coup" : "le coup de l'adversaire"} (cases éclairées = indice), puis termine la variante ${p.vi + 1} et clique « Valider ».`);
+    if(p.kind === "move") this.toast(`À toi : joue un autre coup ${p.r.role === "WIN" ? "pour toi" : "pour l'adversaire"} que ${p.r.san} (flèche rouge)${S.zone ? ", avec une pièce des cases jaunes" : ""}. Puis termine la variante ${p.vi + 1} et clique « Valider ».`);
     else this.toast("Choisis un autre plan dans la liste, puis clique « Valider ».");
     this.render(); Play.render();
   },
-  lvNext(kind){ const S = this.ls; S.coach = null; S.zone = null; S.pending = null; S.lastCard = null; this.vx = null;
+  lvNext(kind){ const S = this.ls; S.coach = null; S.zone = null; S.pending = null; S.lastCard = null; S.wrong = null; S.sol = null; this.vx = null;
     if(kind === "d"){ this.lvClock("win"); this.lvOpen("w"); }
     else { this.lvClock("conf"); S.step = "confirm"; S.pickConf = null; this.render(); Play.render(); } },
   lvConfList(){ const S = this.ls, I = S.im && S.im.w, L = []; (I ? I.vars : []).forEach((p, i) => { if(!p[0] || L.some(x => x.u === p[0])) return; const m = uciToMove(S.fen, p[0]); if(m) L.push({u:p[0], san:frSan(m.san), vi:i, line:pvSan(S.fen, p, 6)}); }); return L; },
@@ -5654,7 +5675,7 @@ const Gd = {
     if(a === "lvfix"){ this.lvFix(); return; }
     if(a === "lvagain"){ this.lvAgain(); return; }
     if(a === "lvshow"){ const S = this.ls, p = S.pending; S.coach = null; if(p) this.lvCorr(p.k, true); return; }
-    if(a === "lvnext"){ this.lvNext(b.dataset.k); return; }
+    if(a === "lvnext"){ const S = this.ls, k = b.dataset.k || (S && S.step === "dres" ? "d" : "w"); if(S) S.coach = null; this.lvNext(k); return; }
     if(a === "lvconf"){ const S = this.ls; if(!S.pickConf) return; S.conf = S.pickConf; S.step = "play"; S.coach = null; this.render(); Play.render(); return; }
     if(a === "lvback"){ const S = this.ls; S.conf = null; S.step = "confirm"; this.render(); Play.render(); return; }
     if(a === "bilanok"){ if(this.bilan) this.bilan.seen = true; this.render(); Play.render(); return; }
