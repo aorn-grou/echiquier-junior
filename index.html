@@ -404,6 +404,14 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .bmsg.below{position:static;left:auto;right:auto;top:auto;margin-top:8px;overflow:hidden;background:#1B1F27}
 .bwrap > #cxCoach .cc-eye{display:none}.bwrap > #cxCoach .cc-h{padding-right:0}
 .op-free{margin-top:6px;width:100%}
+.cx-op3{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.cx-op3 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.25;min-width:0}
+.cx-op3 button small{font-weight:500;color:var(--muted);font-size:11px}
+.cx-op3 button:hover:not(:disabled){border-color:var(--accent)}
+.cx-op3 button.on,.cx-op3 button.sel{background:var(--accent-soft);border-color:var(--accent)}
+.cx-op3 button:disabled{cursor:default}
+.cx-op3 button.danger{background:#C8463A;border-color:#C8463A;color:#fff}.cx-op3 button.danger small{color:#fff}
+.oplist button.bad{border-color:#E7B3AD}.oplist button.bad small{color:#C8463A}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2814,6 +2822,11 @@ const Play = {
     this.ply = this.hist.length; this.armed = true; Gd.begin(label ? {label, lines:lines || [sans]} : null); this.layout(); this.render();
     if(this.g.turn() !== this.me) this.ai();
   },
+  stopForOpening(q){
+    Track.ev(Gd.learn ? "Apprentissage" : "Partie", "Partie arrêtée pour changer d'ouverture", "info");
+    this.opChoice = null; this.newGame(true); this.opOpen(true); if(q){ $("opQ").value = q; this.opQ = q; this.opList(); }
+    toastMsg("Partie arrêtée (non comptée). Choisis la nouvelle ouverture, puis « Commencer ».");
+  },
   newGame(noAi){
     this.t0 = Date.now(); this.armed = false; this.g.reset(); this.fens = [this.g.fen()]; this.hist = []; this.ply = 0; this.over = null; this.hint = null; this.thinking = false; this.evalCp = 0; this.evalTxt = "0.0";
     this.lvlGame = this.set.lvl;
@@ -4323,7 +4336,18 @@ const Gd = {
     L.sort((a, b) => (b.side === me) - (a.side === me) || b.x - a.x || b.n - a.n);
     return L.slice(0, 40);
   },
-  renderOpList(){ const el = $("gdOpList"); if(!el) return; this.opCands = this.opCandidates(); el.innerHTML = this.opCands.map((o, i) => `<button data-a="op" data-v="${i}"><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></button>`).join("") || '<p class="small-note" style="margin:0">Aucune ouverture trouvée avec les coups déjà joués.</p>'; },
+  /* les ouvertures qui ne correspondent plus aux coups déjà joués : on peut recommencer une partie avec elles */
+  opIncompat(){
+    const q0 = this.opQ || ""; if(!q0.trim() || !Play.hist.length) return [];
+    const nm = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), q = nm(q0), ok = new Set((this.opCands || []).map(o => o.label)), out = [], seen = new Set();
+    OPENINGS.forEach(o => { if(!ok.has(o.name) && !seen.has(o.name) && nm(o.name + " " + o.eco).includes(q)){ seen.add(o.name); out.push({label:o.name, sub:o.eco}); } });
+    REPDB.forEach(F => { if(!ok.has(F.fr) && !seen.has(F.fr) && nm(F.fr).includes(q)){ seen.add(F.fr); out.push({label:F.fr, sub:F.l[0][0]}); } });
+    return out.slice(0, 8);
+  },
+  renderOpList(){ const el = $("gdOpList"); if(!el) return; this.opCands = this.opCandidates(); this.opBad = this.opIncompat();
+    let h = this.opCands.length ? `<p class="small-note" style="margin:0">Ouvertures possibles avec les coups déjà joués (la partie continue) :</p>` + this.opCands.map((o, i) => `<button data-a="op" data-v="${i}"><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></button>`).join("") : '<p class="small-note" style="margin:0">Aucune ouverture ne correspond aux coups déjà joués.</p>';
+    if(this.opBad.length) h += `<p class="small-note" style="margin:6px 0 0">Pas possible dans cette partie (les coups joués ne correspondent pas) :</p>` + this.opBad.map((o, i) => `<button data-a="oprestart" data-v="${i}" class="bad"><b>${esc(o.label)}</b><small>⏹ Arrêter la partie et recommencer avec cette ouverture</small></button>`).join("");
+    el.innerHTML = h; },
   reset(){ this.on = false; this.fixed = null; this.picker = false; this.opQ = ""; this.opening = null; this.log = []; this.pending = null; this.res = null; this.busy = false; this.leftTheory = 0; this.theory = ""; this.next = []; this.tab = "coups"; this.evalSet = false; this.varSel = null; this.cand = null; this.ls = null; this.learn = false; this.session = null; if(this.vx && this.vx.timer) clearInterval(this.vx.timer); this.vx = null; },
   begin(op){ this.reset(); this.on = true; this.learn = Play.set.mode === "learn" && Play.set.opp === "ai"; if(this.learn) this.session = {start:new Date().toISOString(), lvl:Play.lvlGame, color:Play.me}; if(op) this.fixed = op; this.checkTheory(); this.startTurn(); },
   end(){ if(this.on && this.learn) LearnRep.finishSession(this); this.on = false; this.res = null; this.busy = false; this.render(); },
@@ -5611,6 +5635,9 @@ const Gd = {
     if(a === "op"){ const o = this.opCands[+b.dataset.v]; this.fixed = {label:o.label, lines:o.lines}; this.picker = false; this.leftTheory = 0; this.theory = ""; this.checkTheory(); this.res = null; this.render(); Play.render(); if(this.auto || this.learn) this.run(); return; }
     if(a === "unop"){ this.fixed = null; this.leftTheory = 0; this.theory = ""; this.opening = null; this.checkTheory(); this.res = null; this.render(); Play.render(); return; }
     if(a === "auto"){ this.auto = b.checked; try{ localStorage.setItem("ej_coachAuto", this.auto ? "1" : "0"); }catch(_){} if(this.auto) this.run(); return; }
+    if(a === "opstop"){ if(!b.dataset.c){ b.dataset.c = 1; b.innerHTML = "Confirmer : arrêter cette partie<small>elle ne sera pas comptée</small>"; b.classList.add("danger"); setTimeout(() => { if(b.isConnected){ delete b.dataset.c; this.render(); } }, 5000); return; }
+      Play.stopForOpening(b.dataset.q || ""); return; }
+    if(a === "oprestart"){ const o = (this.opBad || [])[+b.dataset.v]; if(!o) return; if(!b.dataset.c){ b.dataset.c = 1; b.querySelector("small").textContent = "Confirmer : arrêter la partie et recommencer avec cette ouverture"; return; } Play.stopForOpening(o.label); return; }
     if(a === "quit"){ if(b.dataset.c){ const sd = this.side(); Play.finish(sd === "w" ? "b" : "w", "abandon"); } else { b.dataset.c = 1; b.textContent = "Confirmer : abandonner cette partie"; } return; }
   },
   /* ---------- panneau ---------- */
@@ -5632,7 +5659,10 @@ const Gd = {
       <div class="s">${this.fixed ? "Ouverture choisie" + (this.played && this.played !== this.fixed.label ? ` · sur l'échiquier : ${esc(opFr(this.played))}` : "") : opName ? `Reconnue automatiquement${this.opening && this.opening.eco ? " · " + this.opening.eco : ""}` : "Joue librement : le coach reconnaît l'ouverture."}</div>
       ${this.theory === "in" && this.next.length && my && !this.locked() ? `<div class="s">Coup de la théorie : ${this.next.map(x => `<b style="color:var(--fg)">${frSan(x.san)}</b>`).join(" ou ")}</div>` : ""}
       ${this.theory === "out" ? `<div class="s">${outWho} de la théorie au demi-coup ${this.leftTheory}. DANGER et WIN prennent le relais.</div>` : ""}
-      ${!Play.over ? `<div class="cx-links"><button data-a="annonce">${this.picker ? "Fermer" : this.fixed ? "Changer d'ouverture" : "Choisir une ouverture"}</button>${this.fixed ? `<button data-a="unop">Ne plus suivre l'ouverture (jouer librement)</button>` : ""}</div>` : ""}</div></div>`;
+      ${!Play.over ? `<div class="cx-op3">
+        <button data-a="annonce" class="${this.picker ? "on" : ""}" title="Garde la partie en cours et change l'ouverture suivie">${this.picker ? "✕ Fermer la liste" : `🔄 ${this.fixed ? "Changer d'ouverture" : "Choisir une ouverture"}<small>la partie continue</small>`}</button>
+        <button data-a="unop" class="${this.fixed ? "" : "sel"}" ${this.fixed ? "" : "disabled"} title="Ne plus suivre d'ouverture">${this.fixed ? "🔓 Jouer librement<small>ne plus suivre l'ouverture</small>" : "✓ Je joue librement<small>aucune ouverture suivie</small>"}</button>
+        <button data-a="opstop" title="Arrête cette partie et recommence avec une autre ouverture">⏹ Arrêter et changer d'ouverture<small>nouvelle partie</small></button></div>` : ""}</div></div>`;
     if(this.picker && !Play.over) h += `<div class="gdsec"><input id="gdOpQ" placeholder="Chercher : espagnole, sicilienne, Londres…" value="${esc(this.opQ || "")}" style="border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface-2);font:inherit" aria-label="Chercher une ouverture"><div class="oplist" id="gdOpList"></div></div>`;
     const lens = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>`;
     if(Play.over){ h += `<p class="cx-none">Partie terminée.${this.learnDone ? " Ton rapport d'apprentissage est enregistré." : " Ouvre la revue de partie pour voir toutes tes notes."}</p>`; }
