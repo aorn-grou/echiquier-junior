@@ -452,6 +452,26 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointe
 .ma-b.learn{border-color:#3F8F2A;background:#F1F8EC}
 .ma-x{align-self:flex-end;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:4px 6px}
 #sMode.one{grid-template-columns:1fr}
+.mg-rt{font-size:30px;font-weight:800;color:var(--accent,#3F8F2A);text-align:right}
+.mg-ext{border:2px solid #F5C542;background:linear-gradient(135deg,#FFF9E6,#FFFFFF);margin:0 0 16px;padding:16px 18px}
+.mg-ext-t{display:flex;gap:12px;align-items:flex-start}.mg-ext-ic{font-size:30px;line-height:1}.mg-ext h2{margin:0;font-size:19px}.mg-ext p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.mg-ext-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.mg-site{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:11px;text-decoration:none;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15);transition:transform .1s}
+.mg-site:hover{transform:translateY(-1px)}.mg-site b{font-size:16px}.mg-site span{font-size:13px;opacity:.92}
+.mg-site.li{background:#1F1F1F}.mg-site.cc{background:#5D9948}
+.mg-diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.mg-diff span{font-weight:700;font-size:13.5px}
+.mg-diff button,.mg-sides button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.mg-diff button.on,.mg-sides button.on{background:var(--accent,#3F8F2A);border-color:var(--accent,#3F8F2A);color:#fff}
+.mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.mg-th{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;cursor:pointer}
+.mg-th:hover{border-color:var(--accent,#3F8F2A)}.mg-th b{font-size:14.5px}.mg-th small{color:var(--muted);font-size:12.5px;line-height:1.35}.mg-thn{font-size:11.5px;color:var(--accent,#3F8F2A);font-weight:700;margin-top:2px}
+.mg-rushc{max-width:560px;padding:18px}.mg-rushc h2{margin:0 0 4px}.mg-rec{margin:10px 0 0}
+.mg-rushbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.mg-rushbar div{background:var(--bg2,#F3F2EE);border-radius:10px;padding:8px}.mg-rushbar b{display:block;font-size:22px}.mg-rushbar span{font-size:12px;color:var(--muted)}
+.mg-extl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.mg-extl a{color:var(--accent,#3F8F2A);font-weight:700;text-decoration:none}.mg-extl a:hover{text-decoration:underline}
+.mg-sides{display:flex;gap:8px}.mg-plan{margin:0;padding-left:20px;line-height:1.5;font-size:14px}.mg-plan li{margin:3px 0}
+.mg-keep{background:#FFF8E1;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:600}
+.mg-tab{width:100%;border-collapse:collapse;font-size:14px}.mg-tab th,.mg-tab td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}.mg-tab td .bar{display:inline-block;width:80px;vertical-align:middle;margin-right:6px}
+@media (max-width:760px){.mg-ext-b{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <title>Échiquier Junior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -486,6 +506,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 /* Navigation */
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
 .top-in{max-width:1320px;margin:0 auto;height:54px;display:flex;align-items:center;gap:18px}
+@media (min-width:1481px){.top-in{max-width:1480px}.nav a{padding:8px 9px;letter-spacing:.04em}}
 .logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:21px;text-decoration:none;color:var(--fg);white-space:nowrap}
 .logo img{width:30px;height:30px}
 .logo b{color:var(--accent);font-weight:600}
@@ -1145,6 +1166,33 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       </div>
       <div><p class="label">Exercices (dans l'ordre)</p><div class="dots" id="pzDots"></div></div>
     </aside>
+  </div>
+</section>
+
+<!-- ============ MILIEU DE PARTIE ============ -->
+<section class="view" id="v-milieu" hidden>
+  <div id="mgHome">
+    <div class="head">
+      <div><h1>Le milieu de partie</h1><p>Après l'ouverture, c'est le moment des attaques, des combinaisons et des plans. Entraîne-toi avec de vrais problèmes de parties, classés par thème, fais la course contre la montre, et apprends les plans des grandes structures de pions.</p></div>
+      <div class="prog"><p class="label" id="mgCount">Classement milieu de partie</p><div class="mg-rt" id="mgRt">800</div></div>
+    </div>
+    <div class="card mg-ext">
+      <div class="mg-ext-t"><span class="mg-ext-ic">🌐</span><div><h2>Lichess et Chess.com · milieu de partie</h2><p>Ouvre directement les meilleurs outils des deux sites dans un nouvel onglet (il faut Internet).</p></div></div>
+      <div class="mg-ext-b">
+        <a class="mg-site li" href="https://lichess.org/training/middlegame" target="_blank" rel="noopener"><b>Lichess</b><span>Problèmes de milieu de partie</span></a>
+        <a class="mg-site li" href="https://lichess.org/training/themes" target="_blank" rel="noopener"><b>Lichess</b><span>Problèmes par thème</span></a>
+        <a class="mg-site li" href="https://lichess.org/storm" target="_blank" rel="noopener"><b>Lichess</b><span>Puzzle Storm (contre la montre)</span></a>
+        <a class="mg-site cc" href="https://www.chess.com/puzzles" target="_blank" rel="noopener"><b>Chess.com</b><span>Problèmes</span></a>
+        <a class="mg-site cc" href="https://www.chess.com/puzzles/rush" target="_blank" rel="noopener"><b>Chess.com</b><span>Puzzle Rush (contre la montre)</span></a>
+        <a class="mg-site cc" href="https://www.chess.com/lessons" target="_blank" rel="noopener"><b>Chess.com</b><span>Leçons (stratégie, plans)</span></a>
+      </div>
+    </div>
+    <div class="optabs" id="mgTabs"><button data-v="th" aria-pressed="true">Problèmes par thème</button><button data-v="rush">Course contre la montre</button><button data-v="plans">Plans et structures</button><button data-v="stats">Mes statistiques</button></div>
+    <div id="mgBody"></div>
+  </div>
+  <div class="study" id="mgStudy" hidden>
+    <div class="bwrap"><div id="mgBoard"></div></div>
+    <aside class="card panel" id="mgPanel"></aside>
   </div>
 </section>
 
@@ -2002,7 +2050,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-21g";
+const APP_V = "2026-12-23a";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -2792,6 +2840,7 @@ function navItems(){
   const base = [
     {r:"apprendre", t:"Apprendre les bases", open:true},
     {r:"ouvertures", t:"Ouvertures", open:true},
+    {r:"milieu", t:"Milieu de partie", open:true},
     {r:"jouer", t:"Calculer", open:true},
     {r:"finales", t:"Finales", open:true},
     {r:"etude", t:"Étudier", open:true}
@@ -3308,6 +3357,217 @@ const Puz = {
     this.tried = true; this.side();
     this.result("fail", shown ? "Voici la solution" : "Pas tout à fait…", shown ? "Regarde la flèche verte, puis appuie sur « Réessayer » pour le jouer toi-même. Il faut réussir pour passer au suivant." : "Ce coup ne fait pas échec et mat. Essaie encore !");
   }
+};
+
+/* ---------- MILIEU DE PARTIE : problèmes par thème (base libre Lichess, CC0), course contre la montre, plans et structures ---------- */
+const MG_TH = {
+  mix:["Mélange milieu de partie", "Tous les thèmes, au hasard, à ton niveau."],
+  fork:["Fourchette", "Une pièce attaque deux pièces adverses en même temps."],
+  pin:["Clouage", "Une pièce ne peut pas bouger sans laisser prendre une pièce plus précieuse derrière elle."],
+  skewer:["Enfilade", "Une pièce précieuse est attaquée : elle doit bouger et laisse prendre la pièce derrière elle."],
+  discoveredAttack:["Attaque à la découverte", "On déplace une pièce qui bloquait l'attaque d'une pièce à longue portée (tour, fou, dame)."],
+  discoveredCheck:["Échec à la découverte", "On déplace une pièce et on découvre un échec donné par une autre pièce."],
+  doubleCheck:["Échec double", "Deux pièces donnent échec en même temps : le roi doit bouger."],
+  sacrifice:["Sacrifice", "On donne du matériel maintenant pour gagner plus ensuite (ou faire mat)."],
+  kingsideAttack:["Attaque sur le roi", "Attaque contre le roi adverse qui a roqué côté roi."],
+  queensideAttack:["Attaque à l'aile dame", "Attaque contre le roi adverse qui a roqué côté dame."],
+  exposedKing:["Roi exposé", "Le roi a peu de défenseurs autour de lui : cela finit souvent par un mat."],
+  attraction:["Attraction", "Un échange ou un sacrifice attire une pièce adverse sur une mauvaise case."],
+  deflection:["Déviation", "On détourne une pièce adverse de sa défense (on dit aussi « surcharge »)."],
+  hangingPiece:["Pièce en prise", "Une pièce adverse n'est pas assez défendue : on peut la prendre."],
+  trappedPiece:["Pièce piégée", "Une pièce adverse n'a plus de case pour s'échapper."],
+  capturingDefender:["Élimination du défenseur", "On prend la pièce qui défendait une autre pièce, puis on gagne celle-ci."],
+  clearance:["Dégagement", "Un coup (souvent avec menace) libère une case, une colonne ou une diagonale pour la suite."],
+  interference:["Interception", "On place une pièce entre deux pièces adverses pour couper leur défense."],
+  intermezzo:["Coup intermédiaire", "Avant le coup attendu, on joue d'abord une menace plus forte."],
+  quietMove:["Coup tranquille", "Ni échec, ni prise, ni menace directe, mais il prépare un coup gagnant."],
+  defensiveMove:["Coup de défense", "Le coup précis qu'il faut trouver pour ne pas perdre."],
+  xRayAttack:["Rayon X", "Une pièce attaque ou défend une case à travers une pièce adverse."],
+  advancedPawn:["Pion avancé", "Un pion très avancé chez l'adversaire, qui menace d'aller à dame."],
+  promotion:["Promotion", "Un pion va à dame (ou devient une autre pièce)."],
+  attackingF2F7:["Attaque sur f2 / f7", "Une attaque contre le pion faible f2 (ou f7), près du roi."],
+  mate:["Échec et mat", "Tous les problèmes qui finissent par un mat."],
+  mateIn1:["Mat en 1", "Trouve l'échec et mat en un coup."],
+  mateIn2:["Mat en 2", "Trouve l'échec et mat en deux coups."],
+  mateIn3:["Mat en 3", "Trouve l'échec et mat en trois coups."],
+  backRankMate:["Mat du couloir", "Le roi est enfermé sur sa dernière rangée par ses propres pions."],
+  oneMove:["En 1 coup", "Un seul coup à trouver."],
+  short:["Court", "Deux coups à trouver."],
+  long:["Long", "Trois coups à trouver."],
+  veryLong:["Très long", "Quatre coups ou plus à trouver."]
+};
+const MG_GROUPS = [["Recommandé", ["mix", "fork", "pin", "sacrifice", "kingsideAttack"]], ["Les tactiques", ["discoveredAttack", "discoveredCheck", "doubleCheck", "skewer", "attraction", "deflection", "hangingPiece", "trappedPiece", "capturingDefender", "clearance", "interference", "intermezzo", "xRayAttack", "quietMove", "defensiveMove", "advancedPawn", "promotion"]],
+  ["Attaque du roi et mats", ["exposedKing", "queensideAttack", "attackingF2F7", "mate", "mateIn1", "mateIn2", "mateIn3", "backRankMate"]], ["Par longueur", ["oneMove", "short", "long", "veryLong"]]];
+const MG_PLANS = [
+  {k:"iqp", t:"Le pion isolé (pion dame isolé)", fen:"r1bq1rk1/pp2bppp/2n1p3/3n4/3P4/2NB1N2/PP3PPP/R1BQR1K1 b - - 5 10", side:"w",
+    see:"Les Blancs ont un pion en d4 sans pion voisin sur les colonnes c et e : c'est un pion isolé. Il donne de l'espace et des cases (e5, c5) mais il peut devenir faible.",
+    pw:["Garder les pièces sur l'échiquier et attaquer le roi : batterie Dame en d3 + Fou en c2 contre h7, Cavalier en e5.", "Préparer la poussée d4-d5 pour ouvrir le jeu au bon moment.", "Placer une tour en e1 ou d1 derrière le pion."],
+    pb:["Bloquer le pion : un Cavalier en d5 est la meilleure pièce (le pion ne peut plus avancer).", "Échanger les pièces : plus il y a d'échanges, plus le pion devient faible en finale.", "Attaquer le pion d4 avec les tours sur la colonne d et la Dame."],
+    keep:"Avec le pion isolé : attaque ! Contre le pion isolé : bloque et échange.", aw:[["f3", "e5"], ["d1", "d3"], ["d3", "c2"]], ab:[["c6", "d4"], ["d8", "d4"], ["d5", "c3"]]},
+  {k:"carlsbad", t:"La structure Carlsbad (attaque de minorité)", fen:"r1bqr1k1/pp1nbppp/2p2n2/3p2B1/3P4/2NBPN2/PP3PPP/R4RK1 b - - 7 10", side:"w",
+    see:"Pions blancs a2-b2 contre pions noirs a7-b7-c6, et pions centraux d4 / d5. Les Blancs ont 2 pions contre 3 à l'aile dame : c'est la « minorité ».",
+    pw:["Attaque de minorité : avancer b2-b4-b5 pour créer un pion faible en c6 (ou une case faible en c6).", "Mettre les tours sur les colonnes b et c.", "Garder le Cavalier en c3 pour soutenir b5."],
+    pb:["Jouer à l'aile roi : Cavalier d7 vers f8 puis g6, Fou en d6 tourné vers le roi blanc.", "Placer un Cavalier en e4 (case très forte).", "Répondre à b5 par c6xb5 ou c6-c5 au bon moment."],
+    keep:"Les Blancs attaquent à l'aile dame avec b4-b5, les Noirs attaquent à l'aile roi.", aw:[["b2", "b4"], ["b4", "b5"], ["a1", "b1"]], ab:[["f6", "e4"], ["d7", "f8"], ["e7", "d6"]]},
+  {k:"chaine", t:"La chaîne de pions (Française avance)", fen:"r1b1kb1r/pp2nppp/1qn1p3/3pP3/3P4/5N2/PP2BPPP/RNBQK2R w KQkq - 1 8", side:"w",
+    see:"Les pions blancs d4-e5 et les pions noirs e6-d5 forment des chaînes bloquées. La règle : on attaque la chaîne par sa base.",
+    pw:["Garder la chaîne solide : défendre d4 (Cavalier en f3, Fou en e3).", "Attaquer à l'aile roi, du côté où pointe la chaîne : f2-f4-f5, Cavalier vers g5.", "Gagner de l'espace avec la poussée h4-h5."],
+    pb:["Attaquer la base de la chaîne d4 : Cavaliers en c6 et f5, Dame en b6.", "Casser la chaîne avec f7-f6 pour attaquer e5.", "Jouer à l'aile dame : la colonne c est ouverte pour les tours."],
+    keep:"On attaque une chaîne de pions par sa base (d4 pour les Noirs, d5 / e6 pour les Blancs).", aw:[["f2", "f4"], ["f3", "g5"], ["h2", "h4"]], ab:[["e7", "f5"], ["c6", "d4"], ["f7", "f6"]]},
+  {k:"roques", t:"Roques opposés : la course à l'attaque", fen:"r2q1rk1/pp1bppbp/2np1np1/8/2BNP3/2N1BP2/PPPQ2PP/2KR3R b - - 6 10", side:"w",
+    see:"Les rois sont roqués de côtés différents (Blancs à l'aile dame, Noirs à l'aile roi). Chacun peut avancer ses pions contre l'autre roi sans affaiblir le sien.",
+    pw:["Avancer les pions h et g : h2-h4-h5 pour ouvrir la colonne h.", "Échanger le Fou g7 (Fou en h6) : le roi noir devient faible.", "Aller vite : dans une course, chaque temps compte."],
+    pb:["Attaquer le roi blanc à l'aile dame : colonne c ouverte, Dame en a5, pion b5.", "Sacrifier la qualité en c3 (tour prend le Cavalier) pour ouvrir le roi blanc.", "Contre-attaquer au centre si les Blancs vont trop vite."],
+    keep:"Roques opposés = course. Celui qui ouvre le roi adverse le premier gagne souvent.", aw:[["h2", "h4"], ["h4", "h5"], ["e3", "h6"]], ab:[["d8", "a5"], ["a8", "c8"], ["b7", "b5"]]},
+  {k:"maroczy", t:"L'étau de Maroczy", fen:"r1bq1rk1/pp2ppbp/2np1np1/8/2PNP3/2N1B3/PP2BPPP/R2Q1RK1 b - - 1 9", side:"w",
+    see:"Les pions blancs c4 et e4 serrent la case d5 comme un étau. Les Blancs ont plus d'espace, les Noirs sont solides mais un peu à l'étroit.",
+    pw:["Garder la case d5 sous contrôle et y placer un Cavalier si possible.", "Éviter les échanges : avec plus d'espace, il faut garder les pièces.", "Préparer f2-f4 ou b2-b4 pour gagner encore de l'espace."],
+    pb:["Échanger des pièces pour respirer (par exemple le Cavalier d4).", "Préparer les poussées libératrices b7-b5 ou f7-f5.", "Le Fou g7 est très fort sur la grande diagonale : garde-le."],
+    keep:"Avec plus d'espace, garde les pièces. À l'étroit, échange-les et cherche une poussée libératrice.", aw:[["c3", "d5"], ["f2", "f4"], ["b2", "b4"]], ab:[["c6", "d4"], ["b7", "b5"], ["f7", "f5"]]},
+  {k:"pendants", t:"Les pions pendants", fen:"r1r3k1/p2nqpp1/4b2p/2pp4/8/Q3PN2/PP2BPPP/2R2RK1 b - - 1 16", side:"b",
+    see:"Les Noirs ont deux pions côte à côte en c5 et d5, sans pions voisins : ce sont des pions pendants. Ils contrôlent beaucoup de cases mais peuvent être attaqués.",
+    pw:["Attaquer les pions avec les tours (colonnes c et d) et la Dame.", "Forcer un des pions à avancer : il laisse alors une case faible derrière lui.", "Bloquer le pion qui avance avec un Cavalier."],
+    pb:["Garder les pions côte à côte, bien défendus.", "Avancer d5-d4 ou c5-c4 seulement au bon moment, pour ouvrir le jeu.", "Utiliser l'espace pour attaquer le roi blanc."],
+    keep:"Les pions pendants sont forts côte à côte et faibles quand ils sont bloqués.", aw:[["c1", "c5"], ["f1", "d1"], ["a3", "c5"]], ab:[["d5", "d4"], ["c5", "c4"], ["d7", "f6"]]}
+];
+const Mg = {
+  data:null, loading:null, tab:"th", mode:null, board:null, g:null, Z:null, k:0, theme:"mix", diff:0, state:"idle", fail:false, aid:false, rush:null, plan:null, planSide:"w",
+  init(){
+    this.board = new Board($("mgBoard"), {
+      interactive: () => this.state === "play",
+      movable: sq => { const p = this.g && this.g.get(sq); return !!p && p.color === this.g.turn(); },
+      dests: sq => this.g.moves({square:sq, verbose:true}).map(m => m.to), showDests: () => true,
+      onMove: (f, t, anim) => this.userMove(f, t, anim)
+    });
+    $("mgTabs").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.tab = b.dataset.v; this.home(); };
+    $("mgPanel").onclick = e => this.click(e);
+    $("mgBody").onclick = e => this.click(e);
+  },
+  st(){ if(!P) return {r:800, n:0, ok:0, th:{}, seen:{}, rush:0, streak:0}; P.mg = P.mg || {r:800, n:0, ok:0, th:{}, seen:{}, rush:0, streak:0}; return P.mg; },
+  async load(){ if(this.data) return this.data; if(!this.loading) this.loading = fetch("milieu.json").then(r => r.json()).then(d => { const T = d.themes; d.p = d.p.map(x => ({id:x[0], fen:x[1], mv:x[2].split(" "), r:x[3], th:x[4].map(i => T[i])})); this.data = d; return d; }); return this.loading; },
+  enter(){ if(this.mode && !$("mgStudy").hidden) return; this.home(); },
+  stop(){ if(this.rush && this.rush.tm){ clearInterval(this.rush.tm); this.rush.tm = null; } clearTimeout(this.tmo); },
+  home(){
+    this.stop(); this.mode = null; this.state = "idle"; $("mgHome").hidden = false; $("mgStudy").hidden = true;
+    $("mgTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === this.tab ? "true" : "false"));
+    const S = this.st(); $("mgRt").textContent = S.r;
+    const B = $("mgBody");
+    if(this.tab === "th"){
+      B.innerHTML = `<div class="mg-diff"><span>Difficulté :</span>${[[-300, "Plus facile"], [0, "Normal"], [300, "Plus difficile"]].map(([v, t]) => `<button data-a="diff" data-v="${v}" class="${this.diff === v ? "on" : ""}">${t}</button>`).join("")}</div>` + (this.data ? "" : `<p class="small-note" id="mgLoad">Chargement des problèmes…</p>`) +
+        MG_GROUPS.map(([g, L]) => `<p class="label" style="margin:18px 0 8px">${g}</p><div class="mg-grid">${L.map(k => { const s = (S.th || {})[k], n = this.data ? (k === "mix" ? this.data.p.length : this.data.p.filter(x => x.th.includes(k)).length) : null;
+          return `<button class="mg-th" data-a="theme" data-k="${k}"><b>${MG_TH[k][0]}</b><small>${MG_TH[k][1]}</small><span class="mg-thn">${n !== null ? n + " problèmes" : ""}${s && s.n ? ` · ${Math.round(s.ok / s.n * 100)} % réussis (${s.n})` : ""}</span></button>`; }).join("")}</div>`).join("") +
+        `<p class="small-note" style="margin-top:16px">Problèmes tirés de vraies parties : base de données libre de Lichess (domaine public).</p>`;
+      if(!this.data) this.load().then(() => { if(this.tab === "th" && !this.mode) this.home(); }).catch(() => { const l = $("mgLoad"); if(l) l.textContent = "Impossible de charger les problèmes. Vérifie la connexion puis recharge la page."; });
+    } else if(this.tab === "rush"){
+      B.innerHTML = `<div class="card mg-rushc"><h2>Course contre la montre</h2><p>Résous le plus de problèmes possible. Ils deviennent de plus en plus difficiles. Trois erreurs et c'est fini !</p><div class="mg-diff"><span>Durée :</span>${[3, 5].map(m => `<button data-a="rushgo" data-v="${m}">${m} minutes</button>`).join("")}</div><p class="mg-rec">Ton record : <b>${S.rush || 0}</b> problème${(S.rush || 0) > 1 ? "s" : ""}</p></div>`;
+      this.load().catch(() => {});
+    } else if(this.tab === "plans"){
+      B.innerHTML = `<p class="small-note" style="margin:0 0 12px">Les grandes structures de pions du milieu de partie : reconnais-les, apprends le plan de chaque camp, puis joue la position contre l'ordinateur.</p><div class="mg-grid">${MG_PLANS.map((L, i) => `<button class="mg-th" data-a="plan" data-i="${i}"><b>${L.t}</b><small>${esc(L.keep)}</small></button>`).join("")}</div>`;
+    } else {
+      const T = Object.entries(S.th || {}).filter(([k, v]) => v.n && MG_TH[k] && k !== "mix").map(([k, v]) => ({k, n:v.n, ok:v.ok, p:Math.round(v.ok / v.n * 100)})).sort((a, b) => a.p - b.p);
+      B.innerHTML = `<div class="tiles"><div class="card tile"><b>${S.r}</b><span>Classement milieu de partie</span></div><div class="card tile"><b>${S.n}</b><span>Problèmes joués</span></div><div class="card tile"><b>${S.n ? Math.round(S.ok / S.n * 100) : 0} %</b><span>Réussis du premier coup</span></div><div class="card tile"><b>${S.rush || 0}</b><span>Record contre la montre</span></div></div>` +
+        (T.length ? `<div class="card sect"><h3>Mes thèmes, du plus faible au plus fort</h3><table class="mg-tab"><thead><tr><th>Thème</th><th>Joués</th><th>Réussis</th><th></th></tr></thead><tbody>${T.map(x => `<tr><td>${MG_TH[x.k][0]}</td><td>${x.n}</td><td><div class="bar mini"><i style="width:${x.p}%"></i></div> ${x.p} %</td><td><button class="btn small ghost" data-a="theme" data-k="${x.k}">Travailler ce thème</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="small-note">Joue quelques problèmes par thème : tes statistiques apparaîtront ici.</p>`);
+    }
+  },
+  click(e){ const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a;
+    if(a === "diff"){ this.diff = +b.dataset.v; this.home(); return; }
+    if(a === "theme"){ this.theme = b.dataset.k; this.mode = "th"; this.next(); return; }
+    if(a === "rushgo"){ this.rushStart(+b.dataset.v); return; }
+    if(a === "plan"){ this.openPlan(+b.dataset.i); return; }
+    if(a === "back"){ this.home(); return; }
+    if(a === "next"){ this.mode === "rush" ? this.rushNext() : this.next(); return; }
+    if(a === "hint"){ this.hint(); return; }
+    if(a === "sol"){ this.solution(); return; }
+    if(a === "retry"){ this.start(this.Z); return; }
+    if(a === "play"){ const fen = b.dataset.f, me = b.dataset.s; Play.backFrom = "milieu"; location.hash = "#jouer"; Play.startFromFen(fen, me, b.dataset.l || "Milieu de partie"); return; }
+    if(a === "pside"){ this.planSide = b.dataset.v; this.renderPlan(); return; }
+    if(a === "rushstop"){ this.rushEnd(); return; }
+  },
+  /* liens directs : la position actuelle ouverte sur Lichess ou Chess.com */
+  ext(fen, id){ const f = fen || (this.g && this.g.fen()) || ""; return `<div class="mg-extl"><a href="https://lichess.org/analysis/standard/${f.replace(/ /g, "_")}" target="_blank" rel="noopener">Analyser sur Lichess ↗</a><a href="https://www.chess.com/analysis?fen=${encodeURIComponent(f)}" target="_blank" rel="noopener">Analyser sur Chess.com ↗</a>${id ? `<a href="https://lichess.org/training/${id}" target="_blank" rel="noopener">Ce problème sur Lichess ↗</a>` : ""}</div>`; },
+  pick(theme, target){ const S = this.st(), D = this.data.p, pool = theme === "mix" ? D : D.filter(x => x.th.includes(theme)); if(!pool.length) return null;
+    const fresh = pool.filter(x => !S.seen[x.id]), L = (fresh.length ? fresh : pool).slice().sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target)).slice(0, 12); return L[Math.floor(Math.random() * L.length)]; },
+  async next(){ $("mgHome").hidden = true; $("mgStudy").hidden = false; $("mgPanel").innerHTML = `<p class="small-note">Chargement…</p>`;
+    try { await this.load(); } catch(e){ $("mgPanel").innerHTML = `<button class="back" data-a="back">← Retour</button><p>Impossible de charger les problèmes. Vérifie la connexion puis recharge la page.</p>`; return; }
+    const Z = this.pick(this.theme, this.st().r + this.diff); if(!Z) return this.home(); this.start(Z); },
+  start(Z){
+    clearTimeout(this.tmo); this.Z = Z; this.g = new Chess(Z.fen); this.k = 1; this.fail = false; this.aid = false; this.state = "wait"; this.msg = null;
+    const first = this.g.move({from:Z.mv[0].slice(0, 2), to:Z.mv[0].slice(2, 4), promotion:Z.mv[0][4]}); this.g.undo();
+    this.me = first.color === "w" ? "b" : "w"; this.board.orient = this.me; this.board.set(fenToPos(Z.fen), {}); this.render();
+    this.tmo = setTimeout(() => { const m = this.g.move({from:Z.mv[0].slice(0, 2), to:Z.mv[0].slice(2, 4), promotion:Z.mv[0][4]}); this.board.set(fenToPos(this.g.fen()), {last:[m.from, m.to], check:this.g.in_check() ? kingSq(this.g.fen(), this.g.turn()) : null}, {from:m.from, to:m.to}); sound(m.captured ? "capture" : "move"); this.state = "play"; this.startFen = this.g.fen(); this.render(); }, 650);
+  },
+  userMove(f, t, anim){
+    if(this.state !== "play") return; const Z = this.Z, exp = Z.mv[this.k], p = this.g.get(f), pr = exp && exp.slice(0, 4) === f + t && exp[4] ? exp[4] : "q";
+    const m = this.g.move({from:f, to:t, promotion:pr}); if(!m) return;
+    const uci = m.from + m.to + (m.promotion || ""), last = this.k === Z.mv.length - 1, ok = uci === exp || uci.slice(0, 4) === exp.slice(0, 4) && !exp[4] || (last && this.g.in_checkmate());
+    this.board.set(fenToPos(this.g.fen()), {last:[m.from, m.to], check:this.g.in_check() ? kingSq(this.g.fen(), this.g.turn()) : null}, anim ? {from:m.from, to:m.to} : null); sound(m.captured ? "capture" : "move");
+    if(!ok){ this.g.undo(); this.wrong(m); return; }
+    this.k++;
+    if(this.k >= Z.mv.length){ this.solved(); return; }
+    this.state = "wait"; this.msg = {k:"ok", t:"Bon coup ! Continue…"}; this.render();
+    this.tmo = setTimeout(() => { const u = Z.mv[this.k], r = this.g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4]}); this.k++; this.board.set(fenToPos(this.g.fen()), {last:[r.from, r.to], check:this.g.in_check() ? kingSq(this.g.fen(), this.g.turn()) : null}, {from:r.from, to:r.to}); sound(r.captured ? "capture" : "move"); this.state = "play"; this.msg = {k:"ok", t:"Bon coup ! À toi : trouve la suite."}; this.render(); }, 550);
+  },
+  wrong(m){
+    if(this.mode === "rush"){ this.record(false); this.rush.err++; this.state = "wait"; this.msg = {k:"ko", t:`✗ ${frSan(m.san)} n'est pas le bon coup. Erreur ${this.rush.err} / 3.`}; this.render(); this.tmo = setTimeout(() => { this.rush.err >= 3 ? this.rushEnd() : this.rushNext(); }, 1100); return; }
+    if(!this.fail){ this.fail = true; this.record(false); }
+    this.state = "wait"; this.msg = {k:"ko", t:`✗ ${frSan(m.san)} n'est pas le bon coup. Essaie encore !`}; this.render();
+    this.tmo = setTimeout(() => { this.board.set(fenToPos(this.g.fen()), {}); this.state = "play"; this.render(); }, 900);
+  },
+  hint(){ if(this.state !== "play") return; const u = this.Z.mv[this.k]; if(!this.fail && !this.aid){ this.aid = true; this.record(false); } this.aid = true; this.board.set(fenToPos(this.g.fen()), {last:[u.slice(0, 2)]}); this.msg = {k:"info", t:`Indice : joue avec la pièce en ${u.slice(0, 2)} (case éclairée).`}; this.render(); },
+  solution(){ if(this.state !== "play") return; if(!this.fail && !this.aid) this.record(false); this.aid = true; this.state = "wait";
+    const step = () => { if(this.k >= this.Z.mv.length){ this.state = "done"; this.msg = {k:"info", t:"Voici la solution. Clique « Problème suivant » ou « Réessayer »."}; this.render(); return; }
+      const u = this.Z.mv[this.k], m = this.g.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4]}); this.k++; this.board.set(fenToPos(this.g.fen()), {last:[m.from, m.to], arrows:[[m.from, m.to]], check:this.g.in_check() ? kingSq(this.g.fen(), this.g.turn()) : null}, {from:m.from, to:m.to}); sound("move"); this.tmo = setTimeout(step, 900); };
+    this.msg = {k:"info", t:"La solution se joue sur l'échiquier…"}; this.render(); step(); },
+  solved(){ this.state = "done"; sound("notify");
+    if(this.mode === "rush"){ this.record(true); this.rush.ok++; this.msg = {k:"ok", t:"✓ Résolu !"}; this.render(); this.tmo = setTimeout(() => this.rushNext(), 600); return; }
+    const gain = !this.fail && !this.aid ? this.record(true) : 0; const S = this.st();
+    this.msg = {k:"win", t:this.fail || this.aid ? "Résolu ! Le problème n'est pas compté comme réussi (erreur ou aide)." : `Bravo, résolu du premier coup ! ${gain ? "+" + gain + " points" : ""} · série de ${S.streak}`}; this.render(); },
+  /* classement (comme Elo) : seulement au premier essai, sans aide */
+  record(ok){ const S = this.st(), Z = this.Z; if(isT() || (S.seen[Z.id] && this.mode !== "rush")) return 0; S.seen[Z.id] = 1;
+    const th = this.theme && this.mode === "th" ? [this.theme] : [], all = new Set(Z.th.filter(t => MG_TH[t]).concat(th)); S.th = S.th || {}; all.forEach(t => { const o = S.th[t] = S.th[t] || {n:0, ok:0}; o.n++; if(ok) o.ok++; });
+    S.n++; if(ok){ S.ok++; S.streak = (S.streak || 0) + 1; } else S.streak = 0;
+    let d = 0; if(this.mode !== "rush"){ const E = 1 / (1 + Math.pow(10, (Z.r - S.r) / 400)); d = Math.round(24 * ((ok ? 1 : 0) - E)); S.r = Math.max(400, S.r + d); }
+    Track.ev("Milieu de partie", `Problème ${MG_TH[this.theme] && this.mode === "th" ? MG_TH[this.theme][0] : "contre la montre"} (${Z.r}) : ${ok ? "réussi" : "raté"}`, ok ? "ok" : "erreur");
+    if(this.mode === "th") Track.res({module:"Milieu de partie", item:`${MG_TH[this.theme] ? MG_TH[this.theme][0] : "Problème"} · difficulté ${Z.r}`, source:"Milieu de partie", camp:this.me === "w" ? "Blancs" : "Noirs", result:ok ? "Réussi du premier coup" : "Raté", errors:ok ? 0 : 1, moves:Math.floor(Z.mv.length / 2), ms:0, score:ok ? 100 : 0});
+    save(); return d > 0 ? d : 0; },
+  render(){
+    if(this.mode === "plan") return this.renderPlan();
+    const Z = this.Z, S = this.st(), R = this.rush, col = this.me === "w" ? "Blancs" : "Noirs", M = this.msg, tot = Math.floor(Z.mv.length / 2), done = Math.floor((this.k - 1) / 2);
+    let h = `<button class="back" data-a="back">← Retour</button>`;
+    if(this.mode === "rush"){ const s = Math.max(0, Math.ceil((R.end - Date.now()) / 1000));
+      h += `<div class="mg-rushbar"><div><b id="mgClock">${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</b><span>temps</span></div><div><b>${R.ok}</b><span>résolus</span></div><div><b>${"✗".repeat(R.err)}${"○".repeat(3 - R.err)}</b><span>erreurs</span></div></div>`; }
+    else h += `<div><p class="label">${MG_TH[this.theme] ? MG_TH[this.theme][0] : "Milieu de partie"} · difficulté ${this.state === "done" ? Z.r : "?"}</p><h2>${this.state === "wait" && this.k === 1 ? "Regarde le coup de l'adversaire…" : `Les ${col} jouent`}</h2></div>`;
+    h += `<div class="instr">Trouve le meilleur coup pour les <b>${col}</b>${tot > 1 ? ` (${tot} coups à trouver · ${Math.min(done, tot)} / ${tot})` : ""}.${this.mode === "th" && MG_TH[this.theme] && this.theme !== "mix" ? `<br><small>${esc(MG_TH[this.theme][1])}</small>` : ""}</div>`;
+    if(M) h += `<div class="result ${M.k === "ko" ? "fail" : M.k === "win" || M.k === "ok" ? "win" : "info"}"><div>${M.t}</div></div>`;
+    if(this.mode !== "rush"){
+      h += `<dl class="kv"><dt>Ton classement milieu de partie</dt><dd>${S.r}</dd><dt>Série en cours</dt><dd>${S.streak || 0}</dd></dl>`;
+      h += `<div class="btnrow">${this.state === "play" ? `<button class="btn ghost" data-a="hint">Indice</button><button class="btn ghost" data-a="sol">Voir la solution</button>` : ""}${this.state === "done" && (this.fail || this.aid) ? `<button class="btn ghost" data-a="retry">Réessayer</button>` : ""}<button class="btn primary" data-a="next">Problème suivant</button></div>`;
+      if(this.state === "done") h += `<button class="btn ghost" data-a="play" data-f="${this.startFen || Z.fen}" data-s="${this.me}" data-l="${esc(MG_TH[this.theme] ? MG_TH[this.theme][0] : "Milieu de partie")}">♟ Jouer cette position contre l'ordinateur</button>` + this.ext(this.startFen, Z.id);
+    } else h += `<div class="btnrow"><button class="btn ghost" data-a="rushstop">Arrêter</button></div>`;
+    $("mgPanel").innerHTML = h;
+  },
+  /* course contre la montre (comme Puzzle Rush / Puzzle Storm) */
+  async rushStart(min){ $("mgHome").hidden = true; $("mgStudy").hidden = false; $("mgPanel").innerHTML = `<p class="small-note">Chargement…</p>`; try { await this.load(); } catch(e){ return this.home(); }
+    this.mode = "rush"; this.rush = {min, end:Date.now() + min * 60000, ok:0, err:0, lvl:500, used:{}}; Track.ev("Milieu de partie", `Course contre la montre (${min} min) : départ`, "info");
+    this.rush.tm = setInterval(() => { const R = this.rush; if(!R) return; const s = Math.max(0, Math.ceil((R.end - Date.now()) / 1000)), c = $("mgClock"); if(c) c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; if(s <= 0) this.rushEnd(); }, 250);
+    this.rushNext(); },
+  rushNext(){ const R = this.rush; if(!R || !R.tm) return; R.lvl = 500 + R.ok * 70; const D = this.data.p.filter(x => !R.used[x.id]).sort((a, b) => Math.abs(a.r - R.lvl) - Math.abs(b.r - R.lvl)).slice(0, 10), Z = D[Math.floor(Math.random() * D.length)]; R.used[Z.id] = 1; this.start(Z); },
+  rushEnd(){ const R = this.rush; if(!R) return; if(R.tm){ clearInterval(R.tm); R.tm = null; } clearTimeout(this.tmo); this.state = "done"; const S = this.st(), rec = R.ok > (S.rush || 0); if(rec && !isT()){ S.rush = R.ok; save(); }
+    Track.ev("Milieu de partie", `Course contre la montre (${R.min} min) : ${R.ok} résolus, ${R.err} erreurs`, "ok");
+    Track.res({module:"Milieu de partie", item:`Course contre la montre ${R.min} min`, source:"Milieu de partie", camp:"", result:`${R.ok} problème${R.ok > 1 ? "s" : ""} résolu${R.ok > 1 ? "s" : ""}`, errors:R.err, moves:R.ok, ms:R.min * 60000, score:Math.min(100, R.ok * 5)});
+    $("mgPanel").innerHTML = `<button class="back" data-a="back">← Retour</button><div class="result win"><h3>Temps écoulé !</h3><div>${R.ok} problème${R.ok > 1 ? "s" : ""} résolu${R.ok > 1 ? "s" : ""} · ${R.err} erreur${R.err > 1 ? "s" : ""}</div></div>${rec ? `<div class="unlock">🏆 Nouveau record : ${R.ok} !</div>` : `<p>Ton record : <b>${S.rush || 0}</b></p>`}<div class="btnrow"><button class="btn primary" data-a="rushgo" data-v="${R.min}">Rejouer</button><button class="btn ghost" data-a="back">Retour</button></div>`;
+    this.mode = "rushover"; },
+  /* plans et structures */
+  openPlan(i){ this.stop(); this.plan = MG_PLANS[i]; this.mode = "plan"; this.planSide = this.plan.side; this.g = new Chess(this.plan.fen); this.state = "idle"; $("mgHome").hidden = true; $("mgStudy").hidden = false; this.board.orient = this.plan.side; this.renderPlan(); Track.ev("Milieu de partie", `Plan : ${this.plan.t}`, "info"); },
+  renderPlan(){ const L = this.plan, w = this.planSide === "w", has = L.side === "w" ? "les Blancs" : "les Noirs";
+    this.board.set(fenToPos(L.fen), {arrows:(w ? L.aw : L.ab).map(a => [a[0], a[1], w ? "#15781B" : "#C8463A"])});
+    $("mgPanel").innerHTML = `<button class="back" data-a="back">← Retour</button><div><p class="label">Plans et structures</p><h2>${esc(L.t)}</h2></div>
+      <div class="instr"><b>Reconnaître la structure</b><br>${esc(L.see)}</div>
+      <div class="mg-sides"><button data-a="pside" data-v="w" class="${w ? "on" : ""}">Plan des Blancs</button><button data-a="pside" data-v="b" class="${w ? "" : "on"}">Plan des Noirs</button></div>
+      <ul class="mg-plan">${(w ? L.pw : L.pb).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="small-note" style="margin:0">Les flèches ${w ? "vertes" : "rouges"} sur l'échiquier montrent les idées du plan.</p>
+      <div class="mg-keep">⭐ À retenir : ${esc(L.keep)}</div>
+      <div class="btnrow"><button class="btn primary" data-a="play" data-f="${L.fen}" data-s="w" data-l="${esc(L.t)}">Jouer avec les Blancs</button><button class="btn ghost" data-a="play" data-f="${L.fen}" data-s="b" data-l="${esc(L.t)}">Jouer avec les Noirs</button></div>${this.ext(L.fen)}`; }
 };
 
 /* ---------- OUVERTURES ---------- */
@@ -6301,14 +6561,14 @@ const Et = {
 };
 
 /* ---------- Routage ---------- */
-const VIEWS = ["compte","suivi","jouer","apprendre","exercices","ouvertures","repertoire","finales","analyser","etude","revue","progression","classe"];
+const VIEWS = ["compte","suivi","jouer","apprendre","exercices","ouvertures","milieu","repertoire","finales","analyser","etude","revue","progression","classe"];
 function route(){
   let r = (location.hash || "").slice(1);
   if(!P) r = "compte";
   else if(!VIEWS.includes(r) || r === "compte") r = isT() ? "classe" : "jouer";
   if(P && r === "classe" && !isT()) r = "progression";
   if(P && r === "progression" && isT()) r = "classe";
-  if(P && Acmp.needed(r)){ const T = {jouer:"Calculer", apprendre:"Apprendre les bases", exercices:"Exercices", ouvertures:"Ouvertures", repertoire:"Ouvertures", finales:"Finales", analyser:"Étudier", etude:"Étudier"}; Suivi.back = T[r]; Suivi.backR = r; Suivi.tab = "seance"; r = "suivi"; history.replaceState(null, "", "#suivi"); }
+  if(P && Acmp.needed(r)){ const T = {jouer:"Calculer", apprendre:"Apprendre les bases", exercices:"Exercices", ouvertures:"Ouvertures", milieu:"Milieu de partie", repertoire:"Ouvertures", finales:"Finales", analyser:"Étudier", etude:"Étudier"}; Suivi.back = T[r]; Suivi.backR = r; Suivi.tab = "seance"; r = "suivi"; history.replaceState(null, "", "#suivi"); }
   if(Op.op && r !== "ouvertures") Op.stop();
   Acmp.bar();
   document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + r);
@@ -6320,6 +6580,7 @@ function route(){
   if(r === "exercices" && gate("exercices")) Puz.enter();
   if(r === "ouvertures"){ $("gate-ouvertures").hidden = true; $("body-ouvertures").hidden = false; OpTabs.show(); }
   if(r === "repertoire") Rp.enter();
+  if(r === "milieu") Mg.enter(); else if(typeof Mg !== "undefined") Mg.stop();
   if(r === "finales") Fin.enter();
   if(r === "suivi") Suivi.enter();
   if(r !== "finales" && typeof Fin !== "undefined") Fin.stopAll();
@@ -6344,7 +6605,7 @@ const MOD_ICON = {"Ouvertures":"♟", "Finales":"♚", "Exercices":"🧩", "Appr
 const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${h ? h + ":" : ""}${String(m).padStart(h ? 2 : 1, "0")}:${String(s % 60).padStart(2, "0")}`; };
 const fmtHM = t => new Date(t).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
 const Acmp = {
-  TRACKED:["jouer", "apprendre", "exercices", "ouvertures", "repertoire", "finales", "analyser", "etude"],
+  TRACKED:["jouer", "apprendre", "exercices", "ouvertures", "milieu", "repertoire", "finales", "analyser", "etude"],
   cur(){ return P && P.sessCur ? (P.sess || []).find(s => s.id === P.sessCur) || null : null; },
   on(){ return !!this.cur(); },
   needed(r){ return P && !isT() && AcmpCfg.get().force && !this.on() && this.TRACKED.includes(r); },
@@ -6684,7 +6945,7 @@ Acc.load();
 /* À chaque ouverture : la page de bienvenue d'abord (pas de reconnexion automatique). */
 if(Acc.data.current){ Acc.data.current = null; Acc.save(); }
 if(location.hash && location.hash !== "#compte") history.replaceState(null, "", location.pathname + location.search);
-Engine.init(); Play.init(); Scan.init(); Et.init(); Rev.init(); Rp.init(); Fin.init(); Acmp.init(); OpTabs.init(); Gd.init(); Learn.init(); Puz.init(); Op.init(); Cls.init(); Auth.init(); updateMe(); route();
+Engine.init(); Play.init(); Scan.init(); Et.init(); Rev.init(); Rp.init(); Fin.init(); Acmp.init(); OpTabs.init(); Gd.init(); Learn.init(); Puz.init(); Mg.init(); Op.init(); Cls.init(); Auth.init(); updateMe(); route();
 </script>
 
 </body></html>
