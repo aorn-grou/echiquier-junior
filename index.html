@@ -2100,7 +2100,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-24a";
+const APP_V = "2026-12-24b";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -3115,7 +3115,9 @@ const Play = {
   dbBook(){
     if(this.hist.length >= 14 || (this.fens && this.fens[0] && this.fens[0].split(" ")[0] !== START_FEN.split(" ")[0])) return null; const H = this.hist.map(m => m.san.replace(/[+#]/g, "")), n = H.length, cnt = {};
     for(const F of REPDB) for(const l of F.l){ const a = l[2].split(" "); if(a.length <= n) continue; let ok = true; for(let i = 0; i < n; i++) if(a[i].replace(/[+#]/g, "") !== H[i]){ ok = false; break; } if(ok){ const k = a[n]; cnt[k] = (cnt[k] || 0) + 1; } }
-    const E = Object.entries(cnt); if(!E.length) return null;
+    let E = Object.entries(cnt); if(!E.length) return null;
+    /* seulement les coups courants (au moins 15 % du plus joué), les plus joués ont beaucoup plus de chances */
+    const mx = Math.max(...E.map(x => x[1])); E = E.filter(x => x[1] >= mx * .15).map(([k, c]) => [k, Math.pow(c, 1.5)]);
     const tot = E.reduce((x, [, c]) => x + c, 0); let r = Math.random() * tot, san = E[0][0]; for(const [k, c] of E){ r -= c; if(r <= 0){ san = k; break; } }
     const g = new Chess(this.g.fen()), m = g.move(san, {sloppy:true}); return m ? {from:m.from, to:m.to, promotion:m.promotion} : null;
   },
