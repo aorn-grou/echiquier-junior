@@ -570,6 +570,22 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 @media (max-width:1180px){.stu{grid-template-columns:260px minmax(0,1fr)}.stu .st-side{grid-column:1/-1}}
 @media (max-width:820px){.stu{grid-template-columns:1fr}.stu .st-center{order:-1}.st-seg button{min-height:46px;font-size:14px}.st-acts .btn{min-height:46px}.vd-form{grid-template-columns:1fr}.st-clk{font-size:18px;min-width:76px}}
 @media (max-width:820px){.stu .st-center{order:-2}.stu.playing .st-side,#v-maitres .stu .st-side{order:-1}}
+
+.st-brow{display:flex;gap:6px;justify-content:center;width:100%;max-width:712px;margin:0 auto;align-items:stretch}
+.st-brow .bwrap{flex:1 1 auto;min-width:0;margin:0!important}
+.b5bar{flex:0 0 24px;width:24px;display:flex;flex-direction:column;border-radius:6px;overflow:hidden;border:1.5px solid var(--line);background:#2b2926}
+.b5bar[hidden]{display:none}
+.b5p{display:flex;flex-direction:column;transition:height .4s;min-height:0}.b5p i{display:block;min-height:0;transition:flex .4s}
+.b5p.w{background:#f2f0ec}.b5p.b{background:#2b2926}.b5p.b i{opacity:.62}
+.b5d{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.b5h{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--muted);padding:0 54px 0 82px}
+.b5r{display:grid;grid-template-columns:78px 1fr 50px;align-items:center;gap:6px;font-size:12.5px}
+.b5n{display:flex;align-items:center;gap:5px;font-weight:800}.b5n i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.b5t{position:relative;height:10px;border-radius:5px;background:var(--surface);border:1px solid var(--line)}.b5t::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1.5px;background:var(--muted)}
+.b5t b{position:absolute;top:0;bottom:0;border-radius:4px}
+.b5v{font-size:11.5px;font-weight:800;text-align:right;color:var(--muted)}
+.b5btn{min-height:38px;font-size:13px}.b5btn.on{border-color:#E07A2E;background:rgba(224,122,46,.12)}
+@media (max-width:820px){.b5bar{flex-basis:16px;width:16px}}
 </style></head><body>
 <title>Rook and Rise</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><radialGradient id='rrG' cx='50%' cy='48%' r='50%'><stop offset='0' stop-color='%23FFD873' stop-opacity='.95'/><stop offset='.45' stop-color='%23E8A93A' stop-opacity='.45'/><stop offset='1' stop-color='%23E8A93A' stop-opacity='0'/></radialGradient><linearGradient id='rrB' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2317295A'/><stop offset='1' stop-color='%230B1634'/></linearGradient><linearGradient id='rrW' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23FFFFFF'/><stop offset='1' stop-color='%23D6DCEB'/></linearGradient><linearGradient id='rrO' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FFE08A'/><stop offset='1' stop-color='%23E0A12E'/></linearGradient></defs><rect width='200' height='200' rx='40' fill='url(%23rrB)'/><g stroke='%23F3C55B' stroke-opacity='.22' stroke-width='3'><path d='M100 100 L100 8M100 100 L46 18M100 100 L154 18M100 100 L14 60M100 100 L186 60M100 100 L10 112M100 100 L190 112'/></g><circle cx='100' cy='98' r='72' fill='url(%23rrG)'/><path d='M78 40 L100 24 L122 40' fill='none' stroke='url(%23rrO)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/><path d='M84 52 L100 40 L116 52' fill='none' stroke='url(%23rrO)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' opacity='.85'/><path d='M68 62 H82 V72 H93 V62 H107 V72 H118 V62 H132 V86 L120 96 H80 L68 86 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M82 96 H118 L124 146 H76 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M80 112 H121 M78 129 H123 M100 96 V112 M90 112 V129 M110 112 V129 M100 129 V146' stroke='%239AA6C4' stroke-width='2'/><rect x='72' y='146' width='56' height='9' rx='2' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/><path d='M66 155 H134 L140 166 H60 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><rect x='54' y='166' width='92' height='9' rx='3' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1485,7 +1501,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     </aside>
     <div class="st-center">
       <div class="st-pl"><span class="st-nm" id="stNameT"></span><span class="st-cap" id="stCapT"></span><b class="st-clk" id="stClkT">∞</b></div>
-      <div class="bwrap"><div id="stBoard"></div></div>
+      <div class="st-brow"><div class="b5bar" id="stB5"></div><div class="bwrap"><div id="stBoard"></div></div></div>
       <div class="st-pl"><span class="st-nm" id="stNameB"></span><span class="st-cap" id="stCapB"></span><b class="st-clk" id="stClkB">∞</b></div>
     </div>
     <aside class="card st-side" id="stSide">
@@ -1494,6 +1510,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <div id="stDraw" class="st-mix" hidden><p id="stDrawT" style="margin:0 0 6px;font-weight:700"></p><div class="st-seg"><button data-a="drawyes">Accepter la nulle</button><button data-a="drawno">Refuser</button></div></div>
       <button class="st-coachbtn" id="stCoachBtn" data-a="coach">Coach : désactivé</button>
       <div id="stCoach" class="st-coach"></div>
+      <button class="st-coachbtn b5btn" id="stB5Btn" data-a="b5">Barre 5 couleurs : activée</button><div id="stB5d"></div>
       <p class="cx-h" style="margin:4px 0 0">Coups</p>
       <div id="stMoves" class="st-moves"></div>
       <div id="stLive" class="st-acts" hidden><button class="btn ghost small" data-a="undo">↶ Annuler</button><button class="btn ghost small" data-a="flip">⇅ Tourner</button><button class="btn ghost small" data-a="draw">½ Proposer nulle</button><button class="btn ghost small" data-a="resign">Abandonner</button></div>
@@ -1516,7 +1533,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     </aside>
     <div class="st-center">
       <div class="st-pl mt-head"><span><b id="mtTitle"></b><small id="mtSub"></small></span></div>
-      <div class="bwrap"><div id="mtBoard"></div></div>
+      <div class="st-brow"><div class="b5bar" id="mtB5"></div><div class="bwrap"><div id="mtBoard"></div></div></div>
     </div>
     <aside class="card st-side" id="mtSide"></aside>
   </div>
@@ -2254,7 +2271,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-27a";
+const APP_V = "2026-12-27b";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -6900,7 +6917,7 @@ const STU_PZ = {p:1, n:3, b:3, r:5, q:9};
 
 const Stu = {
   set:null, g:null, hist:[], over:null, thinking:false, line:null, clock:null, started:false, mixHuman:false, drawAsk:null, coachRes:null, coachTok:0, msg:"", msgK:"",
-  defaults(){ return {mode:"ai", lvl:3, color:"w", wOp:"", bOp:"", vi:-1, min:10, inc:0, unl:false, rot:true, coach:false, names:{w:"", b:""}}; },
+  defaults(){ return {b5:true, mode:"ai", lvl:3, color:"w", wOp:"", bOp:"", vi:-1, min:10, inc:0, unl:false, rot:true, coach:false, names:{w:"", b:""}}; },
   load(){ this.set = Object.assign(this.defaults(), store.get("stuSet", {})); },
   save(){ store.set("stuSet", this.set); },
   init(){
@@ -6936,6 +6953,7 @@ const Stu = {
     $("stSide").addEventListener("click", e => {
       const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a;
       if(a === "coach"){ this.set.coach = !this.set.coach; this.save(); this.coach(); this.render(); }
+      if(a === "b5"){ this.set.b5 = !this.set.b5; this.save(); this.render(); }
       if(a === "human"){ this.mixHuman = true; this.status("À toi de jouer le coup de l'adversaire à la main.", ""); this.render(); this.coach(); }
       if(a === "comp") this.compMove();
       if(a === "undo") this.undo();
@@ -7178,7 +7196,7 @@ const Stu = {
     const c = this.coachRes; if(this.set.coach && c && c.u && c.fen === this.g.fen() && !this.over) h.arrows.push([c.u.slice(0, 2), c.u.slice(2, 4), "#15781B", .17]);
     return h;
   },
-  showPly(i){ this.viewPly = i >= this.hist.length - 1 ? null : i; const fen = this.viewPly === null ? this.g.fen() : this.hist[i].fen; this.board.set(fenToPos(fen), this.hl()); this.renderMoves(); },
+  showPly(i){ this.viewPly = i >= this.hist.length - 1 ? null : i; const fen = this.viewPly === null ? this.g.fen() : this.hist[i].fen; this.board.set(fenToPos(fen), this.hl()); this.renderMoves(); this.renderB5(); },
   captured(){
     const start = {p:8, n:2, b:2, r:2, q:1}, cnt = {w:{p:0, n:0, b:0, r:0, q:0}, b:{p:0, n:0, b:0, r:0, q:0}};
     Object.values(fenToPos(this.g.fen())).forEach(x => { const t = x[1].toLowerCase(); if(t !== "k") cnt[x[0]][t]++; });
@@ -7219,7 +7237,14 @@ const Stu = {
     $("stLive").hidden = !live; $("stEnd").hidden = !this.over;
     if(this.over) $("stEndT").textContent = this.over.txt;
     $("stSide").querySelector('[data-a="undo"]').disabled = !live || this.thinking || !this.hist.length;
-    this.renderMoves(); this.renderCoach();
+    this.renderMoves(); this.renderCoach(); this.renderB5();
+  },
+  renderB5(){
+    const on = this.set.b5 !== false, fen = this.viewPly !== null && this.viewPly !== undefined && this.hist[this.viewPly] ? this.hist[this.viewPly].fen : this.g.fen();
+    $("stB5").hidden = !on; $("stB5Btn").classList.toggle("on", on); $("stB5Btn").textContent = on ? "Barre 5 couleurs : activée" : "Barre 5 couleurs : désactivée";
+    if(!on){ $("stB5d").innerHTML = ""; return; }
+    const c = this.coachRes, ev = c && c.fen === fen && c.w !== undefined ? c.w : null;
+    B5.bar($("stB5"), fen, ev, this.board.orient); $("stB5d").innerHTML = B5.detail(fen);
   },
   /* ---------- PGN ---------- */
   gameObj(){
@@ -7228,6 +7253,76 @@ const Stu = {
     return {h:{Event:"Rook and Rise · Étudier", Site:"Rook and Rise", Date:date, White:nm("w"), Black:nm("b"), Result:this.over ? this.over.res : "*", TimeControl:this.clock ? `${s.min * 60}+${s.inc}` : "-"}, moves:this.hist.map(x => x.san)};
   },
   pgn(){ return Mtr.toPgn(this.gameObj()); }
+};
+
+/* ---------- La barre 5 couleurs : d'où vient l'avantage ? ---------- */
+const B5_F = [
+  {k:"act", t:"Activité", c:"#E07A2E", d:"pièces mobiles, bien placées"},
+  {k:"esp", t:"Espace", c:"#1E9E78", d:"cases contrôlées chez l'adversaire"},
+  {k:"pio", t:"Pions", c:"#3F7FD8", d:"structure : pions passés, doublés, isolés"},
+  {k:"roi", t:"Roi", c:"#E0484E", d:"sécurité du roi"},
+  {k:"mat", t:"Matériel", c:"#E6A92A", d:"valeur des pièces"}
+];
+const B5 = {
+  V:{p:100, n:320, b:330, r:500, q:900, k:0},
+  /* coups (cases visées) d'un camp, même si ce n'est pas son tour */
+  att(fen, col){
+    const f = fen.split(" "); f[1] = col; f[3] = "-"; const g = new Chess();
+    if(!g.load(f.join(" "))) return {mob:0, to:[]};
+    const ms = g.moves({verbose:true}), to = ms.filter(m => m.piece !== "p").map(m => m.to);
+    const pos = fenToPos(fen), dir = col === "w" ? 1 : -1;
+    Object.keys(pos).forEach(sq => { if(pos[sq] === col + "P"){ const fl = sq.charCodeAt(0), r = +sq[1] + dir; if(r >= 1 && r <= 8){ if(fl > 97) to.push(String.fromCharCode(fl - 1) + r); if(fl < 104) to.push(String.fromCharCode(fl + 1) + r); } } });
+    return {mob:ms.filter(m => m.piece !== "k").length, to};
+  },
+  calc(fen){
+    const pos = fenToPos(fen), P = {w:[], b:[]}, M = {w:0, b:0}, K = {};
+    Object.keys(pos).forEach(sq => { const c = pos[sq][0], t = pos[sq][1].toLowerCase(); M[c] += this.V[t]; if(t === "p") P[c].push(sq); if(t === "k") K[c] = sq; });
+    const A = {w:this.att(fen, "w"), b:this.att(fen, "b")};
+    const out = {};
+    out.mat = M.w - M.b;
+    out.act = (A.w.mob - A.b.mob) * 5;
+    const sp = c => new Set(A[c].to.filter(s => c === "w" ? +s[1] >= 5 : +s[1] <= 4)).size;
+    out.esp = (sp("w") - sp("b")) * 6;
+    const pawns = c => { const o = c === "w" ? "b" : "w", files = {}; let s = 0;
+      P[c].forEach(sq => files[sq[0]] = (files[sq[0]] || 0) + 1);
+      Object.values(files).forEach(n => { if(n > 1) s -= 18 * (n - 1); });
+      P[c].forEach(sq => { const f = sq.charCodeAt(0), r = +sq[1];
+        if(!files[String.fromCharCode(f - 1)] && !files[String.fromCharCode(f + 1)]) s -= 14;
+        const ahead = P[o].some(x => Math.abs(x.charCodeAt(0) - f) <= 1 && (c === "w" ? +x[1] > r : +x[1] < r));
+        if(!ahead){ const adv = c === "w" ? r - 2 : 7 - r; s += 12 + adv * adv * 6; } });
+      return s; };
+    out.pio = pawns("w") - pawns("b");
+    const queens = Object.values(pos).filter(x => x[1] === "Q").length;
+    const king = c => { const k = K[c]; if(!k) return 0; const o = c === "w" ? "b" : "w", f = k.charCodeAt(0), r = +k[1], dir = c === "w" ? 1 : -1; let s = 0;
+      for(let df = -1; df <= 1; df++) for(let dr = 1; dr <= 2; dr++){ const sq = String.fromCharCode(f + df) + (r + dir * dr); if(pos[sq] === c + "P") s += dr === 1 ? 14 : 7; }
+      const zone = []; for(let df = -1; df <= 1; df++) for(let dr = -1; dr <= 1; dr++){ const ff = f + df, rr = r + dr; if(ff >= 97 && ff <= 104 && rr >= 1 && rr <= 8) zone.push(String.fromCharCode(ff) + rr); }
+      s -= A[o].to.filter(x => zone.includes(x)).length * 9;
+      if((f === 100 || f === 101) && queens) s -= 22;
+      return s * (queens ? 1 : .4); };
+    out.roi = Math.round(king("w") - king("b"));
+    return out;
+  },
+  /* barre verticale : en bas la part des Blancs, en haut celle des Noirs, découpées par couleur */
+  bar(el, fen, evalW, orient){
+    if(!el) return; const F = this.calc(fen);
+    const tot = evalW !== null && evalW !== undefined ? evalW : Object.values(F).reduce((a, b) => a + b, 0);
+    const wp = Math.max(4, Math.min(96, winPct(Math.max(-1500, Math.min(1500, tot)))));
+    const seg = side => { const L = B5_F.map(x => ({x, v:side === "w" ? Math.max(0, F[x.k]) : Math.max(0, -F[x.k])})), S = L.reduce((a, b) => a + b.v, 0) || 1; return L.filter(o => o.v > 0).map(o => ({c:o.x.c, t:o.x.t, h:o.v / S})); };
+    const part = (side, h) => `<div class="b5p ${side}" style="height:${h}%">${seg(side).map(s => `<i style="flex:${s.h};background:${s.c}" title="${s.t}"></i>`).join("") || '<i style="flex:1"></i>'}</div>`;
+    const top = orient === "b" ? "w" : "b", bot = top === "w" ? "b" : "w";
+    el.innerHTML = part(top, top === "w" ? wp : 100 - wp) + part(bot, bot === "w" ? wp : 100 - wp);
+    el.title = "Barre 5 couleurs : la part de chaque camp, découpée en Activité, Espace, Pions, Roi, Matériel";
+    return F;
+  },
+  /* détail : une ligne par couleur */
+  detail(fen){
+    const F = this.calc(fen), mx = 260;
+    const rows = B5_F.map(x => { const v = F[x.k], p = 48 * Math.tanh(v / 110);
+      return `<div class="b5r"><span class="b5n"><i style="background:${x.c}"></i>${x.t}</span><span class="b5t"><b style="background:${x.c};${p >= 0 ? `left:50%;width:${p}%` : `left:${50 + p}%;width:${-p}%`}"></b></span><span class="b5v">${v === 0 ? "=" : (v > 0 ? "B +" : "N +") + (Math.abs(v) / 100).toFixed(1).replace(".", ",")}</span></div>`; }).join("");
+    const lead = B5_F.map(x => ({x, v:F[x.k]})).filter(o => Math.abs(o.v) >= 25).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2);
+    const txt = lead.length ? lead.map(o => `${o.x.t} pour les ${o.v > 0 ? "Blancs" : "Noirs"} (${o.x.d})`).join(" ; ") : "Les cinq couleurs sont équilibrées.";
+    return `<div class="b5d"><p class="cx-h" style="margin:0">Barre 5 couleurs · d'où vient l'avantage ?</p><div class="b5h"><span>Noirs</span><span>Blancs</span></div>${rows}<p class="small-note" style="margin:4px 0 0">Points forts : ${esc(txt)}.</p></div>`;
+  }
 };
 
 /* ---------------- B. Parties de grands maîtres ---------------- */
@@ -7463,6 +7558,7 @@ const Mtr = {
     const g = new Chess(this.fen()); if(g.in_check()) h.check = kingSq(g.fen(), g.turn());
     const r = this.liveRes; if(this.mode === "analyse" && r && r.u && r.fen === this.fen()) h.arrows = [[r.u.slice(0, 2), r.u.slice(2, 4), "#15781B", .16]];
     this.board.set(fenToPos(this.fen()), h);
+    const on = Stu.set.b5 !== false && this.mode !== "match"; $("mtB5").hidden = !on; if(on) B5.bar($("mtB5"), this.fen(), r && r.fen === this.fen() && r.w !== undefined ? r.w : null, this.board.orient);
   },
   render(){ if(!this.board) return; this.drawBoard(); this.renderList(); this.renderSide(); const G = this.game(); $("mtTitle").textContent = G ? `${G.h.White} – ${G.h.Black}` : "Parties de grands maîtres"; $("mtSub").textContent = G ? `${G.h.Event ? G.h.Event + " · " : ""}${this.year(G)} · ${this.resTxt(G.h.Result)} · ${Math.ceil(G.moves.length / 2)} coups` : "Importez des parties, puis analysez-les ou rejouez-les en Mode Match."; },
   renderList(){
@@ -7517,6 +7613,7 @@ const Mtr = {
     const evH = r && !r.wait && r.fen === this.fen() ? (r.term ? `<b>${r.term === "mate" ? "Échec et mat" : "Partie nulle"}</b>` : r.err ? `<span style="color:var(--bad)">${this.engineTxt()}</span>` : `<b>${esc(evalText(r.w, r.mate))}</b><br><span class="small-note">Meilleur coup : <b>${esc((uciToMove(r.fen, r.u) || {}).san ? stuFr(uciToMove(r.fen, r.u).san) : r.u)}</b> (flèche verte) · suite : ${esc(r.pv.join(" "))}</span>`) : `<span class="small-note">Analyse de la position…</span>`;
     const vr = this.vars && this.vars.length ? `<div class="mt-var"><b>Variante essayée :</b> ${this.vars.map(v => esc(stuFr(v.san))).join(" ")} <button class="btn small ghost" data-a="varback">↩ Revenir à la partie</button></div>` : "";
     el.innerHTML = `${back}<div class="mt-ev">${evH}</div>${vr}
+      ${Stu.set.b5 !== false ? B5.detail(this.fen()) : ""}
       <div class="et-nav mt-nav"><button data-a="first" aria-label="Début">⏮</button><button data-a="prev" aria-label="Précédent">◀</button><button data-a="flip" aria-label="Tourner">⇅</button><button data-a="next" aria-label="Suivant">▶</button><button data-a="last" aria-label="Fin">⏭</button></div>
       <div class="st-moves mt-moves">${this.movesHtml(G, R && R.cls)}</div>
       ${R && R.run ? `<p class="small-note">Analyse de toute la partie : ${R.n} / ${G._f.length} positions…</p>` : R && R.cls && R.cls.length ? `<div class="mt-cnt"><span>Blancs / Noirs</span><span class="inac">Imprécisions ?! ${cnt("inac")}</span><span class="mist">Erreurs ? ${cnt("mist")}</span><span class="blun">Gaffes ?? ${cnt("blun")}</span></div>` : `<button class="btn primary" data-a="full" style="width:100%">Repérer les imprécisions, erreurs et gaffes</button>`}
