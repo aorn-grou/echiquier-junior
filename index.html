@@ -890,8 +890,9 @@ main{max-width:1320px;margin:18px auto 0}
 
 /* Partie guidée */
 .play.guided{grid-template-columns:360px minmax(0,1fr) 290px}
-@media (max-width:1180px){.play.guided{grid-template-columns:minmax(0,1fr) 290px}.play.guided .gdp{grid-column:1/-1;order:3}}
-@media (max-width:760px){.play.guided{grid-template-columns:minmax(0,1fr)}.play.guided .bcol{order:1}.play.guided .gdp{order:2;max-height:none}.play.guided .side{order:3}}
+@media (max-width:1180px){.play.guided{grid-template-columns:minmax(240px,300px) minmax(0,1fr) 250px;gap:12px}}
+@media (max-width:980px){.play.guided{grid-template-columns:minmax(210px,250px) minmax(0,1fr) 205px;gap:10px}.play.guided .side{font-size:13px}}
+@media (max-width:760px), (max-width:980px) and (orientation:portrait){.play.guided{grid-template-columns:minmax(0,1fr)}.play.guided .bcol{order:1;grid-column:auto;grid-row:auto;position:sticky;top:var(--tbh,56px);z-index:5;background:var(--bg);padding:4px 0}.play.guided .bcol .bwrap{max-width:min(100%,60vh)}.play.guided .gdp{order:2;max-height:none;grid-column:auto;grid-row:auto}.play.guided .side{order:3;grid-column:auto;grid-row:auto}}
 .gdp{padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;max-height:calc(100vh - 90px);overflow-y:auto}
 .gdh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gdh b{font-family:var(--display);font-size:18px;font-weight:600}
@@ -2271,7 +2272,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-27b";
+const APP_V = "2026-12-29a";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -7652,7 +7653,7 @@ const Fit = {
   run(){
     const v = document.querySelector("section.view:not([hidden])") || document.querySelector("section.view.on"); 
     const views = [...document.querySelectorAll("section.view")].filter(x => x.offsetParent);
-    const wide = innerWidth >= 1000 && innerHeight >= 520;
+    const wide = innerWidth >= 761 && innerHeight >= 340 && !(innerWidth <= 980 && innerHeight > innerWidth); const tb = document.querySelector(".topbar"); if(tb) document.documentElement.style.setProperty("--tbh", Math.round(tb.getBoundingClientRect().height) + "px");
     document.querySelectorAll(".fitcols").forEach(g => { if(!wide || !views.some(v => v.contains(g)) || !g.isConnected){ this.off(g); } });
     document.body.classList.toggle("fitmode", wide && !!document.querySelector(".fitcols"));
     if(!wide) return;
@@ -7661,13 +7662,13 @@ const Fit = {
       let g = bd.parentElement; while(g && g !== v){ const cs = getComputedStyle(g); if(cs.display.includes("grid") && cs.gridTemplateColumns.split(" ").length > 1) break; g = g.parentElement; }
       if(!g || g === v) return;
       const top = g.getBoundingClientRect().top + scrollY, avail = Math.round(innerHeight - top - 14);
-      if(avail < 420){ this.off(g); return; }
+      if(avail < 300){ this.off(g); return; }
       g.classList.add("fitcols"); g.style.setProperty("--avail", avail + "px"); document.body.classList.add("fitmode");
       [...g.children].forEach(c => { c.classList.add("fitc"); c.classList.toggle("fitb", c.contains(bd)); });
       const col = [...g.children].find(c => c.contains(bd)), w = bd.parentElement;
       if(col && w){ const extra = col.scrollHeight - bd.getBoundingClientRect().height, cur = parseFloat(w.style.maxWidth) || 0, natural = bd.getBoundingClientRect().width;
         const target = Math.floor(avail - extra - 2);
-        if(target < natural - 2 || (cur && Math.abs(cur - target) > 2)){ if(target >= 300){ w.style.maxWidth = target + "px"; w.style.marginInline = "auto"; w.dataset.fitw = 1; } } }
+        if(target < natural - 2 || (cur && Math.abs(cur - target) > 2)){ if(target >= 240){ w.style.maxWidth = target + "px"; w.style.marginInline = "auto"; w.dataset.fitw = 1; } } }
     }));
   },
   off(g){ g.classList.remove("fitcols"); g.style.removeProperty("--avail"); [...g.children].forEach(c => c.classList.remove("fitc", "fitb")); g.querySelectorAll("[data-fitw]").forEach(w => { w.style.maxWidth = ""; w.style.marginInline = ""; delete w.dataset.fitw; }); },
