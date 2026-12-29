@@ -592,6 +592,14 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 .cx-cons button{min-height:40px;border-radius:8px;border:1.5px solid #2E78C9;background:var(--surface);color:var(--fg);font:inherit;font-weight:800;cursor:pointer}
 .cx-cons button.on{background:#2E78C9;color:#fff}
 .cx-cons p{margin:0;font-size:12.5px;line-height:1.4}
+
+#v-finales .fitcols > .panel.rp2{height:var(--avail)!important;min-height:0!important}
+.fn-list{scroll-behavior:auto}
+
+@media (min-width:1100px){#v-finales .panel.rp2{grid-template-rows:minmax(0,1fr);align-items:stretch}#v-finales .panel.rp2 > .rp-colA,#v-finales .panel.rp2 > .rp-colB{min-height:0}}
+@media (max-width:1099px){#v-finales .panel.rp2 .rp-colA,#v-finales .panel.rp2 .rp-colB,#v-finales .panel.rp2 .rp-ser{height:auto!important;overflow:visible}#v-finales .panel.rp2 .fn-list{flex:none;min-height:220px;max-height:340px}}
+
+@media (min-width:1100px){#v-finales .rp2 .rp-ser > .fn-list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}}
 </style></head><body>
 <title>Rook and Rise</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><radialGradient id='rrG' cx='50%' cy='48%' r='50%'><stop offset='0' stop-color='%23FFD873' stop-opacity='.95'/><stop offset='.45' stop-color='%23E8A93A' stop-opacity='.45'/><stop offset='1' stop-color='%23E8A93A' stop-opacity='0'/></radialGradient><linearGradient id='rrB' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2317295A'/><stop offset='1' stop-color='%230B1634'/></linearGradient><linearGradient id='rrW' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23FFFFFF'/><stop offset='1' stop-color='%23D6DCEB'/></linearGradient><linearGradient id='rrO' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FFE08A'/><stop offset='1' stop-color='%23E0A12E'/></linearGradient></defs><rect width='200' height='200' rx='40' fill='url(%23rrB)'/><g stroke='%23F3C55B' stroke-opacity='.22' stroke-width='3'><path d='M100 100 L100 8M100 100 L46 18M100 100 L154 18M100 100 L14 60M100 100 L186 60M100 100 L10 112M100 100 L190 112'/></g><circle cx='100' cy='98' r='72' fill='url(%23rrG)'/><path d='M78 40 L100 24 L122 40' fill='none' stroke='url(%23rrO)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/><path d='M84 52 L100 40 L116 52' fill='none' stroke='url(%23rrO)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' opacity='.85'/><path d='M68 62 H82 V72 H93 V62 H107 V72 H118 V62 H132 V86 L120 96 H80 L68 86 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M82 96 H118 L124 146 H76 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M80 112 H121 M78 129 H123 M100 96 V112 M90 112 V129 M110 112 V129 M100 129 V146' stroke='%239AA6C4' stroke-width='2'/><rect x='72' y='146' width='56' height='9' rx='2' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/><path d='M66 155 H134 L140 166 H60 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><rect x='54' y='166' width='92' height='9' rx='3' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2278,7 +2286,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-29b";
+const APP_V = "2026-12-29c";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -2797,7 +2805,8 @@ const Fin = {
   importPgn(name, text){
     this.err = ""; let games = []; try{ games = parsePGN(text); }catch(e){}
     const items = games.map((gm, i) => { const sol = []; let n = gm.root; while(n.children && n.children.length){ n = n.children[0]; sol.push(n.uci); } const h = gm.headers || {};
-      return {t:h.Event && h.Event !== "?" ? h.Event + (games.length > 1 ? ` (${i + 1})` : "") : `Exercice ${i + 1}`, fen:gm.root.fen, sol:sol.length ? sol : null}; }).filter(x => x.fen);
+      const ok = x => x && x !== "?" && !/^\?+$/.test(x), who = [h.White, h.Black].filter(ok).join(" – ");
+      return {t:ok(h.Event) ? h.Event + (who ? " · " + who : "") : who || `Exercice ${i + 1}`, fen:gm.root.fen, sol:sol.length ? sol : null}; }).filter(x => x.fen);
     if(!items.length){ this.err = "Ce fichier ne contient aucune partie lisible."; this.home(); return; }
     const S = FinStore.add(name || "Mes finales PGN", "pgn", items); Track.ev("Finales", `Import PGN « ${S.name} » : ${items.length} exercice${items.length > 1 ? "s" : ""}`, "info");
     this.tab = "sets"; this.home();
@@ -2900,6 +2909,7 @@ const Fin = {
     const last = E.last ? [E.last.slice(0, 2), E.last.slice(2, 4)] : null;
     this.board.set(fenToPos(g.fen()), {last, bad:E.bad, arrows, marks, check:g.in_check() ? kingSq(g.fen(), g.turn()) : null}, anim);
     const sc = this.score(), R = this.res(this.set.id), nerr = this.set.items.filter((_, i) => R[i] && R[i].r !== "ok").length, sec = Math.round((Date.now() - (this.t0 || Date.now())) / 1000);
+    { const P0 = $("fnPanel"), A0 = P0.querySelector(".rp-colA"), L0 = P0.querySelector(".fn-list"); this._scr = {p:P0.scrollTop, a:A0 ? A0.scrollTop : 0, l:L0 ? L0.scrollTop : 0}; }
     $("fnPanel").classList.add("rp2");
     const lst = this.list.map((idx, k) => { const it = this.set.items[idx], r = R[idx], st = r ? (r.r === "ok" ? "✓ réussi" : r.r === "ok1" ? "✓ avec aide" : "✗ à refaire") : "à faire";
       return `<button class="fn-it ${k === this.k ? "on" : ""} ${r ? (r.r === "ok" ? "ok" : r.r === "ok1" ? "mid" : "ko") : ""}" data-a="goto" data-k="${k}"><b>${k + 1}. ${esc(it.t)}</b><small>${st}</small></button>`; }).join("");
@@ -2915,7 +2925,10 @@ const Fin = {
       ${this.set.src === "jpg" ? `<button class="btn ghost" data-a="verify">Corriger la position de la photo</button>` : ""}
       <div id="fnSum">${this.sumHtml || ""}</div></div>
       <div class="rp-colB"><div class="rp-ser"><p class="rp-serh">Exercices de la série <small>· ${this.list.length}</small></p><div class="fn-list">${lst}</div></div></div>`;
-    const on = $("fnPanel").querySelector(".fn-it.on"); if(on) on.scrollIntoView({block:"nearest"});
+    const P1 = $("fnPanel"), same = this._sk === this.set.id + ":" + this.k + ":" + this.errOnly;
+    if(same && this._scr){ const S0 = this._scr; P1.scrollTop = S0.p; const A1 = P1.querySelector(".rp-colA"), L1 = P1.querySelector(".fn-list"); if(A1) A1.scrollTop = S0.a; if(L1) L1.scrollTop = S0.l; }
+    else { const on = P1.querySelector(".fn-it.on"), L1 = P1.querySelector(".fn-list"); if(on && L1){ const r = on.offsetTop - L1.offsetTop; if(r < L1.scrollTop || r > L1.scrollTop + L1.clientHeight - on.offsetHeight) L1.scrollTop = Math.max(0, r - L1.clientHeight / 3); } }
+    this._sk = this.set.id + ":" + this.k + ":" + this.errOnly;
   },
   async judge(u){
     /* le coup de l'apprenant est-il bon ? → {ok, best, why} */
