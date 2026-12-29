@@ -586,6 +586,12 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 .b5v{font-size:11.5px;font-weight:800;text-align:right;color:var(--muted)}
 .b5btn{min-height:38px;font-size:13px}.b5btn.on{border-color:#E07A2E;background:rgba(224,122,46,.12)}
 @media (max-width:820px){.b5bar{flex-basis:16px;width:16px}}
+
+.cx-own{background:#2E78C9!important;color:#fff!important;margin-top:6px}
+.cx-cons{display:flex;flex-direction:column;gap:4px;margin:6px 0;padding:8px;border-radius:10px;border:1.5px solid #2E78C9;background:rgba(46,120,201,.08)}
+.cx-cons button{min-height:40px;border-radius:8px;border:1.5px solid #2E78C9;background:var(--surface);color:var(--fg);font:inherit;font-weight:800;cursor:pointer}
+.cx-cons button.on{background:#2E78C9;color:#fff}
+.cx-cons p{margin:0;font-size:12.5px;line-height:1.4}
 </style></head><body>
 <title>Rook and Rise</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><radialGradient id='rrG' cx='50%' cy='48%' r='50%'><stop offset='0' stop-color='%23FFD873' stop-opacity='.95'/><stop offset='.45' stop-color='%23E8A93A' stop-opacity='.45'/><stop offset='1' stop-color='%23E8A93A' stop-opacity='0'/></radialGradient><linearGradient id='rrB' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2317295A'/><stop offset='1' stop-color='%230B1634'/></linearGradient><linearGradient id='rrW' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23FFFFFF'/><stop offset='1' stop-color='%23D6DCEB'/></linearGradient><linearGradient id='rrO' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FFE08A'/><stop offset='1' stop-color='%23E0A12E'/></linearGradient></defs><rect width='200' height='200' rx='40' fill='url(%23rrB)'/><g stroke='%23F3C55B' stroke-opacity='.22' stroke-width='3'><path d='M100 100 L100 8M100 100 L46 18M100 100 L154 18M100 100 L14 60M100 100 L186 60M100 100 L10 112M100 100 L190 112'/></g><circle cx='100' cy='98' r='72' fill='url(%23rrG)'/><path d='M78 40 L100 24 L122 40' fill='none' stroke='url(%23rrO)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/><path d='M84 52 L100 40 L116 52' fill='none' stroke='url(%23rrO)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' opacity='.85'/><path d='M68 62 H82 V72 H93 V62 H107 V72 H118 V62 H132 V86 L120 96 H80 L68 86 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M82 96 H118 L124 146 H76 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M80 112 H121 M78 129 H123 M100 96 V112 M90 112 V129 M110 112 V129 M100 129 V146' stroke='%239AA6C4' stroke-width='2'/><rect x='72' y='146' width='56' height='9' rx='2' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/><path d='M66 155 H134 L140 166 H60 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><rect x='54' y='166' width='92' height='9' rx='3' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2272,7 +2278,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-29a";
+const APP_V = "2026-12-29b";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -3347,7 +3353,11 @@ const Play = {
     });
   },
   undo(){
+    if(Gd.on && Gd.vx && Gd.vx.build){ Gd.imUndo(); return; }
+    if(Gd.on && Gd.vx && Gd.vx.review){ Gd.toast("Correction en cours : utilise ◀ ▶ et les boutons du panneau de gauche."); return; }
+    if(Gd.on && Gd.ls && Gd.ls.ans){ Gd.toast("Lis d'abord la réponse du coach, puis choisis un des boutons en bas."); return; }
     if(this.thinking || !this.hist.length) return;
+    if(Gd.on && Gd.vx) Gd.vxClose();
     if(this.over){ const ov = $("playBoard").querySelector(".overlay"); if(ov) ov.remove(); this.over = null; }
     const n = this.set.opp === "ai" ? (this.g.turn() === this.me ? 2 : 1) : 1;
     for(let i = 0; i < n && this.hist.length; i++){ this.g.undo(); this.hist.pop(); this.fens.pop(); }
@@ -3482,7 +3492,7 @@ const Play = {
     else if(this.g.in_check()) this.status(this.set.opp === "ai" ? "Attention : ton roi est en échec !" : `Échec ! C'est ${turnName} de jouer.`, "warn");
     else if(this.hint) this.status("Indice : la flèche verte montre un bon coup.", "good");
     else this.status(this.set.opp === "ai" ? (this.hist.length ? "À toi de jouer." : (this.me === "w" ? "Tu as les Blancs. À toi de commencer !" : "Tu as les Noirs. L'ordinateur commence.")) : `C'est ${turnName} de jouer.`);
-    $("aUndo").disabled = !this.hist.length || this.thinking;
+    $("aUndo").disabled = (!this.hist.length || this.thinking) && !(Gd.on && Gd.vx && Gd.vx.build && Gd.vx.plies.length);
     $("aHint").disabled = !!this.over || this.thinking;
     $("aResign").disabled = !!this.over || !this.hist.length;
     $("evalbar").hidden = !(this.set.eval || Gd.barOn()); this.drawEval(); this.renderClocks();
@@ -5274,6 +5284,7 @@ const Gd = {
         if(r && (!["best", "exc", "good", "mate", "book"].includes(r.c) || r.out5) && r.bu !== u) out.arrows.push([r.bu.slice(0, 2), r.bu.slice(2, 4), "#30A46C", .2]); }
       const Wr = this.ls && this.ls.wrong; if(Wr && Wr.fen === f && !(this.ls.sol && this.ls.sol.fen === f)) out.arrows = out.arrows.concat([[Wr.u.slice(0, 2), Wr.u.slice(2, 4), "#D93025", .2, "✗"]]);
       const So = this.ls && this.ls.sol; if(So && So.fen === f){ const me = this.side(), g1 = new Chess(f); out.arrows = So.pv.map((u, i) => { const col = g1.turn() === me ? "#15781B" : "#C8463A"; g1.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4] || "q"}); return [u.slice(0, 2), u.slice(2, 4), col, i ? .18 : .24, String(i + 1)]; }); }
+      if(v.build && this.ls && this.ls.im){ const I = this.ls.im[v.kind]; this.consNext(I, v).forEach(x => out.arrows.push([x.u.slice(0, 2), x.u.slice(2, 4), "#2E78C9", .15, String(x.i + 1)])); }
       if(g.in_check()) out.check = kingSq(f, g.turn());
       return out;
     }
@@ -5571,6 +5582,25 @@ const Gd = {
     this.vx = {kind, build:true, start, plies:I.vars[I.vi].slice(), idx:I.vars[I.vi].length, own:true, reply:false, busy:false};
     this.vxBuild(); this.render(); Play.render();
   },
+  imUndo(){ this.planBack(); const v = this.vx; if(!v || !v.build) return false;
+    const I = this.ls && this.ls.im && this.ls.im[v.kind];
+    if(I && I.checking){ this.toast("Patiente : le coach évalue tes variantes…"); return true; }
+    if(!v.plies.length || v.idx === 0){ this.toast(v.plies.length ? "Tu es au début de la variante : avance avec ▶ pour reprendre un coup." : "Rien à reprendre : la variante est vide."); return true; }
+    v.plies = v.plies.slice(0, Math.max(0, v.idx - 1)); this.vxBuild(); v.idx = v.plies.length; this.imSave(); if(I && I.lv) I.lv[I.vi] = (I.lv[I.vi] || []).slice(0, v.idx);
+    sound("move"); this.render(); Play.render(); return true; },
+  /* « Je continue ma variante » : l'apprenant garde ses variantes ; les suites du coach deviennent une consigne (flèches bleues) qu'il peut activer ou désactiver */
+  ansOwn(){ const S = this.ls, A = S && S.ans; if(!A || !A.lines) return; const kind = A.k, I = S.im[kind];
+    S.ans = null; S.sol = null; I.cons = true; I.consLines = A.lines.map(V => (V.full || V.pv).slice()); I.ansSeen = true; I.hideCard = false;
+    this.vx = {kind, build:true, start:I.start, plies:(I.vars[I.vi] || []).slice(), idx:0, own:true, reply:false, busy:false}; this.vxBuild(); this.vx.idx = this.vx.plies.length;
+    Track.ev("Apprentissage", `${kind === "d" ? "DANGER" : "WIN"} : l'apprenant continue sa variante avec la consigne du coach`, "aide");
+    this.toast("Continue ta variante. Les flèches bleues numérotées sont la consigne du coach : tu peux la désactiver, et revenir à n'importe quelle position avec ◀ ▶.");
+    this.render(); Play.render(); },
+  consNext(I, v){ if(!I || !I.cons || !I.consLines || !v) return []; const pre = v.plies.slice(0, v.idx), out = [];
+    I.consLines.forEach((L, i) => { if(L.length > pre.length && pre.every((u, j) => L[j] === u) && !out.some(x => x.u === L[pre.length])) out.push({u:L[pre.length], i}); }); return out; },
+  consHtml(I, v){ if(!I || !I.consLines || !v) return "";
+    const nx = this.consNext(I, v), f = this.vxFen();
+    const note = !I.cons ? "La consigne est cachée : tu calcules seul." : nx.length ? `Prochain coup des suites du coach : ${nx.map(x => `<b>${esc(frSan((uciToMove(f, x.u) || {}).san || x.u))}</b> (suite ${x.i + 1})`).join(", ")}. Tu peux le jouer ou essayer ton propre coup.` : "Ta variante s'écarte des suites du coach. Reviens en arrière avec ◀ pour retrouver la consigne, ou continue ta propre idée.";
+    return `<div class="cx-cons"><button data-a="imcons" class="${I.cons ? "on" : ""}" aria-pressed="${!!I.cons}">🧑‍🏫 Consigne du coach : ${I.cons ? "activée" : "désactivée"}</button><p>${note}</p></div>`; },
   imSave(){ const v = this.vx, I = this.ls && this.ls.im && this.ls.im[v.kind]; if(I && v.build) I.vars[I.vi] = v.plies.slice(); },
   imSwitch(i){ const v = this.vx, I = this.ls.im[v.kind]; this.planBack(); this.imSave(); if(i >= I.vars.length){ if(I.vars.length >= 5) return; I.vars.push([]); i = I.vars.length - 1; } I.vi = i;
     v.plies = I.vars[i].slice(); this.vxBuild(); v.idx = v.plies.length; if(v.review){ v.res = I.res && I.res[i] ? I.res[i].plies : []; v.idx = Math.min(1, v.plies.length); } this.render(); Play.render(); },
@@ -5730,7 +5760,7 @@ const Gd = {
       h += `<div class="vx-moves">${v.sans.length ? v.sans.map((sn, j) => { const ply = j + (wtm ? 0 : 1), no = startNo + Math.floor(ply / 2), white = ply % 2 === 0, r = review && v.res ? v.res[j] : null; return `${white ? `<span class="vx-no">${no}.</span>` : j === 0 ? `<span class="vx-no">${no}…</span>` : ""}<button data-a="vxgo" data-v="${j + 1}" class="${j + 1 === v.idx ? "on" : ""}">${sn}${r ? `<i class="qb-i" style="--qc:${CLS[r.c].c}">${QSYM[r.c]}</i>` : ""}</button>`; }).join(" ") : `<span class="cx-none">${kind === "d" ? "Commence par un coup de l'adversaire" : "Commence par ton coup"} : déplace une pièce ${(kind === "d") === (this.side() === "w") ? "noire" : "blanche"} sur l'échiquier.</span>`}</div>`;
       if(!review){
         h += `<p class="cx-none" style="margin:0"><b>Obligatoire :</b> 3 variantes. Chacune commence par un coup différent et dure <b>au moins 3 coups</b> (conseillé 5, jusqu'à 10). <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b> : le logiciel passe de l'un à l'autre tout seul et corrige chaque coup. Déplace les pièces <b>des deux camps</b> l'une après l'autre. Flèches : <span style="color:#E5484D">rouge = menace</span>, <span style="color:#E8A13A">orange = attaque une pièce défendue</span>, <span style="color:#30A46C">vert = contrôle du centre</span>.</p>`;
-        h += `<div class="vx-ctl im"><button data-a="vxstep" data-v="-1" aria-label="Revenir d'un coup">◀</button><button data-a="vxstep" data-v="1" aria-label="Avancer d'un coup">▶</button><button data-a="imundo">↶ Annuler</button><button data-a="imclear">Effacer</button></div>`;
+        h += `<div class="vx-ctl im"><button data-a="vxstep" data-v="-1" aria-label="Revenir d'un coup">◀</button><button data-a="vxstep" data-v="1" aria-label="Avancer d'un coup">▶</button><button data-a="imundo">↶ Annuler</button><button data-a="imclear">Effacer</button></div>`; h += this.consHtml(I, v);
         h += I.checking ? `<div class="cx-alert ok-a"><span>Le coach corrige tes variantes… ${I.prog || 0} %</span></div><div class="cx-prog"><i></i></div>` : (() => { const left = I.vars.slice(0, 3).reduce((a, p) => a + Math.max(0, 3 - p.length), 0); return `<button class="cx-next" data-a="imdone" data-k="${kind}">${left ? `Fini (il manque ${left} coup${left > 1 ? "s" : ""})` : "Fini : corriger mes variantes"}</button>`; })();
       } else {
         const r = v.res && v.res[v.idx - 1];
@@ -6005,6 +6035,7 @@ const Gd = {
     const sc = Math.round(mv * .7 + (planOk ? 30 : 0));
     I.res = res.map(pl => ({plies:pl, score:pl.length ? Math.round(pl.reduce((a, r) => a + this.lvPts(r), 0) / pl.length) : null, end:pl.length ? pl[pl.length - 1].me : null}));
     I.plan = {id:plan, ok:planOk, truth}; I.mv = mv; I.score = sc; if(I.score1 === undefined){ I.res1 = I.res.map(r => ({score:r.score, plies:r.plies.map(x => ({san:x.san, c:x.c, rank:x.rank, ko:x.ko, out5:x.out5, role:x.role, pts:this.lvPts(x)}))})); I.mv1 = mv; I.planOk1 = planOk; I.aids = []; I.score1 = sc; I.plan1 = planOk; I.planId1 = plan; I.depth = D; }
+    if(I.ansSeen && !I.coachFill && !I.ansPenDone){ I.ansPenDone = true; I.aids = I.aids || []; const pts = I.ansPre ? 20 : 10; I.pen = (I.pen || 0) + pts; I.aids.push({k:4, pts, where:"consigne du coach (suites vues)"}); }
     if(I.coachFill && !I.ansDone){ I.ansDone = true; I.aids = I.aids || []; if(I.ansPre){ I.score1 = 50; I.res1 = null; } I.pen = (I.pen || 0) + 20; I.aids.push({k:4, pts:20, where:"réponse complète du coach"}); }
     if(kind === "d"){ S.dz.res = {plan:{ok:planOk}, score:I.score1, found:[]}; } else S.wres = {ok:planOk};
     S.step = kind === "d" ? "dres" : "wres"; S.hl = S.hl || {};
@@ -6117,7 +6148,7 @@ const Gd = {
     const startNo = +v.start.split(" ")[5] || 1, wtm = v.start.split(" ")[1] === "w";
     h += `<div class="vx-moves">${v.sans.length ? v.sans.map((sn, j) => { const ply = j + (wtm ? 0 : 1), no = startNo + Math.floor(ply / 2), white = ply % 2 === 0, r = review && v.res ? v.res[j] : null; return `${white ? `<span class="vx-no">${no}.</span>` : j === 0 ? `<span class="vx-no">${no}…</span>` : ""}<button data-a="vxgo" data-v="${j + 1}" class="${j + 1 === v.idx ? "on" : ""}">${sn}${r ? sym(r, j) : ""}</button>`; }).join(" ") : `<span class="cx-none">Commence par ton coup : déplace une pièce ${this.side() === "w" ? "blanche" : "noire"} sur l'échiquier.</span>`}</div>`;
     if(!review){
-      h += `<div class="vx-ctl im"><button data-a="vxstep" data-v="-1" aria-label="Revenir d'un coup">◀</button><button data-a="vxstep" data-v="1" aria-label="Avancer d'un coup">▶</button><button data-a="imundo">↶ Annuler</button><button data-a="imclear">Effacer</button></div>`;
+      h += `<div class="vx-ctl im"><button data-a="vxstep" data-v="-1" aria-label="Revenir d'un coup">◀</button><button data-a="vxstep" data-v="1" aria-label="Avancer d'un coup">▶</button><button data-a="imundo">↶ Annuler</button><button data-a="imclear">Effacer</button></div>`; h += this.consHtml(I, v);
       if(I.checking) h += `<div class="cx-alert ok-a"><span>Le coach évalue tes variantes… ${I.prog || 0} %</span></div><div class="cx-prog"><i></i></div>`;
       else { const fin = i => I.vars[i].length && new Chess(this.lvEndFen(I, i)).game_over(), full = i => I.vars[i].length >= D * 2 || fin(i), anyFull = I.vars.some((p, i) => full(i)), mx = Math.max(...I.vars.map(p => p.length)), mi = I.vars.findIndex(p => p.length === mx);
         const left = I.vars.reduce((a, p, i) => a + ((!p.length && !(i === mi && !anyFull)) || full(i) ? 0 : Math.max(0, D - this.lvPairs(p.length))), 0);
@@ -6341,7 +6372,9 @@ const Gd = {
     if(a === "lvback"){ const S = this.ls; S.conf = null; S.step = "confirm"; this.render(); Play.render(); return; }
     if(a === "bilanok"){ if(this.bilan) this.bilan.seen = true; this.render(); Play.render(); return; }
     if(a === "imv"){ this.imSwitch(+b.dataset.v); return; }
-    if(a === "imundo"){ this.planBack(); const v = this.vx; if(v && v.build && v.plies.length){ v.plies = v.plies.slice(0, Math.max(0, v.idx - 1)); this.vxBuild(); v.idx = v.plies.length; this.imSave(); const I = this.ls && this.ls.im && this.ls.im[v.kind]; if(I && I.lv) I.lv[I.vi] = (I.lv[I.vi] || []).slice(0, v.idx); this.render(); Play.render(); } return; }
+    if(a === "imundo"){ this.imUndo(); return; }
+    if(a === "imcons"){ const v = this.vx, I = v && this.ls && this.ls.im && this.ls.im[v.kind]; if(I && I.consLines){ I.cons = !I.cons; Track.ev("Apprentissage", `Consigne du coach ${I.cons ? "activée" : "désactivée"}`, "aide"); this.render(); Play.render(); } return; }
+    if(a === "ansown"){ this.ansOwn(); return; }
     if(a === "imclear"){ this.planBack(); const v = this.vx; if(v && v.build){ v.plies = []; this.vxBuild(); v.idx = 0; this.imSave(); const I = this.ls && this.ls.im && this.ls.im[v.kind]; if(I && I.lv) I.lv[I.vi] = []; this.render(); Play.render(); } return; }
     if(a === "imdone"){ if(this.learn && b.dataset.k === "w") this.imFinish(); else this.imCheck(b.dataset.k); return; }
     if(a === "lessonok"){ const S = this.ls; S.coach = null; S.zone = null; this.render(); Play.render(); return; }
@@ -6505,7 +6538,8 @@ const Gd = {
       rows.push(`<li class="${m.color === me ? "me" : "op"}"><b>${ply % 2 === 0 ? no + "." : no + "…"} ${esc(frSan(m.san))}</b> <span>${m.color === me ? "toi" : "l'adversaire"} : ${esc(this.why(f, u))}</span></li>`); });
     return `<div class="ans-line${on ? " on" : ""}"><div class="hd"><b>Suite ${i + 1}</b>${evalBar(V.cp, V.mate, true)}<button data-a="ansline" data-i="${i}">${on ? "✓ Sur l'échiquier" : "Voir sur l'échiquier"}</button></div><ol>${rows.join("")}</ol><p class="ans-sum">À la fin : ${this.evWords(V.cp, V.mate)}.</p></div>`; },
   ansHtml(){ const S = this.ls, A = S.ans; if(!A) return "";
-    return `<div class="cx-ans"><p class="ans-t">🧑‍🏫 La réponse du coach · ${A.title}</p>${A.html}<button class="cx-next" data-a="ansok">${A.btn}</button></div>`; },
+    const own = A.lines && (A.k === "d" || A.k === "w") ? `<button class="cx-next cx-own" data-a="ansown">✍️ Je continue ma propre variante · consigne du coach activée</button><p class="cx-none" style="margin:4px 0 0">Avec « Je continue ma propre variante », tes coups sont gardés et notés ; les suites du coach restent visibles en flèches bleues (bouton « Consigne du coach » pour les activer ou les désactiver).</p>` : "";
+    return `<div class="cx-ans"><p class="ans-t">🧑‍🏫 La réponse du coach · ${A.title}</p>${A.html}<button class="cx-next" data-a="ansok">${A.btn}</button>${own}</div>`; },
   ansLine(i){ const S = this.ls, A = S && S.ans; if(!A || !A.lines || !A.lines[i]) return; A.sel = i; S.sol = {fen:A.start, pv:(A.lines[i].full || A.lines[i].pv).slice(0, 6)}; A.html = A.build(); this.render(); Play.render(); },
   coachAnswer(k){
     const S = this.ls, R = this.res; if(!S || !coachAnsOn(k)) return;
