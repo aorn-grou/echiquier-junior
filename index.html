@@ -554,6 +554,8 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 .mt-ev{padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:13px;line-height:1.45;min-height:44px}
 .mt-nav{display:flex;gap:4px}.mt-nav button{flex:1;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;cursor:pointer;font-size:15px}
 .mt-moves{max-height:300px}
+.mt-tabs{margin-bottom:4px}.mt-tabs button{font-size:12.5px;min-height:38px}
+.mt-play{flex:2!important;font-weight:800}.mt-play.on{background:var(--accent)!important;color:var(--accent-fg)!important}
 .mt-var{font-size:13px;padding:8px 10px;border-radius:8px;background:rgba(46,120,201,.1);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .mt-cnt{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;font-weight:700}.mt-cnt span{padding:3px 8px;border-radius:12px;background:var(--surface-2)}.mt-cnt .inac{color:#B07A12}.mt-cnt .mist{color:#D0661A}.mt-cnt .blun{color:var(--bad)}
 .mt-mh{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -607,6 +609,15 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 .b5g{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 8px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line);margin:2px 0 4px}
 .b5g span{font-size:12px;font-weight:800;color:var(--muted)}.b5g b{font-size:16px;font-weight:900}.b5g b.w{color:var(--fg)}.b5g b.b{color:var(--fg)}.b5g small{font-size:12px;color:var(--fg);font-weight:700}
 .b5gb{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:#2b2926;overflow:hidden;border:1px solid var(--line)}.b5gb i{display:block;height:100%;background:#f2f0ec}
+
+.an-help{border:1.5px solid var(--link);border-radius:10px;padding:8px 12px;background:rgba(46,120,201,.07);font-size:13px;line-height:1.45}
+.an-help summary{cursor:pointer;font-weight:800;color:var(--link)}.an-help p{margin:6px 0}.an-help ol{margin:6px 0;padding-left:20px}.an-help li{margin:3px 0}
+.pf-help{border:1.5px solid var(--accent);border-radius:10px;padding:10px 14px;background:var(--accent-soft);font-size:13px;line-height:1.5}.pf-help ol{margin:6px 0;padding-left:20px}
+.pts-page{display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto;padding:20px}
+.pts-page h2{margin:0}.pts-big{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.pts-big b{font-size:44px;color:var(--accent);line-height:1}
+.pts-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.pts-tbl td,.pts-tbl th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.pts-chart{width:100%;height:220px;display:block;background:var(--surface-2);border-radius:10px}
+#meRt{cursor:pointer;text-decoration:underline dotted}
 </style></head><body>
 <title>Rook and Rise</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><radialGradient id='rrG' cx='50%' cy='48%' r='50%'><stop offset='0' stop-color='%23FFD873' stop-opacity='.95'/><stop offset='.45' stop-color='%23E8A93A' stop-opacity='.45'/><stop offset='1' stop-color='%23E8A93A' stop-opacity='0'/></radialGradient><linearGradient id='rrB' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2317295A'/><stop offset='1' stop-color='%230B1634'/></linearGradient><linearGradient id='rrW' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23FFFFFF'/><stop offset='1' stop-color='%23D6DCEB'/></linearGradient><linearGradient id='rrO' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FFE08A'/><stop offset='1' stop-color='%23E0A12E'/></linearGradient></defs><rect width='200' height='200' rx='40' fill='url(%23rrB)'/><g stroke='%23F3C55B' stroke-opacity='.22' stroke-width='3'><path d='M100 100 L100 8M100 100 L46 18M100 100 L154 18M100 100 L14 60M100 100 L186 60M100 100 L10 112M100 100 L190 112'/></g><circle cx='100' cy='98' r='72' fill='url(%23rrG)'/><path d='M78 40 L100 24 L122 40' fill='none' stroke='url(%23rrO)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/><path d='M84 52 L100 40 L116 52' fill='none' stroke='url(%23rrO)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' opacity='.85'/><path d='M68 62 H82 V72 H93 V62 H107 V72 H118 V62 H132 V86 L120 96 H80 L68 86 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M82 96 H118 L124 146 H76 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M80 112 H121 M78 129 H123 M100 96 V112 M90 112 V129 M110 112 V129 M100 129 V146' stroke='%239AA6C4' stroke-width='2'/><rect x='72' y='146' width='56' height='9' rx='2' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/><path d='M66 155 H134 L140 166 H60 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><rect x='54' y='166' width='92' height='9' rx='3' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1533,7 +1544,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <p class="cx-h" style="margin:4px 0 0">Coups</p>
       <div id="stMoves" class="st-moves"></div>
       <div id="stLive" class="st-acts" hidden><button class="btn ghost small" data-a="undo">↶ Annuler</button><button class="btn ghost small" data-a="flip">⇅ Tourner</button><button class="btn ghost small" data-a="draw">½ Proposer nulle</button><button class="btn ghost small" data-a="resign">Abandonner</button></div>
-      <div id="stEnd" class="st-end" hidden><b id="stEndT"></b><div class="st-acts"><button class="btn primary small" data-a="again">↻ Rejouer</button><button class="btn ghost small" data-a="pgn">Copier le PGN</button><button class="btn ghost small" data-a="analyse">🔍 Analyser la partie</button><button class="btn ghost small" data-a="new">Nouveaux réglages</button></div></div>
+      <div id="stEnd" class="st-end" hidden><b id="stEndT"></b><div class="st-acts"><button class="btn primary small" data-a="again">↻ Rejouer</button><button class="btn ghost small" data-a="pgndl">⬇ Télécharger le PGN</button><button class="btn ghost small" data-a="pgnlib">📁 Mettre dans Mes fichiers PGN</button><button class="btn ghost small" data-a="pgn" title="Copie le texte : colle-le ensuite (Ctrl + V) où tu veux">📋 Copier le PGN</button><button class="btn ghost small" data-a="analyse">🔍 Analyser la partie</button><button class="btn ghost small" data-a="new">Nouveaux réglages</button></div></div>
       <button class="st-coachbtn" id="stCoachBtn" data-a="coach">Coach : désactivé</button>
       <div id="stCoach" class="st-coach"></div>
       <button class="st-coachbtn b5btn" id="stB5Btn" data-a="b5">Barre 5 couleurs : activée</button><div id="stB5d"></div>
@@ -1578,6 +1589,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
     </form>
   </div>
 </section>
+<section class="view" id="v-points" hidden><div class="card pts-page" id="ptsBody"></div></section>
 <section class="view" id="v-suivi" hidden><div class="card sv-wrap" id="svBody"></div></section>
 <section class="view" id="v-finales" hidden>
   <div class="study fn2">
@@ -1591,6 +1603,13 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <div class="palette" id="anPal" hidden></div></div>
     <aside class="card panel">
       <div><span class="mk-tag">Étudier · scanner une position</span><h2 style="margin-top:6px">Analyser une position</h2></div>
+      <details class="an-help" open><summary>❓ À quoi sert cette page et comment l'utiliser ?</summary>
+        <p>Elle sert à <b>comprendre n'importe quelle position</b> : une position de ta partie, d'un livre, d'une vidéo ou d'un exercice. Le coach te dit qui est mieux, ce qui est en danger et le meilleur coup.</p>
+        <ol><li><b>Mets la position sur l'échiquier</b> : « Jouer les coups » (tu joues les coups depuis le départ), ou « Placer les pièces » (tu poses chaque pièce), ou colle une position FEN / une partie PGN.</li>
+        <li><b>Choisis qui doit jouer</b> : « Aux Blancs » ou « Aux Noirs ».</li>
+        <li><b>Clique « Scanner la position »</b> : le coach montre les pièces en danger, les cibles et les meilleurs coups (flèches).</li>
+        <li><b>Ensuite</b> : joue la position contre l'ordinateur, ou crée un exercice de finale avec elle.</li></ol>
+        <p class="small-note" style="margin:0">Astuce : avec « Scanner après chaque coup », l'analyse se refait toute seule à chaque coup.</p></details>
       <div class="seg" style="grid-template-columns:1fr 1fr" id="anMode"><button data-v="play" id="anmP">Jouer les coups</button><button data-v="edit" id="anmE">Placer les pièces</button></div>
       <div class="btnrow small3">
         <button class="btn ghost small" id="anStart">Position de départ</button>
@@ -1620,7 +1639,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
         <span class="avatar big" id="pAv">?</span>
         <div style="min-width:0;flex:1"><h2 id="pName"></h2><span class="tag" id="pLevel"></span></div>
       </div>
-      <div><p class="label">Classement</p><div class="rating"><b id="pRating">800</b><span id="pDelta"></span></div></div>
+      <div><p class="label">Classement</p><div class="rating"><b id="pRating">800</b><span id="pDelta"></span></div></div><a class="btn ghost small" href="#points" style="text-decoration:none">❓ Comment gagner des points ?</a>
       <svg class="spark" id="spark" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
       <div id="pClass"></div>
     </aside>
@@ -1644,7 +1663,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
 <!-- ============ MA CLASSE (coach) ============ -->
 <section class="view" id="v-classe" hidden>
   <div class="classhead">
-    <div><h1>Ma classe</h1><p id="clSub"></p></div>
+    <div><h1>Ma classe</h1><p id="clSub"></p><button class="btn small" style="margin-top:8px" onclick="Suivi.tab='param';goHash('suivi');Suivi.render()">⚙ Paramétrage : e-mails, arrêt automatique, variantes obligatoires</button></div>
     <div class="code"><div><small>Code à donner aux apprenants</small><b id="clCode"></b></div><button class="btn ghost small" id="clCopy">Copier</button></div>
   </div>
   <div class="card sect profmail"><h3>Rapports d'apprentissage par e-mail</h3>
@@ -1977,6 +1996,8 @@ function evalBar(cp, mate, small){
 }
 function winPct(w){ const cp = Math.max(-1000, Math.min(1000, w)); return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1); }
 function moveAcc(loss){ return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669)); }
+function dlText(name, text, mime){ try{ const b = new Blob([text], {type:(mime || "application/x-chess-pgn") + ";charset=utf-8"}), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); return true; } catch(e){ return false; } }
+function pgnName(G){ const h = G.h || {}, cl = x => String(x || "").replace(/[^\w\-]+/g, "_").replace(/_+/g, "_").slice(0, 30); return `${cl(h.White) || "Blancs"}-${cl(h.Black) || "Noirs"}_${String(h.Date || "").replace(/\D/g, "").slice(0, 8) || "partie"}.pgn`; }
 function evalText(w, mate){
   if(mate !== null && mate !== undefined) return mate > 0 ? `Les Blancs font mat en ${mate}` : `Les Noirs font mat en ${-mate}`;
   const a = Math.abs(w) / 100, sideW = w > 0 ? "Blancs" : "Noirs", n = a.toFixed(1).replace(".", ",");
@@ -2293,7 +2314,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-29d";
+const APP_V = "2026-12-29e";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -2330,7 +2351,12 @@ class Board {
     if(x < 0 || x > 7 || y < 0 || y > 7) return null;
     return this.orient === "w" ? FILES[x] + (8 - y) : FILES[7 - x] + (y + 1);
   }
-  set(pos, hl, anim){ this.pos = pos; this.hl = hl || {}; this.sel = null; this.draw(anim); }
+  set(pos, hl, anim){
+    /* même position (simple réaffichage : coach, évaluation…) : on garde la pièce sélectionnée et le glissement en cours */
+    const key = p => Object.keys(p).sort().map(k => k + p[k]).join(""), same = !anim && this.sel && key(pos) === key(this.pos);
+    this.pos = pos; this.hl = hl || {};
+    if(same && this.drag && this.drag.moved) return;
+    if(!same) this.sel = null; this.draw(anim); }
   dests(sq){ return this.o.dests ? this.o.dests(sq) : []; }
   draw(anim){
     const h = this.hl, ds = this.sel && this.o.showDests() ? this.dests(this.sel) : [];
@@ -2543,6 +2569,20 @@ const opDone = (u, o) => o.v.every((_, j) => varDone(u, o, j));
 const opVarCount = u => OPENINGS.reduce((a, o) => a + o.v.filter((_, j) => varDone(u, o, j)).length, 0);
 const groupDone = (u, g) => OPENINGS.filter(o => o.g === g).every(o => o.v.slice(0, o.v0 || o.v.length).every((_, j) => varDone(u, o, j)));
 function realStage(u){ if(lessonsCount(u) < LESSONS.length) return 1; if(puzCount(u) < PUZZLES.length) return 2; if(!groupDone(u, "bases")) return 3; return 4; }
+function dayKey(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function rateLog(u){ if(!u || u.role === "teacher") return; u.rtDay = u.rtDay || {}; u.rtDay[dayKey()] = u.rating; const K = Object.keys(u.rtDay).sort(); while(K.length > 120) delete u.rtDay[K.shift()]; }
+/* gain ou perte de points pour une partie contre l'ordinateur (formule Elo, K = 32) */
+function rateDelta(u, lvl, res){ const L = LEVELS[lvl - 1], exp = 1 / (1 + Math.pow(10, (L.elo - u.rating) / 400)); return Math.round(32 * ((res === "w" ? 1 : res === "d" ? .5 : 0) - exp)); }
+function ptsSeries(u){ const D = u.rtDay || {}, K = Object.keys(D).sort(); if(K.length >= 2) return K.slice(-30).map(k => ({t:k.slice(8, 10) + "/" + k.slice(5, 7), v:D[k]}));
+  const H = u.ratingHist || [u.rating]; return H.map((v, i) => ({t:i === H.length - 1 ? "auj." : "p" + (i + 1), v})); }
+function ptsChartSvg(u){ const S = ptsSeries(u); if(S.length < 2) return `<p class="small-note">Le graphique apparaîtra après quelques jours de parties.</p>`;
+  const W = 640, H = 220, pl = 44, pr = 12, pt = 14, pb = 30, vs = S.map(x => x.v), mn = Math.min(...vs) - 20, mx = Math.max(...vs) + 20;
+  const X = i => pl + i * (W - pl - pr) / (S.length - 1), Y = v => pt + (mx - v) * (H - pt - pb) / (mx - mn);
+  const pts = S.map((x, i) => `${X(i).toFixed(1)},${Y(x.v).toFixed(1)}`).join(" "), step = Math.max(1, Math.ceil(S.length / 8));
+  const grid = [0, .25, .5, .75, 1].map(f => { const v = Math.round(mn + (mx - mn) * f); return `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".6">${v}</text>`; }).join("");
+  const lab = S.map((x, i) => i % step === 0 || i === S.length - 1 ? `<text x="${X(i)}" y="${H - 10}" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".6">${x.t}</text>` : "").join("");
+  const dots = S.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.v)}" r="3.5" fill="#15781B"><title>${x.t} : ${x.v} pts</title></circle>`).join("");
+  return `<svg class="pts-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Évolution journalière des points">${grid}<polyline points="${pts}" fill="none" stroke="#15781B" stroke-width="2.5"/>${dots}${lab}</svg>`; }
 function stageOf(u){ if(u.role === "teacher") return 9; return Math.max(realStage(u), u.force || 0); }
 const STAGES = [
   {n:1, t:"Les pièces", d:"6 leçons", go:"apprendre"},
@@ -3134,7 +3174,7 @@ function navItems(){
 }
 function renderNav(){
   $("nav").innerHTML = navItems().map(i => `<a href="#${i.r}" data-r="${i.r}" class="${i.open ? "" : "locked"}">${i.open ? "" : LOCK}${i.t}</a>`).join("");
-  const r0 = (location.hash || "").slice(1), r = ({analyser:"etjouer", etude:"etjouer", maitres:"etjouer", videos:"etjouer", exercices:"apprendre", repertoire:"ouvertures", revue:"jouer", suivi:P && !isT() ? "progression" : "suivi"})[r0] || r0;
+  const r0 = (location.hash || "").slice(1), r = ({points:"progression", analyser:"etjouer", etude:"etjouer", maitres:"etjouer", videos:"etjouer", exercices:"apprendre", repertoire:"ouvertures", revue:"jouer", suivi:P && !isT() ? "progression" : "suivi"})[r0] || r0;
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a.dataset.r === r));
   /* sous-menu : Étudier (analyser + étude) et Ma progression (progression + séance d'accompagnement) */
   const sn = $("subNav"); if(sn){ const G = [[["apprendre", "Les leçons"], ["exercices", (P && stageOf(P) < 2 ? LOCK : "") + "Exercices"]], [["etjouer", "Jouer et apprendre"], ["maitres", "Parties de maîtres"], ["videos", "Vidéos"], ["etude", "Étudier une partie"], ["analyser", "Analyser une position"]]].concat(P && !isT() ? [[["progression", "Ma progression"], ["suivi", "Séance d'accompagnement"]]] : []), g = G.find(x => x.some(y => y[0] === r0));
@@ -3144,7 +3184,7 @@ function updateMe(){
   if(!P){ $("me").hidden = true; return; }
   $("me").hidden = false; $("meName").textContent = P.name; $("meAv").textContent = P.name[0].toUpperCase();
   $("meAv").className = "avatar" + (isT() ? " t" : "");
-  $("meRt").textContent = isT() ? "Coach · " + P.classCode : P.rating + " pts · étape " + Math.min(4, stageOf(P));
+  $("meRt").textContent = isT() ? "Coach · " + P.classCode : P.rating + " pts · étape " + Math.min(4, stageOf(P)); if(!isT()){ $("meRt").title = "Comment gagner des points ? Clique ici"; $("meRt").onclick = () => { location.hash = "#points"; }; if(!(P.rtDay || {})[dayKey()]){ rateLog(P); } }
   renderNav();
 }
 $("logoutBtn").onclick = () => Acc.logout();
@@ -3435,7 +3475,7 @@ const Play = {
         const before = lvlUnlocked(P, this.lvlGame + 1);
         const L = LEVELS[this.lvlGame - 1], exp = 1 / (1 + Math.pow(10, (L.elo - P.rating) / 400));
         const delta = Math.round(32 * ((res === "w" ? 1 : res === "d" ? .5 : 0) - exp));
-        P.rating = Math.max(100, P.rating + delta); P.ratingHist = (P.ratingHist || []).concat(P.rating).slice(-30);
+        P.rating = Math.max(100, P.rating + delta); P.ratingHist = (P.ratingHist || []).concat(P.rating).slice(-30); rateLog(P);
         P.games.unshift({id:"g" + Date.now().toString(36), date:new Date().toISOString(), opp:"Ordinateur niv. " + this.lvlGame, lvl:this.lvlGame, color:this.me, res, moves:Math.ceil(this.hist.length/2), delta, sans:this.hist.map(m => m.san), white:this.me === "w" ? P.name : "Ordinateur niv. " + this.lvlGame, black:this.me === "b" ? P.name : "Ordinateur niv. " + this.lvlGame, method:Gd.summary(), opening:Gd.opening ? Gd.opening.label : ""});
         title += ` <small style="font-size:16px;color:var(--${delta>=0?'accent':'bad'})">${delta>=0?'+':''}${delta}</small>`;
         if(!before && this.lvlGame < 8 && lvlUnlocked(P, this.lvlGame + 1)) extra = `<div class="unlock">Niveau ${this.lvlGame + 1} débloqué !</div>`;
@@ -5984,6 +6024,8 @@ const Gd = {
     if(kind === "d"){ const p = DP[id]; if(!p) return ""; return `<div class="cx-pinfo d"><b>${esc(p.t)}</b><span class="fam">${PFAM[p.f]}</span><p><u>Comment le reconnaître</u> : ${esc(p.s)}</p><p class="q">Regarde l'échiquier : vois-tu ces signes ? Si oui, garde ce plan. Sinon, choisis-en un autre.</p></div>`; }
     const p = WP[id]; if(!p) return ""; return `<div class="cx-pinfo w"><b>${esc(p.t)}</b><span class="fam">${PFAM[p.f]}</span><p><u>Quand l'appliquer</u> : ${esc(p.q)}</p><p><u>Comment faire</u> : ${esc(p.h)}</p></div>`;
   },
+  varReq(kind){ const c = AcmpCfg.get(); return Math.max(1, Math.min(5, +(kind === "d" ? c.vreqD : c.vreqW) || 1)); },
+  varReqTxt(kind){ const n = this.varReq(kind); return n === 1 ? "<b>Une seule variante est obligatoire</b> ; les variantes 2, 3… sont facultatives (clique dessus pour en ajouter)." : `<b>${n} variantes sont obligatoires</b> (demandé par ton coach) ; les suivantes sont facultatives.`; },
   lvTitle(){ const v = this.vx, S = this.ls; if(!v || !S) return ""; const I = S.im && S.im[v.kind]; if(!I) return "";
     const D = this.depthGet(), mine = new Chess(this.vxFen()).turn() === this.side(), k = this.lvPairs(v.plies.length);
     if(v.review) return `CORRECTION · ${v.kind === "d" ? "DANGER" : "WIN"} · variante ${I.vi + 1} · ce n'est pas la vraie partie`;
@@ -6043,6 +6085,9 @@ const Gd = {
       const done = i => { const p = I.vars[i] || []; return p.length >= need || (p.length && new Chess(this.lvEndFen(I, i)).game_over()); };
       const card = (i, title, text) => { this.imSwitch(i); S.zone = null; this.lvCard({tone:"warn", title, text, btn:"J'ai compris"}); };
       const turnTxt = () => new Chess(this.vxFen()).turn() === this.side() ? "ton tour (WIN)" : "au tour de l'adversaire (DANGER)";
+      const nReq = this.varReq(kind), nd = I.vars.filter((p, i) => done(i)).length;
+      if(nReq > 1 && nd < nReq){ while(I.vars.length < nReq) I.vars.push([]); let i = I.vars.findIndex((p, j) => p.length && !done(j)); if(i < 0) i = I.vars.findIndex((p, j) => !done(j)); const p = I.vars[i] || [], k = this.lvPairs(p.length);
+        return card(i, `${nd} / ${nReq} variantes obligatoires terminées`, `Ton coach demande ${nReq} variantes complètes, chacune jusqu'à ${D} coup${D > 1 ? "s" : ""} et qui commencent par des coups ou des suites différentes. ${p.length ? `La variante ${i + 1} a ${k} coup${k > 1 ? "s" : ""} : continue-la (c'est ${turnTxt()}).` : `Commence la variante ${i + 1} sur l'échiquier.`}`); }
       if(!I.vars.some((p, i) => done(i))){ const i = Math.max(0, I.vars.reduce((b, p, j) => p.length > (I.vars[b] || []).length ? j : b, 0)), p = I.vars[i] || [], k = this.lvPairs(p.length);
         return card(i, p.length ? `Variante ${i + 1} : pas encore finie (${k} / ${D})` : "Il faut au moins une variante", p.length ? `Une seule variante est obligatoire, mais elle doit aller jusqu'à ${D} coup${D > 1 ? "s" : ""}. Tu en as ${k}. Continue ta suite : c'est ${turnTxt()}. 1 coup = un coup blanc + un coup noir.` : `Une seule variante est obligatoire. L'échiquier montre le départ : ${kind === "d" ? "commence par ton coup, puis la réponse la plus dangereuse de l'adversaire" : "commence par ton coup"}, et continue jusqu'à ${D} coup${D > 1 ? "s" : ""}. Les autres variantes sont facultatives.`); }
       for(let i = 0; i < I.vars.length; i++){ const p = I.vars[i] || []; if(!p.length || done(i)) continue; const k = this.lvPairs(p.length);
@@ -6163,7 +6208,7 @@ const Gd = {
   lvVarsHtml(kind){
     const S = this.ls, I = S.im && S.im[kind]; if(!I) return ""; const v = this.vx, review = !!(v && v.review), D = this.depthGet();
     const sym = (r, j) => { const b = this.lvBad(r, j), c = b ? (r.c === "inac" && !r.out5 ? "#E8A13A" : "#C8463A") : "#30A46C"; return `<i class="qb-i" style="--qc:${c}">${b ? (r.c === "inac" && !r.out5 ? "≈" : "✗") : "✓"}</i>`; };
-    let h = `<div class="im-vars">${I.vars.map((p, i) => { const r = I.res && I.res[i], k = this.lvPairs(p.length), full = p.length >= D * 2; return `<button data-a="imv" data-v="${i}" aria-pressed="${I.vi === i}" class="${full ? "full" : ""}"><b>Variante ${i + 1}</b><small>${r && r.score !== null ? r.score + " %" : !p.length && i > 0 ? "facultative" : (full ? "✓ " : "") + k + " / " + D + " coup" + (D > 1 ? "s" : "")}</small></button>`; }).join("")}${!review && I.vars.length < 5 ? `<button data-a="imv" data-v="${I.vars.length}" class="add">+ Variante ${I.vars.length + 1}</button>` : ""}</div>`;
+    let h = `<div class="im-vars">${I.vars.map((p, i) => { const r = I.res && I.res[i], k = this.lvPairs(p.length), full = p.length >= D * 2; return `<button data-a="imv" data-v="${i}" aria-pressed="${I.vi === i}" class="${full ? "full" : ""}"><b>Variante ${i + 1}</b><small>${r && r.score !== null ? r.score + " %" : !p.length ? (i < this.varReq(kind) ? "obligatoire" : "facultative") : (full ? "✓ " : "") + k + " / " + D + " coup" + (D > 1 ? "s" : "")}</small></button>`; }).join("")}${!review && I.vars.length < 5 ? `<button data-a="imv" data-v="${I.vars.length}" class="add">+ Variante ${I.vars.length + 1}</button>` : ""}</div>`;
     if(!v) return h;
     const startNo = +v.start.split(" ")[5] || 1, wtm = v.start.split(" ")[1] === "w";
     h += `<div class="vx-moves">${v.sans.length ? v.sans.map((sn, j) => { const ply = j + (wtm ? 0 : 1), no = startNo + Math.floor(ply / 2), white = ply % 2 === 0, r = review && v.res ? v.res[j] : null; return `${white ? `<span class="vx-no">${no}.</span>` : j === 0 ? `<span class="vx-no">${no}…</span>` : ""}<button data-a="vxgo" data-v="${j + 1}" class="${j + 1 === v.idx ? "on" : ""}">${sn}${r ? sym(r, j) : ""}</button>`; }).join(" ") : `<span class="cx-none">Commence par ton coup : déplace une pièce ${this.side() === "w" ? "blanche" : "noire"} sur l'échiquier.</span>`}</div>`;
@@ -6192,8 +6237,8 @@ const Gd = {
         if(S.dz && S.dz.plan && DP[S.dz.plan]) h += `<p class="cx-none" style="margin:2px 0 0">Rappel DANGER : le plan de l'adversaire est « ${esc(DP[S.dz.plan].t)} ». Ton coup doit le contrer.</p>`; }
       if(S.lastCard && !S.coach) h += `<button class="cx-again" data-a="lvagain">↺ Revoir l'explication : ${esc(S.lastCard.title || "")}</button>`;
       h += `<div id="cxPlanBox" class="cx-pbox${S.planNeed === kind ? " need" : ""}"><p class="cx-h">${kind === "d" ? "1. Le plan de l'adversaire" : "1. Mon plan"}${S.planNeed === kind ? ` <span class="cx-need">← choisis ici</span>` : ""}</p>${this.lvPlanSel(kind, plan)}${this.lvPlanInfo(kind, plan)}</div>`;
-      h += `<p class="cx-h">2. Mes variantes (1 obligatoire) · profondeur <select class="cx-sel sm" data-a="depth" aria-label="Profondeur de calcul">${Array.from({length:16}, (_, i) => `<option value="${i + 5}" ${D === i + 5 ? "selected" : ""}>${i + 5}</option>`).join("")}</select> coup${D > 1 ? "s" : ""}</p>`;
-      h += `<p class="cx-none" style="margin:0">Déplace les pièces <b>des deux camps</b> : ton coup (WIN), puis sa réponse (DANGER), et ainsi de suite. 1 coup = un coup blanc + un coup noir. <b>Une seule variante est obligatoire</b> ; les variantes 2, 3… sont facultatives (clique dessus pour en ajouter). Elles peuvent commencer par le même coup si la suite est différente. <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b>. Le coach corrige quand tu cliques « Valider ».</p>`;
+      h += `<p class="cx-h">2. Mes variantes (${this.varReq(kind)} obligatoire${this.varReq(kind) > 1 ? "s" : ""}) · profondeur <select class="cx-sel sm" data-a="depth" aria-label="Profondeur de calcul">${Array.from({length:16}, (_, i) => `<option value="${i + 5}" ${D === i + 5 ? "selected" : ""}>${i + 5}</option>`).join("")}</select> coup${D > 1 ? "s" : ""}</p>`;
+      h += `<p class="cx-none" style="margin:0">Déplace les pièces <b>des deux camps</b> : ton coup (WIN), puis sa réponse (DANGER), et ainsi de suite. 1 coup = un coup blanc + un coup noir. ${this.varReqTxt(kind)} Elles peuvent commencer par le même coup si la suite est différente. <b style="color:#15781B">Ton coup = WIN</b>, <b style="color:#C8463A">coup de l'adversaire = DANGER</b>. Le coach corrige quand tu cliques « Valider ».</p>`;
       if(tm !== null) h += `<div class="cx-turn ${tm ? "w" : "d"}">${tm ? `À toi (${col}) de jouer dans ta variante` : `À l'adversaire (${ocol}) de jouer dans ta variante`}</div>`;
     } else {
       const sc1 = I.score1, sc = I.score, pl = I.plan || {}, P = kind === "d" ? DP[pl.id] : WP[pl.id];
@@ -6924,7 +6969,7 @@ const Et = {
 };
 
 /* ---------- Routage ---------- */
-const VIEWS = ["compte","suivi","jouer","apprendre","exercices","ouvertures","milieu","repertoire","finales","analyser","etude","etjouer","maitres","videos","revue","progression","classe"];
+const VIEWS = ["compte","suivi","jouer","apprendre","exercices","ouvertures","milieu","repertoire","finales","analyser","etude","etjouer","maitres","videos","points","revue","progression","classe"];
 
 /* =====================================================================================
    ÉTUDIER : A. apprendre en jouant (3 modes, coach, ouvertures, pendule)
@@ -7019,7 +7064,9 @@ const Stu = {
       if(a === "drawno"){ this.drawAsk = null; this.status("Nulle refusée : la partie continue.", ""); this.render(); }
       if(a === "again") this.start();
       if(a === "new"){ this.started = false; this.over = null; this.stopClock(); this.preview(); this.renderSetup(); this.render(); }
-      if(a === "pgn") copyText(this.pgn(), b, "PGN copié");
+      if(a === "pgn") copyText(this.pgn(), b, "PGN copié : colle-le avec Ctrl + V");
+      if(a === "pgndl"){ dlText(pgnName(this.gameObj()), this.pgn()); Track.ev("Étudier", "PGN de la partie téléchargé", "info"); b.textContent = "✓ Téléchargé (dossier Téléchargements)"; }
+      if(a === "pgnlib"){ const G = this.gameObj(); PgnLib.add(`${G.h.White} – ${G.h.Black} (${G.h.Date})`, this.pgn()); Track.ev("Étudier", "Partie ajoutée à Mes fichiers PGN", "info"); b.textContent = "✓ Ajoutée à Mes fichiers PGN (Ouvertures)"; }
       if(a === "analyse") Mtr.analyseGame(this.gameObj(), true);
     });
     $("stMoves").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if(b && this.over) this.showPly(+b.dataset.i); });
@@ -7193,6 +7240,10 @@ const Stu = {
     sound(why === "mat" ? "mate" : "notify");
     this.status(t + " Tu peux copier le PGN ou analyser la partie.", res === "1/2-1/2" ? "" : (this.set.mode === "friend" || win === this._me) ? "good" : "bad");
     const who = this.set.mode === "ai" ? `Contre l'ordinateur niveau ${this.set.lvl}` : this.set.mode === "mix" ? `Adversaire mixte niveau ${this.set.lvl}` : "Contre un ami";
+    if(this.set.mode === "ai" && P && !isT() && this.hist.length >= 2){ const rr = res === "1/2-1/2" ? "d" : win === this._me ? "w" : "l", dl = rateDelta(P, this.set.lvl, rr);
+      P.rating = Math.max(100, P.rating + dl); P.ratingHist = (P.ratingHist || []).concat(P.rating).slice(-30); rateLog(P);
+      P.games = P.games || []; P.games.unshift({id:"g" + Date.now().toString(36), date:new Date().toISOString(), opp:"Ordinateur niv. " + this.set.lvl + " (Étudier)", lvl:this.set.lvl, color:this._me, res:rr, moves:Math.ceil(this.hist.length / 2), delta:dl, sans:this.hist.map(h => h.san), white:this._me === "w" ? P.name : "Ordinateur niv. " + this.set.lvl, black:this._me === "b" ? P.name : "Ordinateur niv. " + this.set.lvl});
+      P.games = P.games.slice(0, 300); save(); updateMe(); this.over.txt += ` Points : ${dl >= 0 ? "+" : ""}${dl} (${P.rating} pts).`; this.status(this.over.txt + " Tu peux télécharger le PGN ou analyser la partie.", this.msgK); }
     Track.res({module:"Étudier", item:who + (this.line ? " · " + this.line.n : ""), source:"Étudier · jouer", camp:this.set.mode === "friend" ? "" : (this._me === "w" ? "Blancs" : "Noirs"), result:t, errors:0, moves:Math.ceil(this.hist.length / 2), ms:Date.now() - (this.t0 || Date.now()), score:res === "1/2-1/2" ? 50 : (win === this._me || this.set.mode === "friend") ? 100 : 0});
     this.render(); return true;
   },
@@ -7486,6 +7537,8 @@ const Mtr = {
     $("mtSearch").oninput = e => { this.q = e.target.value; this.renderList(); };
     $("mtList").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if(!b) return; const id = b.dataset.id;
       if(b.dataset.a === "an") this.open(id, "analyse");
+      if(b.dataset.a === "mtab"){ this.tab = b.dataset.v; this.renderList(); }
+      if(b.dataset.a === "view"){ this.open(id, "analyse"); this.togglePlay(true); }
       if(b.dataset.a === "match") this.open(id, "msetup");
       if(b.dataset.a === "del"){ if(b.dataset.c){ this.saveList(this.list().filter(x => x.id !== id)); if(this.sel === id){ this.sel = null; this.mode = "list"; } this.render(); } else { b.dataset.c = 1; b.textContent = "Confirmer"; setTimeout(() => { if(b.isConnected){ delete b.dataset.c; b.textContent = "Supprimer"; } }, 3500); } }
       if(b.dataset.a === "pick"){ this.sel = id; this.ply = this.game().moves.length; this.render(); } });
@@ -7510,9 +7563,9 @@ const Mtr = {
   fen(){ const G = this.game(); if(!G) return new Chess().fen(); if(this.vars && this.vars.length){ return this.vars[this.vars.length - 1].fen; } return this.fensOf(G)[this.ply]; },
   analyseGame(G, tmp){
     const L = this.list(); const g = {h:G.h, moves:G.moves.slice(), id:"m" + Date.now().toString(36), added:new Date().toISOString(), mine:true};
-    L.unshift(g); this.saveList(L); this.sel = g.id; location.hash = "#maitres"; setTimeout(() => this.open(g.id, "analyse"), 50);
+    L.unshift(g); this.saveList(L); this.sel = g.id; this.tab = "mine"; location.hash = "#maitres"; setTimeout(() => this.open(g.id, "analyse"), 50);
   },
-  open(id, mode){ this.sel = id; this.mode = mode; this.vars = null; this.stopMatch(); const G = this.game(); if(!G) return; this.fensOf(G); this.ply = mode === "analyse" ? 0 : 0; this.full = this.an[id] || null; if(mode === "msetup") this.board.orient = this.mset.side; if(mode === "analyse") this.board.orient = "w"; this.render(); if(mode === "analyse") this.live(); },
+  open(id, mode){ if(this.timer){ clearInterval(this.timer); this.timer = null; } this.sel = id; this.mode = mode; this.vars = null; this.stopMatch(); const G = this.game(); if(!G) return; this.fensOf(G); this.ply = mode === "analyse" ? 0 : 0; this.full = this.an[id] || null; if(mode === "msetup") this.board.orient = this.mset.side; if(mode === "analyse") this.board.orient = "w"; this.render(); if(mode === "analyse") this.live(); },
   canMove(){ if(this.mode === "analyse") return true; if(this.mode === "match"){ const M = this.match; return !!M && !M.over && !M.wait && new Chess(this.fen()).turn() === M.side; } return false; },
   click(e){
     const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a;
@@ -7530,9 +7583,17 @@ const Mtr = {
     if(a === "mgo") this.startMatch();
     if(a === "mstop") this.endMatch("arret");
     if(a === "review"){ this.mode = "analyse"; this.vars = null; this.goPly(+b.dataset.i); }
-    if(a === "pgn"){ const G = this.game(); if(G) copyText(this.toPgn(G), b, "PGN copié"); }
+    if(a === "pgn"){ const G = this.game(); if(G) copyText(this.toPgn(G), b, "PGN copié : colle-le avec Ctrl + V"); }
+    if(a === "pgndl"){ const G = this.game(); if(G){ dlText(pgnName(G), this.toPgn(G)); b.textContent = "✓ Téléchargé"; } }
+    if(a === "pgnlib"){ const G = this.game(); if(G){ PgnLib.add(`${G.h.White} – ${G.h.Black}${G.h.Date ? " (" + G.h.Date + ")" : ""}`, this.toPgn(G)); b.textContent = "✓ Dans Mes fichiers PGN"; } }
+    if(a === "play"){ this.togglePlay(); }
+    if(a === "mtab"){ this.tab = b.dataset.v; this.renderList(); }
   },
-  nav(d){ const G = this.game(); if(!G) return; if(this.vars && this.vars.length){ if(d < 0){ this.vars.pop(); if(!this.vars.length) this.vars = null; this.render(); this.live(); } return; } this.goPly(Math.max(0, Math.min(G.moves.length, this.ply + d))); },
+  togglePlay(force){ const G = this.game(); if(!G) return; if(this.timer && force !== true){ clearInterval(this.timer); this.timer = null; this.renderSide(); return; }
+    if(this.timer) clearInterval(this.timer); this.vars = null; if(this.ply >= G.moves.length) this.ply = 0;
+    this.timer = setInterval(() => { const G2 = this.game(); if(!G2 || this.mode !== "analyse" || location.hash !== "#maitres" || this.ply >= G2.moves.length){ clearInterval(this.timer); this.timer = null; this.renderSide(); return; } this.ply++; const m = G2._m && G2._m[this.ply - 1]; sound(m && m.captured ? "capture" : "move"); this.render(); this.live(); }, 1300);
+    this.render(); },
+  nav(d){ const G = this.game(); if(!G) return; if(this.timer && d){ clearInterval(this.timer); this.timer = null; } if(this.vars && this.vars.length){ if(d < 0){ this.vars.pop(); if(!this.vars.length) this.vars = null; this.render(); this.live(); } return; } this.goPly(Math.max(0, Math.min(G.moves.length, this.ply + d))); },
   goPly(i){ this.vars = null; this.ply = i; this.render(); this.live(); },
   user(f, t, anim){
     const fen = this.fen(), g = new Chess(fen), p = g.get(f);
@@ -7634,8 +7695,11 @@ const Mtr = {
   },
   render(){ if(!this.board) return; this.drawBoard(); this.renderList(); this.renderSide(); const G = this.game(); $("mtTitle").textContent = G ? `${G.h.White} – ${G.h.Black}` : "Parties de grands maîtres"; $("mtSub").textContent = G ? `${G.h.Event ? G.h.Event + " · " : ""}${this.year(G)} · ${this.resTxt(G.h.Result)} · ${Math.ceil(G.moves.length / 2)} coups` : "Importez des parties, puis analysez-les ou rejouez-les en Mode Match."; },
   renderList(){
-    const q = this.q.trim().toLowerCase(), L = this.list().filter(G => !q || `${G.h.White} ${G.h.Black} ${this.year(G)} ${this.resTxt(G.h.Result)} ${G.h.Result} ${G.h.Event}`.toLowerCase().includes(q));
-    $("mtList").innerHTML = L.length ? L.map(G => `<div class="mt-it ${G.id === this.sel ? "on" : ""}"><button class="mt-pick" data-a="pick" data-id="${G.id}"><b>${esc(G.h.White)} – ${esc(G.h.Black)}</b><small>${this.year(G)} · ${this.resTxt(G.h.Result)}${G.h.Event ? " · " + esc(G.h.Event) : ""} · ${Math.ceil(G.moves.length / 2)} coups${G.best !== undefined ? ` · meilleur match ${G.best} %` : ""}</small></button><div class="mt-acts"><button class="btn small primary" data-a="an" data-id="${G.id}">Analyser</button><button class="btn small ghost" data-a="match" data-id="${G.id}">Mode Match</button><button class="btn small ghost" data-a="del" data-id="${G.id}">Supprimer</button></div></div>`).join("") : `<p class="small-note">${q ? "Aucune partie ne correspond à la recherche." : "Aucune partie : importez un fichier PGN."}</p>`;
+    const all = this.list(), nM = all.filter(G => G.mine).length, tab = this.tab || "gm";
+    const tabs = `<div class="st-seg mt-tabs"><button data-a="mtab" data-v="gm" class="${tab === "gm" ? "on" : ""}">♔ Parties de maîtres (${all.length - nM})</button><button data-a="mtab" data-v="mine" class="${tab === "mine" ? "on" : ""}">🙂 Mes parties jouées (${nM})</button></div>`;
+    const q = this.q.trim().toLowerCase(), L = all.filter(G => (tab === "mine") === !!G.mine).filter(G => !q || `${G.h.White} ${G.h.Black} ${this.year(G)} ${this.resTxt(G.h.Result)} ${G.h.Result} ${G.h.Event}`.toLowerCase().includes(q));
+    $("mtList").innerHTML = L.length ? L.map(G => `<div class="mt-it ${G.id === this.sel ? "on" : ""}"><button class="mt-pick" data-a="pick" data-id="${G.id}"><b>${esc(G.h.White)} – ${esc(G.h.Black)}</b><small>${this.year(G)} · ${this.resTxt(G.h.Result)}${G.h.Event ? " · " + esc(G.h.Event) : ""} · ${Math.ceil(G.moves.length / 2)} coups${G.best !== undefined ? ` · meilleur match ${G.best} %` : ""}</small></button><div class="mt-acts"><button class="btn small primary" data-a="view" data-id="${G.id}">▶ Visualiser</button><button class="btn small ghost" data-a="an" data-id="${G.id}">Analyser</button><button class="btn small ghost" data-a="match" data-id="${G.id}">Mode Match</button><button class="btn small ghost" data-a="del" data-id="${G.id}">Supprimer</button></div></div>`).join("") : `<p class="small-note">${q ? "Aucune partie ne correspond à la recherche." : (tab === "mine" ? "Aucune partie jouée ici pour l'instant : dans « Jouer et apprendre », clique « Analyser la partie » à la fin d'une partie." : "Aucune partie : importez un fichier PGN.")}</p>`;
+    $("mtList").insertAdjacentHTML("afterbegin", tabs);
   },
   movesHtml(G, cls){
     let h = ""; const off = new Chess(this.startFen(G)).turn() === "b" ? 1 : 0, CL = {best:"", inac:"?!", mist:"?", blun:"??"};
@@ -7686,14 +7750,33 @@ const Mtr = {
     const vr = this.vars && this.vars.length ? `<div class="mt-var"><b>Variante essayée :</b> ${this.vars.map(v => esc(stuFr(v.san))).join(" ")} <button class="btn small ghost" data-a="varback">↩ Revenir à la partie</button></div>` : "";
     el.innerHTML = `${back}<div class="mt-ev">${evH}</div>${vr}
       ${Stu.set.b5 !== false ? B5.detail(this.fen(), this._b5e || null) : ""}
-      <div class="et-nav mt-nav"><button data-a="first" aria-label="Début">⏮</button><button data-a="prev" aria-label="Précédent">◀</button><button data-a="flip" aria-label="Tourner">⇅</button><button data-a="next" aria-label="Suivant">▶</button><button data-a="last" aria-label="Fin">⏭</button></div>
+      <div class="et-nav mt-nav"><button data-a="first" aria-label="Début">⏮</button><button data-a="prev" aria-label="Précédent">◀</button><button data-a="play" class="mt-play ${this.timer ? "on" : ""}" aria-label="Lecture">${this.timer ? "⏸ Pause" : "▶ Visualiser"}</button><button data-a="next" aria-label="Suivant">▶</button><button data-a="last" aria-label="Fin">⏭</button><button data-a="flip" aria-label="Tourner">⇅</button></div>
       <div class="st-moves mt-moves">${this.movesHtml(G, R && R.cls)}</div>
       ${R && R.run ? `<p class="small-note">Analyse de toute la partie : ${R.n} / ${G._f.length} positions…</p>` : R && R.cls && R.cls.length ? `<div class="mt-cnt"><span>Blancs / Noirs</span><span class="inac">Imprécisions ?! ${cnt("inac")}</span><span class="mist">Erreurs ? ${cnt("mist")}</span><span class="blun">Gaffes ?? ${cnt("blun")}</span></div>` : `<button class="btn primary" data-a="full" style="width:100%">Repérer les imprécisions, erreurs et gaffes</button>`}
-      <div class="btnrow"><button class="btn ghost small" data-a="om">Mode Match</button><button class="btn ghost small" data-a="pgn">Copier le PGN</button></div>
+      <div class="btnrow"><button class="btn ghost small" data-a="om">Mode Match</button><button class="btn ghost small" data-a="pgndl">⬇ Télécharger le PGN</button><button class="btn ghost small" data-a="pgnlib">📁 Mes fichiers PGN</button><button class="btn ghost small" data-a="pgn">📋 Copier</button></div>
       <p class="small-note">Jouez un coup sur l'échiquier pour essayer votre propre variante. Flèches ← → du clavier pour avancer.</p>`;
     const cur = el.querySelector(".mt-moves .cur"); if(cur) cur.scrollIntoView({block:"nearest"});
   },
   engineTxt(){ return Stu.engineState() === "ko" ? "Stockfish 19 n'est pas chargé : analyse impossible. Rechargez la page." : "Analyse impossible pour cette position."; }
+};
+
+/* ---------------- Mes points : explication et évolution ---------------- */
+const Pts = {
+  render(){ const u = P; if(!u) return; const el = $("ptsBody");
+    if(isT()){ el.innerHTML = `<h2>Les points des apprenants</h2><p>Les points sont le classement de jeu de chaque apprenant. Ils montent quand il gagne une partie contre l'ordinateur et descendent quand il perd. Ouvrez « Ma classe » ou « Suivi » pour voir l'évolution de chaque apprenant.</p>` + this.rules(800); return; }
+    const G = (u.games || []).filter(g => g.lvl).slice(0, 12);
+    el.innerHTML = `<div><span class="mk-tag">Ma progression</span><h2 style="margin-top:6px">Mes points : comment ça marche ?</h2></div>
+      <div class="pts-big"><b>${u.rating}</b><span>points aujourd'hui · étape ${Math.min(4, stageOf(u))}<br><small class="small-note">Départ : 800 points pour tout le monde.</small></span></div>
+      <div class="sv-sec"><p class="cx-h">📈 Évolution jour par jour</p>${ptsChartSvg(u)}</div>
+      ${this.rules(u.rating)}
+      <div class="sv-sec"><p class="cx-h">🕒 Mes dernières parties qui comptent</p>${G.length ? `<table class="pts-tbl"><thead><tr><th>Date</th><th>Adversaire</th><th>Résultat</th><th>Points</th></tr></thead><tbody>${G.map(g => `<tr><td>${new Date(g.date).toLocaleDateString("fr-FR")}</td><td>${esc(g.opp)}</td><td>${g.res === "w" ? "Victoire" : g.res === "d" ? "Nulle" : "Défaite"}</td><td><b style="color:${g.delta >= 0 ? "var(--accent)" : "var(--bad)"}">${g.delta >= 0 ? "+" : ""}${g.delta}</b></td></tr>`).join("")}</tbody></table>` : `<p class="small-note">Aucune partie contre l'ordinateur terminée pour l'instant. Joue une partie dans « Calculer » ou « Étudier › Jouer et apprendre » (contre l'ordinateur) : tes points vont bouger.</p>`}</div>`; },
+  rules(r){ const row = l => { const u = {rating:r}; return `<tr><td>Niveau ${l}</td><td>${LEVELS[l - 1].elo}</td><td style="color:var(--accent)"><b>${(x => (x >= 0 ? "+" : "") + x)(rateDelta(u, l, "w"))}</b></td><td>${(x => (x >= 0 ? "+" : "") + x)(rateDelta(u, l, "d"))}</td><td style="color:var(--bad)"><b>${rateDelta(u, l, "l")}</b></td></tr>`; };
+    return `<div class="sv-sec"><p class="cx-h">⬆️ Ce qui fait monter les points</p><ul class="pts good"><li>Gagner une partie contre l'ordinateur, dans <b>Calculer</b> ou dans <b>Étudier › Jouer et apprendre</b> (mode « Contre l'ordinateur »).</li><li>Faire nulle contre un niveau plus fort que toi.</li><li>Plus l'ordinateur est fort par rapport à tes points, plus tu gagnes de points.</li></ul>
+      <p class="cx-h">⬇️ Ce qui fait baisser les points</p><ul class="pts bad"><li>Perdre une partie contre l'ordinateur (y compris abandonner ou perdre au temps).</li><li>Faire nulle contre un niveau plus faible que toi.</li><li>Perdre contre un niveau faible fait perdre beaucoup de points.</li></ul>
+      <p class="cx-h">➖ Ce qui ne change pas les points</p><ul class="pts tip"><li>Les leçons, exercices, ouvertures, finales et le milieu de partie : ils ont leurs propres notes et scores (et font monter l'<b>étape</b>).</li><li>Les parties contre un ami ou en adversaire mixte, les parties de maîtres et le Mode Match.</li><li>Une partie arrêtée avant la fin.</li></ul>
+      <p class="cx-h">🧮 Combien de points ? (avec tes ${r} points)</p><table class="pts-tbl"><thead><tr><th>Ordinateur</th><th>Force</th><th>Victoire</th><th>Nulle</th><th>Défaite</th></tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(row).join("")}</tbody></table>
+      <p class="small-note">Calcul (classement Elo) : points gagnés = 32 × (résultat − chance de gagner prévue). Résultat : victoire 1, nulle 0,5, défaite 0. Si l'ordinateur est beaucoup plus fort, ta chance prévue est petite, donc une victoire rapporte beaucoup.</p>
+      <p class="cx-h">🎓 L'étape (1 à 4)</p><ul class="pts tip"><li>Étape 1 → 2 : terminer toutes les leçons de « Apprendre les bases ».</li><li>Étape 2 → 3 : réussir tous les exercices de base.</li><li>Étape 3 → 4 : réussir les 3 ouvertures de base.</li></ul></div>`; }
 };
 
 /* ---------------- C. Vidéos en français ---------------- */
@@ -7776,6 +7859,7 @@ function route(){
   if(r === "etjouer") Stu.enter();
   if(r === "maitres") Mtr.enter();
   if(r === "videos") Vid.enter();
+  if(r === "points") Pts.render();
   if(r === "revue") Rev.enter();
   if(r !== "jouer" && Play.clock) Play.renderClocks();
 }
@@ -7785,7 +7869,7 @@ function goHash(r){ const h = "#" + r; if(location.hash === h) route(); else loc
    le bilan de fin, le rapport PDF et l'e-mail automatique.
    ===================================================================================== */
 const AcmpCfg = {
-  get(){ return Object.assign({force:true, idle:30, auto:true, pdf:true, to:"", gateway:"", sender:"Rook and Rise"}, (Acc.data && Acc.data.acmpCfg) || {}); },
+  get(){ return Object.assign({force:true, idle:30, away:true, vreqD:1, vreqW:1, auto:true, pdf:true, to:"", gateway:"", sender:"Rook and Rise"}, (Acc.data && Acc.data.acmpCfg) || {}); },
   set(c){ Acc.data.acmpCfg = c; Acc.save(); },
   recipients(){ const c = this.get(), L = [LearnRep.email()].concat(String(c.to || "").split(/[,;\s]+/)).map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); return [...new Set(L)]; }
 };
@@ -7827,7 +7911,9 @@ const Acmp = {
   tick(){
     if(this._t) return; this._t = setInterval(() => {
       const S = this.cur(); if(!S) return; const c = AcmpCfg.get();
-      if(!S.pzOn && c.idle && Date.now() - (S.last || Date.parse(S.start)) > c.idle * 60000){ this.stop("idle"); return; }
+      if(c.away !== false && document.hidden){ if(!S.awayT) S.awayT = Date.now(); }
+      else if(S.awayT){ const m = Date.now() - S.awayT; S.awayT = null; S.last = Date.now(); if(m > 60000) this.ev("Accompagnement", `Retour sur Rook and Rise après ${fmtDur(m)} sur un autre onglet (Lichess, Chess.com, vidéo…)`, "info"); }
+      if(!S.pzOn && !S.awayT && c.idle && Date.now() - (S.last || Date.parse(S.start)) > c.idle * 60000){ this.stop("idle"); return; }
       const el = $("acmpClock"); if(el) el.textContent = fmtDur(Date.now() - Date.parse(S.start));
       const pz = $("acmpPz"); if(pz && S.pzOn) pz.textContent = fmtDur(Date.now() - S.pzOn);
     }, 1000);
@@ -8004,7 +8090,8 @@ const Suivi = {
   histoHtml(u){
     const L = (u.sess || []).filter(s => s.end).slice().reverse();
     const pts = L.slice(0, 20).reverse().map(s => (s.sum || Acmp.summary(s)).score);
-    let h = L.length > 1 ? `<div class="sv-sec"><p class="cx-h">📈 Évolution du score moyen (${pts.length} dernières séances)</p><div class="sv-spark" id="svSpark"></div></div>` : "";
+    let h = `<div class="sv-sec"><p class="cx-h">📈 Évolution journalière des points de ${esc(u.name)} (${u.rating} pts) <a href="#points" class="small-note" style="font-weight:600">Comment ça marche ?</a></p>${ptsChartSvg(u)}</div>`;
+    h += L.length > 1 ? `<div class="sv-sec"><p class="cx-h">📈 Évolution du score moyen (${pts.length} dernières séances)</p><div class="sv-spark" id="svSpark"></div></div>` : "";
     h += L.length ? `<div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Date</th><th>Durée</th><th>Activités</th><th>Réussite</th><th>Score</th><th>Planning</th><th></th></tr></thead><tbody>${L.map(s => { const m = s.sum || Acmp.summary(s); return `<tr><td>${new Date(s.start).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})}</td><td>${fmtDur(m.dur)}</td><td>${m.n}</td><td>${m.rate} %</td><td><b>${m.score} %</b></td><td>${m.plan ? `${m.plan.done}/${m.plan.total}` : "–"}</td><td class="sv-acts"><button class="btn ghost small" data-sv="det" data-u="${u.id}" data-v="${s.id}">Voir</button><button class="btn ghost small" data-sv="pdf" data-u="${u.id}" data-v="${s.id}">PDF</button><button class="btn ghost small" data-sv="mail" data-u="${u.id}" data-v="${s.id}">E-mail${s.mailed ? " ✓" : ""}</button></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty-state">Aucune séance terminée pour l'instant.</div>`;
     if(this.det && this.det.u === u.id){ const s = (u.sess || []).find(x => x.id === this.det.s); if(s){ const m = s.sum || Acmp.summary(s); h += `<div class="sv-sec sv-det"><p class="cx-h">Séance du ${new Date(s.start).toLocaleString("fr-FR")}</p>${this.kpis(m)}${s.plan ? this.planSteps(s.plan, false) : ""}<p class="cx-h">Détail</p>${this.resTable(s.res)}<p class="cx-h">Journal</p>${this.evTable(s.ev, 200)}</div>`; } }
     this._spark = pts; return h;
@@ -8042,9 +8129,16 @@ const Suivi = {
   },
   paramHtml(){
     const c = AcmpCfg.get(), rec = AcmpCfg.recipients();
-    return `<div class="sv-sec"><p class="cx-h">👤 Séance</p>
+    const opt = (v, cur, t) => `<option value="${v}" ${+cur === v ? "selected" : ""}>${t}</option>`;
+    return `<div class="pf-help"><b>📌 Comment ça marche ?</b><ol><li><b>Séance</b> : choisissez si l'apprenant doit démarrer l'accompagnement, et quand la séance se termine toute seule.</li><li><b>Apprentissage</b> : choisissez combien de variantes sont obligatoires en DANGER et en WIN (1 au début, puis 2, 3… quand l'apprenant progresse).</li><li><b>Rapport par e-mail</b> : écrivez votre e-mail (et ceux des parents), cochez « Envoyer automatiquement », puis cliquez « Tester l'envoi d'un e-mail ». La première fois, ouvrez l'e-mail de confirmation reçu et cliquez le lien d'activation : ensuite les rapports partent seuls à la fin de chaque séance.</li><li>Pour recevoir aussi le PDF en pièce jointe : suivez « Envoi du PDF en pièce jointe » (une seule fois, 10 minutes).</li><li>Cliquez <b>« Enregistrer le paramétrage »</b> en bas.</li></ol></div>
+      <div class="sv-sec"><p class="cx-h">👤 Séance</p>
       <label class="chk"><input type="checkbox" id="pfForce" ${c.force ? "checked" : ""}> L'apprenant doit démarrer l'accompagnement avant d'utiliser le logiciel (tout est suivi)</label>
-      <label class="sv-lab">Fin automatique après <input type="number" id="pfIdle" min="0" max="240" value="${c.idle}" style="width:70px"> minutes sans activité (0 = jamais)</label></div>
+      <label class="sv-lab">Fin automatique après <select id="pfIdle">${[15, 30, 45, 60, 90, 120, 180, 0].map(v => opt(v, c.idle, v ? v + " minutes sans activité" : "Jamais (seulement avec « Fin de l'accompagnement »)")).join("")}</select></label>
+      <label class="chk"><input type="checkbox" id="pfAway" ${c.away !== false ? "checked" : ""}> Ne pas arrêter la séance quand l'apprenant est sur un autre onglet (Lichess, Chess.com, vidéos) : ce temps est noté dans le journal</label></div>
+      <div class="sv-sec"><p class="cx-h">🧮 Apprentissage : variantes obligatoires</p>
+      <label class="sv-lab">DANGER : nombre de variantes obligatoires <select id="pfVreqD">${[1, 2, 3, 4, 5].map(v => opt(v, c.vreqD || 1, v + " variante" + (v > 1 ? "s" : ""))).join("")}</select></label>
+      <label class="sv-lab">WIN : nombre de variantes obligatoires <select id="pfVreqW">${[1, 2, 3, 4, 5].map(v => opt(v, c.vreqW || 1, v + " variante" + (v > 1 ? "s" : ""))).join("")}</select></label>
+      <p class="small-note" style="margin:0">Chaque variante obligatoire doit aller jusqu'à la profondeur choisie par l'apprenant (5 coups par défaut). Les autres variantes restent facultatives.</p></div>
       <div class="sv-sec"><p class="cx-h">📧 Rapport de fin de séance</p>
       <label class="chk"><input type="checkbox" id="pfPdf" ${c.pdf ? "checked" : ""}> Télécharger le PDF du bilan à la fin de la séance</label>
       <label class="chk"><input type="checkbox" id="pfAuto" ${c.auto ? "checked" : ""}> Envoyer le bilan par e-mail automatiquement à la fin de la séance</label>
@@ -8083,7 +8177,7 @@ const Suivi = {
         const L = Plan.all(); if(E.id){ const i = L.findIndex(x => x.id === E.id); L[i] = E; } else { E.id = "pl" + Date.now().toString(36); E.created = new Date().toISOString(); E.by = P.id; L.unshift(E); } Plan.save(L); this.pe = null; this.render(); return; }
       if(a === "copyscript"){ copyText(GAS_SCRIPT, b, "Script copié"); return; }
       if(a === "backup"){ const blob = new Blob([JSON.stringify({app:"echiquier-junior", v:1, date:new Date().toISOString(), accounts:Acc.data, pgnlib:PgnLib.list(), finsets:FinStore.sets(), finTpl:store.get("finTpl", [])})], {type:"application/json"}); const a2 = document.createElement("a"); a2.href = URL.createObjectURL(blob); a2.download = `sauvegarde-echiquier-junior-${new Date().toISOString().slice(0, 10)}.json`; a2.click(); return; }
-      if(a === "psaveCfg" || a === "ptest"){ const c = AcmpCfg.get(); c.force = $("pfForce").checked; c.idle = Math.max(0, +$("pfIdle").value || 0); c.pdf = $("pfPdf").checked; c.auto = $("pfAuto").checked; c.to = $("pfTo").value.trim(); c.sender = $("pfSender").value.trim(); c.gateway = $("pfGw").value.trim(); AcmpCfg.set(c); LearnRep.setEmail($("pfProf").value);
+      if(a === "psaveCfg" || a === "ptest"){ const c = AcmpCfg.get(); c.force = $("pfForce").checked; c.idle = Math.max(0, +$("pfIdle").value || 0); c.away = $("pfAway").checked; c.vreqD = +$("pfVreqD").value || 1; c.vreqW = +$("pfVreqW").value || 1; c.pdf = $("pfPdf").checked; c.auto = $("pfAuto").checked; c.to = $("pfTo").value.trim(); c.sender = $("pfSender").value.trim(); c.gateway = $("pfGw").value.trim(); AcmpCfg.set(c); LearnRep.setEmail($("pfProf").value);
         if(a === "psaveCfg"){ $("pfMsg").textContent = "✓ Paramétrage enregistré."; $("pfMsg").style.color = "var(--good, #15781B)"; return; }
         const demo = {id:"test", start:new Date(Date.now() - 600000).toISOString(), end:new Date().toISOString(), ev:[{t:Date.now(), mod:"Accompagnement", act:"Test d'envoi", st:"info"}], res:[{t:Date.now(), module:"Finales", item:"Exemple", source:"Test", camp:"Blancs", result:"Réussi sans erreur", errors:0, moves:3, ms:42000, score:100}]}; demo.sum = Acmp.summary(demo);
         $("pfMsg").textContent = "Envoi en cours…"; const r = await Rapport.mail(demo, {name:"Test"}, true); $("pfMsg").textContent = r.ok ? r.msg : (AcmpCfg.recipients().some(fsPending) ? "Presque fini : ouvrez l'e-mail « FormSubmit » reçu et cliquez une seule fois sur « Activate Form ». Ensuite, cliquez encore sur « Tester l'envoi d'un e-mail »." : r.msg); if(r.ok){ Acc.data.fsRetryT = 0; LearnRep.retry(); } $("pfMsg").style.color = r.ok ? "#15781B" : ""; return; }
