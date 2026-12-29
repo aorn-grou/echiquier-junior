@@ -2314,7 +2314,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-29e";
+const APP_V = "2026-12-29f";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -3184,7 +3184,7 @@ function updateMe(){
   if(!P){ $("me").hidden = true; return; }
   $("me").hidden = false; $("meName").textContent = P.name; $("meAv").textContent = P.name[0].toUpperCase();
   $("meAv").className = "avatar" + (isT() ? " t" : "");
-  $("meRt").textContent = isT() ? "Coach · " + P.classCode : P.rating + " pts · étape " + Math.min(4, stageOf(P)); if(!isT()){ $("meRt").title = "Comment gagner des points ? Clique ici"; $("meRt").onclick = () => { location.hash = "#points"; }; if(!(P.rtDay || {})[dayKey()]){ rateLog(P); } }
+  $("meRt").textContent = isT() ? "Coach · " + P.classCode : P.rating + " pts · étape " + Math.min(4, stageOf(P)); if(!isT()){ $("meRt").title = "Comment gagner des points ? Clique ici"; $("meRt").onclick = () => { location.hash = "#points"; }; $("meAv").title = P.name + " · " + P.rating + " pts · étape " + Math.min(4, stageOf(P)) + " (clique pour voir tes points)"; $("meAv").style.cursor = "pointer"; $("meAv").onclick = () => { location.hash = "#points"; }; if(!(P.rtDay || {})[dayKey()]){ rateLog(P); } }
   renderNav();
 }
 $("logoutBtn").onclick = () => Acc.logout();
@@ -7909,7 +7909,11 @@ const Acmp = {
     return {pause, n, ok, rate:n ? Math.round(ok / n * 100) : 0, score:n ? Math.round(R.reduce((a, r) => a + (r.score || 0), 0) / n) : 0, err:R.reduce((a, r) => a + (r.errors || 0), 0), dur, mods, plan:S.plan ? {name:S.plan.name, done:S.plan.steps.filter(x => x.state === "done").length, total:S.plan.steps.length} : null};
   },
   tick(){
-    if(this._t) return; this._t = setInterval(() => {
+    if(this._t) return;
+    if(!this._vis){ this._vis = true; document.addEventListener("visibilitychange", () => { const S = this.cur(); if(!S || AcmpCfg.get().away === false) return;
+      if(document.hidden){ if(!S.awayT) S.awayT = Date.now(); }
+      else if(S.awayT){ const m = Date.now() - S.awayT; S.awayT = null; S.last = Date.now(); if(m > 60000) this.ev("Accompagnement", `Retour sur Rook and Rise après ${fmtDur(m)} sur un autre onglet (Lichess, Chess.com, vidéo…)`, "info"); this.saveSoon(); } }); }
+    this._t = setInterval(() => {
       const S = this.cur(); if(!S) return; const c = AcmpCfg.get();
       if(c.away !== false && document.hidden){ if(!S.awayT) S.awayT = Date.now(); }
       else if(S.awayT){ const m = Date.now() - S.awayT; S.awayT = null; S.last = Date.now(); if(m > 60000) this.ev("Accompagnement", `Retour sur Rook and Rise après ${fmtDur(m)} sur un autre onglet (Lichess, Chess.com, vidéo…)`, "info"); }
