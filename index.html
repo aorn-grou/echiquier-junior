@@ -600,6 +600,13 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 @media (max-width:1099px){#v-finales .panel.rp2 .rp-colA,#v-finales .panel.rp2 .rp-colB,#v-finales .panel.rp2 .rp-ser{height:auto!important;overflow:visible}#v-finales .panel.rp2 .fn-list{flex:none;min-height:220px;max-height:340px}}
 
 @media (min-width:1100px){#v-finales .rp2 .rp-ser > .fn-list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}}
+
+.b5bar{position:relative}
+.b5num{position:absolute;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:-.3px;font-weight:900;line-height:1;padding:2px 1px;white-space:nowrap;pointer-events:none}
+.b5num.bot{bottom:3px}.b5num.top{top:3px}.b5num.w{color:#1b1a18}.b5num.b{color:#f2f0ec}
+.b5g{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 8px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line);margin:2px 0 4px}
+.b5g span{font-size:12px;font-weight:800;color:var(--muted)}.b5g b{font-size:16px;font-weight:900}.b5g b.w{color:var(--fg)}.b5g b.b{color:var(--fg)}.b5g small{font-size:12px;color:var(--fg);font-weight:700}
+.b5gb{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:#2b2926;overflow:hidden;border:1px solid var(--line)}.b5gb i{display:block;height:100%;background:#f2f0ec}
 </style></head><body>
 <title>Rook and Rise</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><radialGradient id='rrG' cx='50%' cy='48%' r='50%'><stop offset='0' stop-color='%23FFD873' stop-opacity='.95'/><stop offset='.45' stop-color='%23E8A93A' stop-opacity='.45'/><stop offset='1' stop-color='%23E8A93A' stop-opacity='0'/></radialGradient><linearGradient id='rrB' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%2317295A'/><stop offset='1' stop-color='%230B1634'/></linearGradient><linearGradient id='rrW' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23FFFFFF'/><stop offset='1' stop-color='%23D6DCEB'/></linearGradient><linearGradient id='rrO' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FFE08A'/><stop offset='1' stop-color='%23E0A12E'/></linearGradient></defs><rect width='200' height='200' rx='40' fill='url(%23rrB)'/><g stroke='%23F3C55B' stroke-opacity='.22' stroke-width='3'><path d='M100 100 L100 8M100 100 L46 18M100 100 L154 18M100 100 L14 60M100 100 L186 60M100 100 L10 112M100 100 L190 112'/></g><circle cx='100' cy='98' r='72' fill='url(%23rrG)'/><path d='M78 40 L100 24 L122 40' fill='none' stroke='url(%23rrO)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/><path d='M84 52 L100 40 L116 52' fill='none' stroke='url(%23rrO)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' opacity='.85'/><path d='M68 62 H82 V72 H93 V62 H107 V72 H118 V62 H132 V86 L120 96 H80 L68 86 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M82 96 H118 L124 146 H76 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><path d='M80 112 H121 M78 129 H123 M100 96 V112 M90 112 V129 M110 112 V129 M100 129 V146' stroke='%239AA6C4' stroke-width='2'/><rect x='72' y='146' width='56' height='9' rx='2' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/><path d='M66 155 H134 L140 166 H60 Z' fill='url(%23rrW)' stroke='%231B2A55' stroke-width='3' stroke-linejoin='round'/><rect x='54' y='166' width='92' height='9' rx='3' fill='url(%23rrO)' stroke='%231B2A55' stroke-width='2.5'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1523,13 +1530,13 @@ textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);bor
       <div id="stMsg" class="st-msg"></div>
       <div id="stMix" class="st-mix" hidden><p class="cx-h" style="margin:0">Coup de l'adversaire</p><div class="st-seg"><button data-a="human">✋ Coup humain</button><button data-a="comp">🖥 Coup de l'ordinateur</button></div></div>
       <div id="stDraw" class="st-mix" hidden><p id="stDrawT" style="margin:0 0 6px;font-weight:700"></p><div class="st-seg"><button data-a="drawyes">Accepter la nulle</button><button data-a="drawno">Refuser</button></div></div>
-      <button class="st-coachbtn" id="stCoachBtn" data-a="coach">Coach : désactivé</button>
-      <div id="stCoach" class="st-coach"></div>
-      <button class="st-coachbtn b5btn" id="stB5Btn" data-a="b5">Barre 5 couleurs : activée</button><div id="stB5d"></div>
       <p class="cx-h" style="margin:4px 0 0">Coups</p>
       <div id="stMoves" class="st-moves"></div>
       <div id="stLive" class="st-acts" hidden><button class="btn ghost small" data-a="undo">↶ Annuler</button><button class="btn ghost small" data-a="flip">⇅ Tourner</button><button class="btn ghost small" data-a="draw">½ Proposer nulle</button><button class="btn ghost small" data-a="resign">Abandonner</button></div>
       <div id="stEnd" class="st-end" hidden><b id="stEndT"></b><div class="st-acts"><button class="btn primary small" data-a="again">↻ Rejouer</button><button class="btn ghost small" data-a="pgn">Copier le PGN</button><button class="btn ghost small" data-a="analyse">🔍 Analyser la partie</button><button class="btn ghost small" data-a="new">Nouveaux réglages</button></div></div>
+      <button class="st-coachbtn" id="stCoachBtn" data-a="coach">Coach : désactivé</button>
+      <div id="stCoach" class="st-coach"></div>
+      <button class="st-coachbtn b5btn" id="stB5Btn" data-a="b5">Barre 5 couleurs : activée</button><div id="stB5d"></div>
     </aside>
   </div>
 </section>
@@ -2286,7 +2293,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-29c";
+const APP_V = "2026-12-29d";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -7291,8 +7298,9 @@ const Stu = {
     const on = this.set.b5 !== false, fen = this.viewPly !== null && this.viewPly !== undefined && this.hist[this.viewPly] ? this.hist[this.viewPly].fen : this.g.fen();
     $("stB5").hidden = !on; $("stB5Btn").classList.toggle("on", on); $("stB5Btn").textContent = on ? "Barre 5 couleurs : activée" : "Barre 5 couleurs : désactivée";
     if(!on){ $("stB5d").innerHTML = ""; return; }
-    const c = this.coachRes, ev = c && c.fen === fen && c.w !== undefined ? c.w : null;
-    B5.bar($("stB5"), fen, ev, this.board.orient); $("stB5d").innerHTML = B5.detail(fen);
+    const c = this.coachRes; let e = c && c.fen === fen && c.w !== undefined ? {w:c.w, mate:c.mate} : B5.glob(fen, () => { if(location.hash === "#etjouer") this.renderB5(); });
+    if(e === undefined) e = null; B5._num = e ? B5.evNum(e) : "";
+    B5.bar($("stB5"), fen, e ? B5.evW(e) : null, this.board.orient); $("stB5d").innerHTML = B5.detail(fen, e);
   },
   /* ---------- PGN ---------- */
   gameObj(){
@@ -7312,7 +7320,21 @@ const B5_F = [
   {k:"mat", t:"Matériel", c:"#E6A92A", d:"valeur des pièces"}
 ];
 const B5 = {
-  V:{p:100, n:320, b:330, r:500, q:900, k:0},
+  V:{p:100, n:320, b:330, r:500, q:900, k:0}, ev:{}, evp:{},
+  /* évaluation globale de Stockfish (point de vue des Blancs) ; cb appelé quand elle arrive */
+  glob(fen, cb){
+    if(this.ev[fen] !== undefined) return this.ev[fen];
+    if(!this.evp[fen] && typeof getAN === "function"){ this.evp[fen] = 1;
+      getAN().analyse(fen, {multipv:1, movetime:350, depth:15}).then(A => {
+        const g = new Chess(fen); let r = null;
+        if(A && A.terminal === "mate") r = {w:g.turn() === "w" ? -100000 : 100000, mate:null, end:"mat"};
+        else if(A && A.terminal) r = {w:0, mate:null, end:"nulle"};
+        else if(A && A.lines && A.lines[0]) r = {w:A.lines[0].w, mate:A.lines[0].mate};
+        this.ev[fen] = r; delete this.evp[fen]; if(cb) cb();
+      }).catch(() => { delete this.evp[fen]; }); }
+    return undefined; },
+  evNum(e){ if(!e) return "…"; if(e.end) return e.end === "mat" ? "#" : "½"; if(e.mate !== null && e.mate !== undefined) return (e.mate > 0 ? "M" : "−M") + Math.abs(e.mate); const v = e.w / 100; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ","); },
+  evW(e){ if(!e) return null; if(e.mate !== null && e.mate !== undefined) return e.mate > 0 ? 100000 : -100000; return e.w; },
   /* coups (cases visées) d'un camp, même si ce n'est pas son tour */
   att(fen, col){
     const f = fen.split(" "); f[1] = col; f[3] = "-"; const g = new Chess();
@@ -7358,18 +7380,20 @@ const B5 = {
     const seg = side => { const L = B5_F.map(x => ({x, v:side === "w" ? Math.max(0, F[x.k]) : Math.max(0, -F[x.k])})), S = L.reduce((a, b) => a + b.v, 0) || 1; return L.filter(o => o.v > 0).map(o => ({c:o.x.c, t:o.x.t, h:o.v / S})); };
     const part = (side, h) => `<div class="b5p ${side}" style="height:${h}%">${seg(side).map(s => `<i style="flex:${s.h};background:${s.c}" title="${s.t}"></i>`).join("") || '<i style="flex:1"></i>'}</div>`;
     const top = orient === "b" ? "w" : "b", bot = top === "w" ? "b" : "w";
-    el.innerHTML = part(top, top === "w" ? wp : 100 - wp) + part(bot, bot === "w" ? wp : 100 - wp);
+    const num = this._num || "";
+    el.innerHTML = part(top, top === "w" ? wp : 100 - wp) + part(bot, bot === "w" ? wp : 100 - wp) + (num ? `<b class="b5num ${tot >= 0 ? "w" : "b"} ${(tot >= 0) === (bot === "w") ? "bot" : "top"}">${num}</b>` : "");
     el.title = "Barre 5 couleurs : la part de chaque camp, découpée en Activité, Espace, Pions, Roi, Matériel";
     return F;
   },
   /* détail : une ligne par couleur */
-  detail(fen){
+  detail(fen, e){
     const F = this.calc(fen), mx = 260;
+    const ge = e ? `<div class="b5g"><span>Évaluation globale</span><b class="${this.evW(e) > 30 ? "w" : this.evW(e) < -30 ? "b" : ""}">${this.evNum(e)}</b><small>${e.end ? (e.end === "mat" ? "Échec et mat" : "Partie nulle") : esc(evalText(e.w, e.mate))}</small><i class="b5gb" title="Blancs à gauche, Noirs à droite"><i style="width:${Math.round(winPct(Math.max(-1500, Math.min(1500, this.evW(e)))))}%"></i></i></div>` : `<div class="b5g"><span>Évaluation globale</span><b>…</b><small>Stockfish calcule…</small></div>`;
     const rows = B5_F.map(x => { const v = F[x.k], p = 48 * Math.tanh(v / 110);
       return `<div class="b5r"><span class="b5n"><i style="background:${x.c}"></i>${x.t}</span><span class="b5t"><b style="background:${x.c};${p >= 0 ? `left:50%;width:${p}%` : `left:${50 + p}%;width:${-p}%`}"></b></span><span class="b5v">${v === 0 ? "=" : (v > 0 ? "B +" : "N +") + (Math.abs(v) / 100).toFixed(1).replace(".", ",")}</span></div>`; }).join("");
     const lead = B5_F.map(x => ({x, v:F[x.k]})).filter(o => Math.abs(o.v) >= 25).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2);
     const txt = lead.length ? lead.map(o => `${o.x.t} pour les ${o.v > 0 ? "Blancs" : "Noirs"} (${o.x.d})`).join(" ; ") : "Les cinq couleurs sont équilibrées.";
-    return `<div class="b5d"><p class="cx-h" style="margin:0">Barre 5 couleurs · d'où vient l'avantage ?</p><div class="b5h"><span>Noirs</span><span>Blancs</span></div>${rows}<p class="small-note" style="margin:4px 0 0">Points forts : ${esc(txt)}.</p></div>`;
+    return `<div class="b5d"><p class="cx-h" style="margin:0">Barre 5 couleurs · d'où vient l'avantage ?</p>${ge}<div class="b5h"><span>Noirs</span><span>Blancs</span></div>${rows}<p class="small-note" style="margin:4px 0 0">Points forts : ${esc(txt)}.</p></div>`;
   }
 };
 
@@ -7606,7 +7630,7 @@ const Mtr = {
     const g = new Chess(this.fen()); if(g.in_check()) h.check = kingSq(g.fen(), g.turn());
     const r = this.liveRes; if(this.mode === "analyse" && r && r.u && r.fen === this.fen()) h.arrows = [[r.u.slice(0, 2), r.u.slice(2, 4), "#15781B", .16]];
     this.board.set(fenToPos(this.fen()), h);
-    const on = Stu.set.b5 !== false && this.mode !== "match"; $("mtB5").hidden = !on; if(on) B5.bar($("mtB5"), this.fen(), r && r.fen === this.fen() && r.w !== undefined ? r.w : null, this.board.orient);
+    const on = Stu.set.b5 !== false && this.mode !== "match"; $("mtB5").hidden = !on; if(on){ const f0 = this.fen(); let e = r && r.fen === f0 && r.w !== undefined ? {w:r.w, mate:r.mate} : B5.glob(f0, () => { if(location.hash === "#maitres" && this.fen() === f0) this.render(); }); if(e === undefined) e = null; this._b5e = e; B5._num = e ? B5.evNum(e) : ""; B5.bar($("mtB5"), f0, e ? B5.evW(e) : null, this.board.orient); }
   },
   render(){ if(!this.board) return; this.drawBoard(); this.renderList(); this.renderSide(); const G = this.game(); $("mtTitle").textContent = G ? `${G.h.White} – ${G.h.Black}` : "Parties de grands maîtres"; $("mtSub").textContent = G ? `${G.h.Event ? G.h.Event + " · " : ""}${this.year(G)} · ${this.resTxt(G.h.Result)} · ${Math.ceil(G.moves.length / 2)} coups` : "Importez des parties, puis analysez-les ou rejouez-les en Mode Match."; },
   renderList(){
@@ -7661,7 +7685,7 @@ const Mtr = {
     const evH = r && !r.wait && r.fen === this.fen() ? (r.term ? `<b>${r.term === "mate" ? "Échec et mat" : "Partie nulle"}</b>` : r.err ? `<span style="color:var(--bad)">${this.engineTxt()}</span>` : `<b>${esc(evalText(r.w, r.mate))}</b><br><span class="small-note">Meilleur coup : <b>${esc((uciToMove(r.fen, r.u) || {}).san ? stuFr(uciToMove(r.fen, r.u).san) : r.u)}</b> (flèche verte) · suite : ${esc(r.pv.join(" "))}</span>`) : `<span class="small-note">Analyse de la position…</span>`;
     const vr = this.vars && this.vars.length ? `<div class="mt-var"><b>Variante essayée :</b> ${this.vars.map(v => esc(stuFr(v.san))).join(" ")} <button class="btn small ghost" data-a="varback">↩ Revenir à la partie</button></div>` : "";
     el.innerHTML = `${back}<div class="mt-ev">${evH}</div>${vr}
-      ${Stu.set.b5 !== false ? B5.detail(this.fen()) : ""}
+      ${Stu.set.b5 !== false ? B5.detail(this.fen(), this._b5e || null) : ""}
       <div class="et-nav mt-nav"><button data-a="first" aria-label="Début">⏮</button><button data-a="prev" aria-label="Précédent">◀</button><button data-a="flip" aria-label="Tourner">⇅</button><button data-a="next" aria-label="Suivant">▶</button><button data-a="last" aria-label="Fin">⏭</button></div>
       <div class="st-moves mt-moves">${this.movesHtml(G, R && R.cls)}</div>
       ${R && R.run ? `<p class="small-note">Analyse de toute la partie : ${R.n} / ${G._f.length} positions…</p>` : R && R.cls && R.cls.length ? `<div class="mt-cnt"><span>Blancs / Noirs</span><span class="inac">Imprécisions ?! ${cnt("inac")}</span><span class="mist">Erreurs ? ${cnt("mist")}</span><span class="blun">Gaffes ?? ${cnt("blun")}</span></div>` : `<button class="btn primary" data-a="full" style="width:100%">Repérer les imprécisions, erreurs et gaffes</button>`}
