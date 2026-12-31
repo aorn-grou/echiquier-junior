@@ -556,7 +556,6 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 .mt-moves{max-height:300px}
 .mg-elo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:10px 12px;border:1.5px solid var(--accent);border-radius:10px;background:rgba(21,120,27,.06)}
 .mg-elo label{font-weight:700}.mg-elo select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;min-width:230px;max-width:100%}.mg-elo .small-note{flex-basis:100%;margin:0}
-.ma-lvl{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px;font-weight:700;font-size:14px}.ma-lvl select{font:inherit;font-weight:400;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}
 .mt-tabs{margin-bottom:4px}.mt-tabs button{font-size:12.5px;min-height:38px}
 .mt-play{flex:2!important;font-weight:800}.mt-play.on{background:var(--accent)!important;color:var(--accent-fg)!important}
 .mt-var{font-size:13px;padding:8px 10px;border-radius:8px;background:rgba(46,120,201,.1);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
@@ -2317,7 +2316,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-31a";
+const APP_V = "2026-12-31b";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -3059,7 +3058,9 @@ const Fin = {
   }
 };
 const FIN_PLAYFEN = function(fen, me, label){
-  this.set.opp = "ai"; this.set.col = me; this.syncSetup(); this.newGame(true);
+  /* depuis le milieu de partie : l'ordinateur reste à pleine force (la difficulté se règle avec le niveau Elo des problèmes) */
+  const keepLvl = this.set.lvl, max = !!this.forceMax; this.forceMax = false; if(max) this.set.lvl = LEVELS.length;
+  this.set.opp = "ai"; this.set.col = me; this.syncSetup(); this.newGame(true); if(max){ this.set.lvl = keepLvl; store.set("settings", this.set); }
   this.g.load(fen); this.fens = [this.g.fen()]; this.hist = []; this.ply = 0; this.startFen = fen; this.armed = true; this.me = me; this.board.orient = me;
   Gd.begin(null); this.layout(); this.render(); if(label) this.status(label + " · à toi de jouer.", "good");
   Track.ev("Jouer", `Partie depuis une position : ${label || fen}`, "info");
@@ -3316,13 +3317,12 @@ const Play = {
     const old = document.getElementById("modeAsk"); if(old) old.remove();
     const d = document.createElement("div"); d.id = "modeAsk"; d.className = "mode-ask";
     d.innerHTML = `<div class="ma-card" role="dialog" aria-modal="true" aria-labelledby="maT"><h3 id="maT">Comment veux-tu jouer cette partie ?</h3>
-      <label class="ma-lvl">🤖 Force de l'ordinateur (Elo)<select id="maLvl">${LEVELS.map((L, i) => `<option value="${i + 1}"${this.set.lvl === i + 1 ? " selected" : ""}>Niveau ${i + 1} · ${L.elo} Elo${L.name ? " (" + L.name + ")" : ""}</option>`).join("")}</select></label>
       <button data-v="learn" class="ma-b learn"><b>🎓 Avec l'Apprentissage</b><small>À chaque coup : Scan, DANGER, WIN, Confirmer. Corrigé et noté.</small></button>
       <button data-v="free" class="ma-b"><b>♟ Partie libre (sans Apprentissage)</b><small>Tu joues directement. Le coach t'aide seulement si tu le demandes.</small></button>
       <button data-v="" class="ma-x">Annuler</button></div>`;
     document.body.appendChild(d);
-    d.onclick = e => { if(e.target.closest(".ma-lvl")) return; const b = e.target.closest("button"); if(!b && e.target !== d) return; const sel = d.querySelector("#maLvl"); if(sel && b && b.dataset.v) this.set.lvl = +sel.value || this.set.lvl; d.remove(); const v = b ? b.dataset.v : "";
-      if(!v){ location.hash = "#" + (this.backFrom || "ouvertures"); return; }
+    d.onclick = e => { const b = e.target.closest("button"); if(!b && e.target !== d) return; d.remove(); const v = b ? b.dataset.v : "";
+      if(!v){ this.forceMax = false; location.hash = "#" + (this.backFrom || "ouvertures"); return; }
       this.set.mode = v; this.keepFree = v === "free"; store.set("settings", this.set); this.starting = true; try{ run(); } finally { this.starting = false; } };
   },
   curView(){ const v = [...document.querySelectorAll("section.view")].find(x => !x.hidden); return v && v.id !== "v-jouer" ? v.id.slice(2) : null; },
@@ -3845,7 +3845,7 @@ const Mg = {
     if(a === "hint"){ this.hint(); return; }
     if(a === "sol"){ this.solution(); return; }
     if(a === "retry"){ this.start(this.Z); return; }
-    if(a === "play"){ const fen = b.dataset.f, me = b.dataset.s; Play.backFrom = "milieu"; location.hash = "#jouer"; Play.startFromFen(fen, me, b.dataset.l || "Milieu de partie"); return; }
+    if(a === "play"){ const fen = b.dataset.f, me = b.dataset.s; Play.backFrom = "milieu"; Play.forceMax = true; location.hash = "#jouer"; Play.startFromFen(fen, me, b.dataset.l || "Milieu de partie"); return; }
     if(a === "pside"){ this.planSide = b.dataset.v; this.renderPlan(); return; }
     if(a === "rushstop"){ this.rushEnd(); return; }
   },
