@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4A8F2A"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif;padding-bottom:80px!important}img{max-width:100%}[hidden]{display:none!important}/* ===== Coach (style pro) ===== */
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4A8F2A"><meta name="color-scheme" content="light dark"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif;padding-bottom:80px!important}img{max-width:100%}[hidden]{display:none!important}/* ===== Coach (style pro) ===== */
 .cx-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cx-head b{font-family:var(--display);font-size:20px;font-weight:600;line-height:1.1}
 .cx-head small{display:block;font-size:12px;color:var(--muted);font-weight:600}
@@ -490,6 +490,16 @@ body.rr-gate .topbar{display:none}
 .gate-row input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);font:inherit;min-width:0;flex:1 1 150px}
 .rr-login .linkbtn{border:0;background:none;color:#3B5BA9;font-weight:700;font-size:13.5px;padding:4px 6px;cursor:pointer;text-decoration:underline}
 .rr-login .rr-back{color:var(--muted)}
+/* page « Se connecter » : toujours fond blanc et texte noir (même en mode sombre) */
+.rr-login,.rr-login h2,.rr-login label,.rr-login p,.rr-login .rr-forgot{color:#111!important}
+.rr-login input{background:#fff!important;color:#111!important;border:1.5px solid #9AA3B2!important;caret-color:#111;-webkit-text-fill-color:#111}
+.rr-login input::placeholder{color:#6B7280!important;-webkit-text-fill-color:#6B7280}
+.rr-login input:focus{border-color:#3B5BA9!important;outline:2px solid rgba(59,91,169,.25)}
+.rr-login input:-webkit-autofill,.rr-login input:-webkit-autofill:hover,.rr-login input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#111!important}
+.rr-login .rr-pw button{background:#fff!important;color:#111!important;border:1.5px solid #9AA3B2!important}
+.rr-login .rr-forgot{background:#F3F4F6!important;border-color:#D1D5DB!important}
+.rr-login .rr-back{color:#374151!important}.rr-login .err{color:#B42318!important}
+.rr-login,.rr-login *{forced-color-adjust:none}.rr-login{background:#fff!important;color-scheme:only light}.rr-login input{color-scheme:only light}
 .fn-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;flex:1 1 auto;padding-right:4px}
 .fn-list .fn-set{margin:0}
 .fn-it{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;cursor:pointer}
@@ -2318,7 +2328,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-31c";
+const APP_V = "2026-12-31d";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -2576,8 +2586,8 @@ function realStage(u){ if(lessonsCount(u) < LESSONS.length) return 1; if(puzCoun
 function dayKey(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function rateLog(u){ if(!u || u.role === "teacher") return; u.rtDay = u.rtDay || {}; u.rtDay[dayKey()] = u.rating; const K = Object.keys(u.rtDay).sort(); while(K.length > 120) delete u.rtDay[K.shift()]; }
 /* ---------- POINTS (règles du club) : chaque module donne ou retire des points ---------- */
-/* victoire contre l'ordinateur : +1 (niveau 1) à +10 (niveau 10) · défaite : −10 (niveau 1) à −1 (niveau 10) · nulle : +2 */
-function rateDelta(u, lvl, res){ lvl = Math.max(1, Math.min(LEVELS.length, +lvl || 1)); return res === "w" ? lvl : res === "d" ? 2 : -(LEVELS.length + 1 - lvl); }
+/* victoire contre l'ordinateur : +10, plus un bonus égal au niveau battu (niveau 10 : +10 … niveau 1 : +1) · défaite : −10 · nulle : +5 */
+function rateDelta(u, lvl, res){ lvl = Math.max(1, Math.min(LEVELS.length, +lvl || 1)); return res === "w" ? 10 + lvl : res === "d" ? 5 : -10; }
 /* ajoute (ou retire) des points, avec la raison ; key = un même exercice ne rapporte des points positifs qu'une fois par jour */
 function addPts(mod, d, why, key){
   d = Math.round(+d || 0); if(!P || isT() || !d) return 0;
@@ -2589,7 +2599,7 @@ function addPts(mod, d, why, key){
   P.ratingHist = (P.ratingHist || []).concat(P.rating).slice(-60); rateLog(P); save(); if(typeof updateMe === "function") updateMe();
   try{ Track.ev(mod, `Points : ${real > 0 ? "+" : ""}${real} · ${why}`, real > 0 ? "ok" : "erreur"); }catch(e){}
   toastMsg(`${real > 0 ? "+" : ""}${real} point${Math.abs(real) > 1 ? "s" : ""} · ${why}`); return real; }
-const PTS_Q = {best:[3, "Meilleur coup"], exc:[2, "Excellent coup"], good:[1, "Bon coup"], inac:[0, "Imprécision"], mist:[-1, "Erreur"], blun:[-2, "Gaffe"]};
+const PTS_Q = {best:[3, "Meilleur coup"], exc:[2, "Excellent coup"], good:[1, "Bon coup"], inac:[-10, "Imprécision"], mist:[-20, "Erreur"], blun:[-30, "Gaffe"]};
 function ptsSeries(u){ const D = u.rtDay || {}, K = Object.keys(D).sort(); if(K.length >= 2) return K.slice(-30).map(k => ({t:k.slice(8, 10) + "/" + k.slice(5, 7), v:D[k]}));
   const H = u.ratingHist || [u.rating]; return H.map((v, i) => ({t:i === H.length - 1 ? "auj." : "p" + (i + 1), v})); }
 function ptsChartSvg(u){ const S = ptsSeries(u); if(S.length < 2) return `<p class="small-note">Le graphique apparaîtra après quelques jours de parties.</p>`;
@@ -3355,6 +3365,7 @@ const Play = {
     toastMsg("Partie arrêtée (non comptée). Choisis la nouvelle ouverture, puis « Commencer ».");
   },
   newGame(noAi){
+    this.ptsMemo = {};
     this.t0 = Date.now(); this.armed = false; this.g.reset(); this.fens = [this.g.fen()]; this.hist = []; this.ply = 0; this.over = null; this.hint = null; this.thinking = false; this.evalCp = 0; this.evalTxt = "0.0";
     this.lvlGame = this.set.lvl;
     this.me = this.set.opp === "ai" ? (this.set.col === "r" ? (Math.random() < .5 ? "w" : "b") : this.set.col) : "w";
@@ -3483,6 +3494,7 @@ const Play = {
     return g.pgn();
   },
   finish(winner, why){
+    if(this.over) return;
     this.over = {winner, why}; this.thinking = false; clearInterval(this.clockT); Gd.end(); this.layout();
     const reasons = {temps:"au temps : la pendule est tombée", mat:"par échec et mat", abandon:"par abandon", pat:"par pat (le roi ne peut plus bouger)", rep:"par répétition des coups", "mat-ins":"il ne reste pas assez de pièces", "50":"règle des 50 coups"};
     let title, extra = "";
@@ -3493,7 +3505,7 @@ const Play = {
       title = res === "w" ? "Victoire !" : res === "l" ? "Défaite" : "Partie nulle";
       if(!isT()){
         const before = lvlUnlocked(P, this.lvlGame + 1);
-        const delta = addPts("Calculer", rateDelta(P, this.lvlGame, res), `${res === "w" ? "victoire" : res === "d" ? "nulle" : "défaite"} contre l'ordinateur niveau ${this.lvlGame}`);
+        const delta = addPts("Calculer", rateDelta(P, this.lvlGame, res), `${res === "w" ? `victoire contre l'ordinateur niveau ${this.lvlGame} (+10, bonus +${this.lvlGame})` : res === "d" ? `nulle contre l'ordinateur niveau ${this.lvlGame}` : `défaite contre l'ordinateur niveau ${this.lvlGame}`}`);
         let tPts = 0; if(this.clock && this.clock.base && this.hist.length >= 10){ const third = this.clock.base / 3, rem = Math.max(0, this.clock[this.me]);
           tPts = addPts("Calculer", rem > third ? -1 : 1, rem > third ? "pendule : plus d'1/3 du temps restant (prends le temps de réfléchir)" : "pendule : temps bien utilisé"); }
         P.games.unshift({id:"g" + Date.now().toString(36), date:new Date().toISOString(), opp:"Ordinateur niv. " + this.lvlGame, lvl:this.lvlGame, color:this.me, res, moves:Math.ceil(this.hist.length/2), delta, sans:this.hist.map(m => m.san), white:this.me === "w" ? P.name : "Ordinateur niv. " + this.lvlGame, black:this.me === "b" ? P.name : "Ordinateur niv. " + this.lvlGame, method:Gd.summary(), opening:Gd.opening ? Gd.opening.label : ""});
@@ -3911,12 +3923,12 @@ const Mg = {
     this.lastPts = 0; const gain = !this.fail && !this.aid ? this.record(true) : 0; const S = this.st();
     this.msg = {k:"win", t:this.fail || this.aid ? "Résolu ! Le problème n'est pas compté comme réussi (erreur ou aide)." : `Bravo, résolu du premier coup ! ${gain ? "Classement milieu +" + gain : ""}${this.lastPts ? ` · <b>+${this.lastPts} point${this.lastPts > 1 ? "s" : ""}</b> (problème ${this.diffOf(this.Z)})` : ""} · série de ${S.streak}`}; this.render(); },
   /* classement (comme Elo) : seulement au premier essai, sans aide */
-  record(ok){ const S = this.st(), Z = this.Z; if(isT() || (S.seen[Z.id] && this.mode !== "rush")) return 0; S.seen[Z.id] = 1;
+  record(ok){ const S = this.st(), Z = this.Z; if(isT() || (S.seen[Z.id] && this.mode !== "rush")) return 0; const wasSeen = !!S.seen[Z.id]; S.seen[Z.id] = 1;
     const th = this.theme && this.mode === "th" ? [this.theme] : [], all = new Set(Z.th.filter(t => MG_TH[t]).concat(th)); S.th = S.th || {}; all.forEach(t => { const o = S.th[t] = S.th[t] || {n:0, ok:0}; o.n++; if(ok) o.ok++; });
     S.n++; if(ok){ S.ok++; S.streak = (S.streak || 0) + 1; } else S.streak = 0;
     const lv = this.diffOf(Z), pv = lv === "facile" ? 1 : lv === "normal" ? 2 : 3;
     let d = 0; if(this.mode !== "rush"){ const E = 1 / (1 + Math.pow(10, (Z.r - S.r) / 400)); d = Math.round(24 * ((ok ? 1 : 0) - E)); S.r = Math.max(400, S.r + d); }
-    this.lastPts = addPts("Milieu de partie", ok ? pv : -pv, `problème ${lv} (${Z.r}) ${ok ? "résolu" : "raté (erreur, indice ou solution)"}`);
+    this.lastPts = ok && wasSeen ? 0 : addPts("Milieu de partie", ok ? pv : -pv, `problème ${lv} (${Z.r}) ${ok ? "résolu" : "raté (erreur, indice ou solution)"}`);
     Track.ev("Milieu de partie", `Problème ${MG_TH[this.theme] && this.mode === "th" ? MG_TH[this.theme][0] : "contre la montre"} (${Z.r}) : ${ok ? "réussi" : "raté"}`, ok ? "ok" : "erreur");
     if(this.mode === "th") Track.res({module:"Milieu de partie", item:`${MG_TH[this.theme] ? MG_TH[this.theme][0] : "Problème"} · difficulté ${Z.r}`, source:"Milieu de partie", camp:this.me === "w" ? "Blancs" : "Noirs", result:ok ? "Réussi du premier coup" : "Raté", errors:ok ? 0 : 1, moves:Math.floor(Z.mv.length / 2), ms:0, score:ok ? 100 : 0});
     save(); return d > 0 ? d : 0; },
@@ -6142,7 +6154,7 @@ const Gd = {
     I.plan = {id:plan, ok:planOk, truth}; I.mv = mv; I.score = sc; if(I.score1 === undefined){ I.res1 = I.res.map(r => ({score:r.score, plies:r.plies.map(x => ({san:x.san, c:x.c, rank:x.rank, ko:x.ko, out5:x.out5, role:x.role, pts:this.lvPts(x)}))})); I.mv1 = mv; I.planOk1 = planOk; I.aids = []; I.score1 = sc; I.plan1 = planOk; I.planId1 = plan; I.depth = D; }
     if(I.ansSeen && !I.coachFill && !I.ansPenDone){ I.ansPenDone = true; I.aids = I.aids || []; const pts = I.ansPre ? 20 : 10; I.pen = (I.pen || 0) + pts; I.aids.push({k:4, pts, where:"consigne du coach (suites vues)"}); }
     if(I.coachFill && !I.ansDone){ I.ansDone = true; I.aids = I.aids || []; if(I.ansPre){ I.score1 = 50; I.res1 = null; } I.pen = (I.pen || 0) + 20; I.aids.push({k:4, pts:20, where:"réponse complète du coach"}); }
-    if(firstVal) this.ptsVar(kind, I, res);
+    if(firstVal){ const mk = kind + ":" + (this.ls ? this.ls.fen : "").split(" ").slice(0, 4).join(" "); Play.ptsMemo = Play.ptsMemo || {}; if(!Play.ptsMemo[mk]){ Play.ptsMemo[mk] = 1; this.ptsVar(kind, I, res); } }
     if(kind === "d"){ S.dz.res = {plan:{ok:planOk}, score:I.score1, found:[]}; } else S.wres = {ok:planOk};
     S.step = kind === "d" ? "dres" : "wres"; S.hl = S.hl || {};
     this.lvReview(kind, true);
@@ -6328,7 +6340,7 @@ const Gd = {
     let scanP = Math.round(tot / 3), critP = Math.round(crit.filter(x => x.ok).length / 5 * 100);
     /* le coach : pas de réponse directe, des indices jusqu'à ce que l'apprenant trouve */
     const probs = this.scanProblems(det, truth, crit);
-    S.tries = (S.tries || 0) + 1; if(S.tries === 1){ S.first = {scan:scanP, crit:critP}; if(!S.ptsScan){ S.ptsScan = true; const okS = !probs.length && !S.coachAns; addPts("Calculer", okS ? 1 : -1, okS ? "scanner juste du premier coup" : "scanner faux au premier coup"); } } if(!S.coachAns && !S.first0) S.first0 = {scan:scanP, crit:critP};
+    S.tries = (S.tries || 0) + 1; if(S.tries === 1){ S.first = {scan:scanP, crit:critP}; const mk = "scan:" + S.fen.split(" ").slice(0, 4).join(" "); Play.ptsMemo = Play.ptsMemo || {}; if(!S.ptsScan && !Play.ptsMemo[mk]){ S.ptsScan = true; Play.ptsMemo[mk] = 1; const okS = !probs.length && !S.coachAns; addPts("Calculer", okS ? 1 : -1, okS ? "scanner juste du premier coup" : "scanner faux au premier coup"); } } if(!S.coachAns && !S.first0) S.first0 = {scan:scanP, crit:critP};
     /* même règle que DANGER et WIN : 1re erreur = correction détaillée, 2e erreur = indice, 3e erreur = la solution */
     if(probs.length && !force && S.tries > 1){
       if(S.tries >= 3) S.revealed = true; else { S.hl = S.hl || {}; probs.forEach(p => S.hl[p.key] = Math.max(S.hl[p.key] || 0, 1)); }
@@ -7174,7 +7186,7 @@ const Stu = {
   start(){
     const s = this.set;
     if(s.mode !== "friend" && this.engineState() === "ko"){ this.engineCheck(); this.status("Stockfish 19 n'est pas chargé : impossible de jouer contre l'ordinateur.", "bad"); return; }
-    this.g = new Chess(); this.hist = []; this.over = null; this.thinking = false; this.mixHuman = false; this.drawAsk = null; this.viewPly = null; this.coachRes = null; this.lastRate = null; this.ptsGame = 0; this.rq = null;
+    this.g = new Chess(); this.hist = []; this.over = null; this.thinking = false; this.mixHuman = false; this.drawAsk = null; this.viewPly = null; this.coachRes = null; this.lastRate = null; this.ptsGame = 0; this.rq = null; this.ratedPos = {};
     this._me = s.color; this.board.orient = s.color; this.line = this.pickLine(); if(this.line) this.line.msg = `Ligne théorique : ${this.line.n}.`;
     this.clock = s.unl ? null : {w:s.min * 60000, b:s.min * 60000, inc:s.inc * 1000, last:Date.now(), run:true};
     if(this.clock && s.min === 0 && s.inc === 0) this.clock = null;
@@ -7291,7 +7303,7 @@ const Stu = {
     const who = this.set.mode === "ai" ? `Contre l'ordinateur niveau ${this.set.lvl}` : this.set.mode === "mix" ? `Adversaire mixte niveau ${this.set.lvl}` : "Contre un ami";
     if(this.set.mode === "ai" && P && !isT() && this.hist.length >= 2){ const rr = res === "1/2-1/2" ? "d" : win === this._me ? "w" : "l", dl = this.ptsGame || 0;
       P.games = P.games || []; P.games.unshift({id:"g" + Date.now().toString(36), date:new Date().toISOString(), opp:"Ordinateur niv. " + this.set.lvl + " (Étudier)", lvl:this.set.lvl, color:this._me, res:rr, moves:Math.ceil(this.hist.length / 2), delta:dl, sans:this.hist.map(h => h.san), white:this._me === "w" ? P.name : "Ordinateur niv. " + this.set.lvl, black:this._me === "b" ? P.name : "Ordinateur niv. " + this.set.lvl});
-      P.games = P.games.slice(0, 300); save(); updateMe(); this.over.txt += ` Points gagnés avec tes coups dans cette partie : ${dl >= 0 ? "+" : ""}${dl} (${P.rating} pts).`; this.status(this.over.txt + " Tu peux télécharger le PGN ou analyser la partie.", this.msgK); }
+      P.games = P.games.slice(0, 300); save(); updateMe(); this.over.txt += ` Points de tes coups dans cette partie : ${dl >= 0 ? "+" : ""}${dl} (${P.rating} pts).`; this.status(this.over.txt + " Tu peux télécharger le PGN ou analyser la partie.", this.msgK); }
     Track.res({module:"Étudier", item:who + (this.line ? " · " + this.line.n : ""), source:"Étudier · jouer", camp:this.set.mode === "friend" ? "" : (this._me === "w" ? "Blancs" : "Noirs"), result:t, errors:0, moves:Math.ceil(this.hist.length / 2), ms:Date.now() - (this.t0 || Date.now()), score:res === "1/2-1/2" ? 50 : (win === this._me || this.set.mode === "friend") ? 100 : 0});
     this.render(); return true;
   },
@@ -7330,14 +7342,20 @@ const Stu = {
   /* le coach note le coup que l'apprenant vient de jouer : +3 meilleur · +2 excellent · +1 bon · 0 imprécision · −1 erreur · −2 gaffe */
   rateMove(h, i){
     const tok = this.gameTok = this.gameTok || Date.now(), mv = (Math.floor(i / 2) + 1) + (i % 2 ? "… " : ". ") + stuFr(h.san);
+    this.ratedPos = this.ratedPos || {}; const pk = h.fenB.split(" ").slice(0, 4).join(" ");
+    if(this.ratedPos[pk]){ h.rate = {c:null, pts:0, txt:"position déjà jouée dans cette partie (coup repris) : pas de point"}; this.lastRate = Object.assign({mv}, h.rate); this.renderCoach(); return; }
+    this.ratedPos[pk] = 1;
     if(h.helped){ h.rate = {c:null, pts:0, txt:"coup aidé par le coach : pas de point"}; this.lastRate = Object.assign({mv}, h.rate); this.renderCoach(); return; }
     h.rate = {wait:true}; this.lastRate = {mv, wait:true}; this.renderCoach();
     this.rq = (this.rq || Promise.resolve()).then(async () => {
-      const an = getAN(), B = await an.analyse(h.fenB, {multipv:1, movetime:600, depth:14}).catch(() => null), A = await an.analyse(h.fen, {multipv:1, movetime:600, depth:14}).catch(() => null);
+      /* même analyse pour le meilleur coup et pour le coup joué (comparaison juste), sinon analyse de la position après le coup */
+      const an = getAN(), B = await an.analyse(h.fenB, {multipv:4, movetime:900, depth:16}).catch(() => null);
       if(!this.hist.includes(h)) return;
-      if(!B || !A || !B.lines || !B.lines.length){ h.rate = {c:null, pts:0, txt:"le coach n'a pas pu analyser ce coup"}; this.lastRate = Object.assign({mv}, h.rate); this.renderCoach(); return; }
-      const col = h.color, wpB = winPct(B.w), wpA = winPct(A.w), loss = Math.max(0, col === "w" ? wpB - wpA : wpA - wpB), bu = B.lines[0].pv[0], isBest = bu && bu.slice(0, 4) === h.from + h.to;
-      const c = new Chess(h.fen).in_checkmate() || isBest ? "best" : loss < 2 ? "exc" : loss < 5 ? "good" : loss < 10 ? "inac" : loss < 18 ? "mist" : "blun", q = PTS_Q[c];
+      if(!B || !B.lines || !B.lines.length){ h.rate = {c:null, pts:0, txt:"le coach n'a pas pu analyser ce coup : pas de point"}; this.lastRate = Object.assign({mv}, h.rate); this.renderCoach(); return; }
+      const my = h.from + h.to + (h.promotion || ""), inB = B.lines.find(L => L.pv[0] && (L.pv[0] === my || L.pv[0].slice(0, 4) === my.slice(0, 4) && !h.promotion));
+      let wA; if(inB) wA = inB.w; else { const A = await an.analyse(h.fen, {multipv:1, movetime:900, depth:16}).catch(() => null); if(!this.hist.includes(h)) return; if(!A){ h.rate = {c:null, pts:0, txt:"le coach n'a pas pu analyser ce coup : pas de point"}; this.lastRate = Object.assign({mv}, h.rate); this.renderCoach(); return; } wA = A.w; }
+      const col = h.color, wpB = winPct(B.lines[0].w), wpA = winPct(wA), loss = Math.max(0, col === "w" ? wpB - wpA : wpA - wpB), bu = B.lines[0].pv[0], isBest = bu && (bu === my || bu.slice(0, 4) === my.slice(0, 4) && !h.promotion);
+      const c = new Chess(h.fen).in_checkmate() || isBest || (inB && loss < 0.5) ? "best" : loss < 2 ? "exc" : loss < 5 ? "good" : loss < 10 ? "inac" : loss < 18 ? "mist" : "blun", q = PTS_Q[c];
       const best = !isBest && bu ? uciToMove(h.fenB, bu) : null;
       h.rate = {c, pts:q[0], txt:q[1], best:best ? stuFr(best.san) : ""};
       const got = q[0] ? addPts("Étudier", q[0], `coup ${mv} : ${q[1].toLowerCase()}`) : 0; this.ptsGame = (this.ptsGame || 0) + got;
@@ -7352,7 +7370,7 @@ const Stu = {
   renderCoach0(){
     const box = $("stCoach"), c = this.coachRes, on = this.set.coach;
     $("stCoachBtn").classList.toggle("on", on); $("stCoachBtn").textContent = on ? "Coach : activé" : "Coach : désactivé";
-    if(!on){ box.innerHTML = `<p class="small-note">Le coach note chacun de tes coups après que tu l'as joué : meilleur coup +3, excellent +2, bon +1, imprécision 0, erreur −1, gaffe −2. Active le coach pour voir le meilleur coup (flèche verte) : un coup joué en regardant la flèche ne rapporte pas de point.</p>`; return; }
+    if(!on){ box.innerHTML = `<p class="small-note">Le coach note chacun de tes coups après que tu l'as joué : meilleur coup +3, excellent +2, bon +1, imprécision −10, erreur −20, gaffe −30. Active le coach pour voir le meilleur coup (flèche verte) : un coup joué en regardant la flèche ne rapporte pas de point.</p>`; return; }
     if(!this.started){ box.innerHTML = `<p class="small-note">Le coach t'aidera dès le début de la partie.</p>`; return; }
     if(c && c.opp){ box.innerHTML = `<p class="small-note">Le coach attend ton tour pour analyser.</p>`; return; }
     if(!c || c.wait){ box.innerHTML = `<p class="small-note">Le coach analyse la position…</p>`; return; }
@@ -7849,20 +7867,20 @@ const Pts = {
     return `<div class="sv-sec"><p class="cx-h">🧩 Mes points des 7 derniers jours, par module</p><div class="pts-mods">${K.map(k => `<div class="pts-mod"><span>${esc(k)}</span><b style="color:var(--${M[k].p >= 0 ? "accent" : "bad"})">${M[k].p > 0 ? "+" : ""}${M[k].p}</b><small>${M[k].n} fois</small></div>`).join("")}</div></div>`; },
   logHtml(u, n){ const L = (u.ptsLog || []).slice(0, n);
     return `<div class="sv-sec"><p class="cx-h">🕒 Mes derniers points gagnés et perdus</p>${L.length ? `<table class="pts-tbl"><thead><tr><th>Quand</th><th>Module</th><th>Pourquoi</th><th>Points</th></tr></thead><tbody>${L.map(x => `<tr><td>${new Date(x.t).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"})}</td><td>${esc(x.m)}</td><td>${esc(x.w)}</td><td><b style="color:var(--${x.d >= 0 ? "accent" : "bad"})">${x.d > 0 ? "+" : ""}${x.d}</b></td></tr>`).join("")}</tbody></table>` : `<p class="small-note">Pas encore de points avec les nouvelles règles. Fais une ouverture, un problème, un calcul ou une partie : chaque point apparaîtra ici avec sa raison.</p>`}</div>`; },
-  rules(){ const sg = x => (x > 0 ? "+" : "") + x, row = l => `<tr><td>Niveau ${l}</td><td>${LEVELS[l - 1].elo}</td><td style="color:var(--accent)"><b>${sg(rateDelta(null, l, "w"))}</b></td><td>${sg(rateDelta(null, l, "d"))}</td><td style="color:var(--bad)"><b>${sg(rateDelta(null, l, "l"))}</b></td></tr>`;
+  rules(){ const sg = x => (x > 0 ? "+" : "") + x, row = l => `<tr><td>Niveau ${l}</td><td>${LEVELS[l - 1].elo}</td><td style="color:var(--accent)"><b>${sg(rateDelta(null, l, "w"))}</b> <small class="small-note">(10 + bonus ${l})</small></td><td>${sg(rateDelta(null, l, "d"))}</td><td style="color:var(--bad)"><b>${sg(rateDelta(null, l, "l"))}</b></td></tr>`;
     const T = (head, rows) => `<table class="pts-tbl pts-rules"><thead><tr><th>${head}</th><th>Réussi</th><th>Raté</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td style="color:var(--accent)"><b>${r[1]}</b></td><td style="color:var(--bad)"><b>${r[2]}</b></td></tr>`).join("")}</tbody></table>`;
     return `<div class="sv-sec"><p class="cx-h">📖 Ouvertures</p>${T("Situation", [["Terminer l'entraînement d'une ouverture (leçon, Mes ouvertures ou fichier PGN)", "+1 sans faute", "−1 avec une erreur (à refaire)"]])}
       <p class="cx-h">🧮 Calculer (avec l'Apprentissage)</p>${T("Étape", [["Scanner : juste du premier coup", "+1", "−1"], ["DANGER 5 : 1re variante", "+1 juste", "−1 fausse"], ["DANGER 5 : 2e variante (et suivantes)", "+2 juste", "−2 fausse"], ["WIN 5 : 1re variante", "+1 juste", "−1 fausse"], ["WIN 5 : 2e variante (et suivantes)", "+2 juste", "−2 fausse"], ["Partie avec pendule : à la fin, il reste moins d'1/3 du temps", "+1", "−1 s'il reste plus d'1/3 (trop vite)"]])}
       <p class="small-note">Une variante est « juste » quand le coach n'y trouve pas de coup à corriger. Si tu prends la réponse ou la consigne du coach, la variante compte comme non trouvée (−1).</p>
       <p class="cx-h">🏁 Résultat contre l'ordinateur (Calculer)</p><table class="pts-tbl"><thead><tr><th>Ordinateur</th><th>Force</th><th>Victoire</th><th>Nulle</th><th>Défaite</th></tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(row).join("")}</tbody></table>
-      <p class="small-note">Plus l'ordinateur est fort, plus une victoire rapporte et moins une défaite coûte.</p>
+      <p class="small-note">Victoire : +10, plus un bonus égal au niveau battu (niveau 10 : +10, niveau 9 : +9 … niveau 1 : +1). Défaite : −10. Nulle : +5.</p>
       <p class="cx-h">⚔️ Milieu de partie</p>${T("Problème (par rapport à ton classement milieu de partie)", [["Facile (plus de 200 sous ton classement)", "+1", "−1"], ["Normal", "+2", "−2"], ["Difficile (plus de 200 au-dessus de ton classement)", "+3", "−3"]])}
       <p class="small-note">Raté = erreur, indice ou solution demandée. Chaque problème affiche avant de jouer s'il est facile, normal ou difficile pour toi.</p>
       <p class="cx-h">♔ Finales</p>${T("Situation", [["Résoudre un exercice de finale", "+1 sans erreur", "−1 erreur ou non résolu"]])}
       <p class="cx-h">🔎 Étudier › Jouer et apprendre</p><table class="pts-tbl"><thead><tr><th>Ton coup, noté par le coach après que tu l'as joué</th><th>Points</th></tr></thead><tbody>${Object.values(PTS_Q).map(q => `<tr><td>${q[1]}</td><td><b style="color:var(--${q[0] > 0 ? "accent" : q[0] < 0 ? "bad" : "muted"})">${sg(q[0]) || "0"}</b></td></tr>`).join("")}</tbody></table>
       <p class="small-note">Un coup joué en regardant la flèche du coach ne rapporte pas de point. Le résultat de la partie dans Étudier ne change pas les points : ce sont tes coups qui comptent.</p>
       <p class="cx-h">👑 Parties de maîtres (Mode Match)</p>${T("Situation", [["Terminer la partie du maître", "+1 sans faute", "−1 avec une erreur (à refaire)"]])}
-      <p class="cx-h">🛡️ Règles justes</p><ul class="pts tip"><li>Refaire la même ouverture, la même finale ou la même partie de maître ne rapporte des points en plus qu'une fois par jour. Les points perdus comptent toujours.</li><li>Un problème de milieu de partie déjà joué ne rapporte plus de points.</li><li>Les points ne descendent jamais sous 0.</li></ul>
+      <p class="cx-h">🛡️ Règles justes</p><ul class="pts tip"><li>Refaire la même ouverture, la même finale ou la même partie de maître ne rapporte des points en plus qu'une fois par jour. Les points perdus comptent toujours.</li><li>Un problème de milieu de partie déjà joué ne rapporte plus de points (aussi dans la course contre la montre).</li><li>Reprendre un coup ne redonne pas de points : dans Étudier, une position n'est notée qu'une fois par partie ; dans Calculer, le Scanner, DANGER et WIN d'une position ne comptent qu'une fois par partie.</li><li>Un coup que le coach n'a pas pu analyser ne donne ni ne retire de point.</li><li>Les points ne descendent jamais sous 0.</li></ul>
       <p class="cx-h">🎓 L'étape (1 à 4)</p><ul class="pts tip"><li>Étape 1 → 2 : terminer toutes les leçons de « Apprendre les bases ».</li><li>Étape 2 → 3 : réussir tous les exercices de base.</li><li>Étape 3 → 4 : réussir les 3 ouvertures de base.</li></ul></div>`; }
 };
 
