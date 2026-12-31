@@ -554,6 +554,9 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 .mt-ev{padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:13px;line-height:1.45;min-height:44px}
 .mt-nav{display:flex;gap:4px}.mt-nav button{flex:1;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;cursor:pointer;font-size:15px}
 .mt-moves{max-height:300px}
+.mg-elo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:10px 12px;border:1.5px solid var(--accent);border-radius:10px;background:rgba(21,120,27,.06)}
+.mg-elo label{font-weight:700}.mg-elo select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;min-width:230px;max-width:100%}.mg-elo .small-note{flex-basis:100%;margin:0}
+.ma-lvl{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px;font-weight:700;font-size:14px}.ma-lvl select{font:inherit;font-weight:400;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}
 .mt-tabs{margin-bottom:4px}.mt-tabs button{font-size:12.5px;min-height:38px}
 .mt-play{flex:2!important;font-weight:800}.mt-play.on{background:var(--accent)!important;color:var(--accent-fg)!important}
 .mt-var{font-size:13px;padding:8px 10px;border-radius:8px;background:rgba(46,120,201,.1);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
@@ -2314,7 +2317,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-29f";
+const APP_V = "2026-12-31a";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -3313,11 +3316,12 @@ const Play = {
     const old = document.getElementById("modeAsk"); if(old) old.remove();
     const d = document.createElement("div"); d.id = "modeAsk"; d.className = "mode-ask";
     d.innerHTML = `<div class="ma-card" role="dialog" aria-modal="true" aria-labelledby="maT"><h3 id="maT">Comment veux-tu jouer cette partie ?</h3>
+      <label class="ma-lvl">🤖 Force de l'ordinateur (Elo)<select id="maLvl">${LEVELS.map((L, i) => `<option value="${i + 1}"${this.set.lvl === i + 1 ? " selected" : ""}>Niveau ${i + 1} · ${L.elo} Elo${L.name ? " (" + L.name + ")" : ""}</option>`).join("")}</select></label>
       <button data-v="learn" class="ma-b learn"><b>🎓 Avec l'Apprentissage</b><small>À chaque coup : Scan, DANGER, WIN, Confirmer. Corrigé et noté.</small></button>
       <button data-v="free" class="ma-b"><b>♟ Partie libre (sans Apprentissage)</b><small>Tu joues directement. Le coach t'aide seulement si tu le demandes.</small></button>
       <button data-v="" class="ma-x">Annuler</button></div>`;
     document.body.appendChild(d);
-    d.onclick = e => { const b = e.target.closest("button"); if(!b && e.target !== d) return; d.remove(); const v = b ? b.dataset.v : "";
+    d.onclick = e => { if(e.target.closest(".ma-lvl")) return; const b = e.target.closest("button"); if(!b && e.target !== d) return; const sel = d.querySelector("#maLvl"); if(sel && b && b.dataset.v) this.set.lvl = +sel.value || this.set.lvl; d.remove(); const v = b ? b.dataset.v : "";
       if(!v){ location.hash = "#" + (this.backFrom || "ouvertures"); return; }
       this.set.mode = v; this.keepFree = v === "free"; store.set("settings", this.set); this.starting = true; try{ run(); } finally { this.starting = false; } };
   },
@@ -3796,10 +3800,18 @@ const Mg = {
     $("mgTabs").onclick = e => { const b = e.target.closest("button"); if(!b) return; this.tab = b.dataset.v; this.home(); };
     $("mgPanel").onclick = e => this.click(e);
     $("mgBody").onclick = e => this.click(e);
+    $("mgBody").addEventListener("change", e => { if(e.target.id !== "mgElo") return; const S = this.st(); S.elo = +e.target.value || 0; if(!isT()) save(); Track.ev("Milieu de partie", `Niveau des problèmes : ${S.elo ? S.elo + " Elo" : "automatique"}`, "info"); this.home(); });
   },
   st(){ if(!P) return {r:800, n:0, ok:0, th:{}, seen:{}, rush:0, streak:0}; P.mg = P.mg || {r:800, n:0, ok:0, th:{}, seen:{}, rush:0, streak:0}; return P.mg; },
   async load(){ if(this.data) return this.data; if(!this.loading) this.loading = fetch("milieu.json").then(r => r.json()).then(d => { const T = d.themes; d.p = d.p.map(x => ({id:x[0], fen:x[1], mv:x[2].split(" "), r:x[3], th:x[4].map(i => T[i])})); this.data = d; return d; }); return this.loading; },
   enter(){ if(this.mode && !$("mgStudy").hidden) return; this.home(); },
+  /* niveau Elo des problèmes : automatique (mon classement) ou choisi de 800 à 3000 */
+  elo(){ const S = this.st(); return S.elo ? S.elo : S.r; },
+  eloCount(t){ return this.data ? this.data.p.filter(x => Math.abs(x.r - t) <= 100).length : null; },
+  eloHtml(kind){ const S = this.st(), cur = S.elo || 0, t = this.elo(), n = this.eloCount(t);
+    const opts = [`<option value="0"${!cur ? " selected" : ""}>Automatique (mon classement : ${S.r})</option>`].concat(Array.from({length:23}, (_, i) => 800 + i * 100).map(v => `<option value="${v}"${cur === v ? " selected" : ""}>${v} Elo${v >= 2500 ? " · maître" : v >= 2000 ? " · expert" : v >= 1500 ? " · confirmé" : v >= 1200 ? " · intermédiaire" : " · débutant"}${v === 3000 ? " (le plus difficile)" : ""}</option>`)).join("");
+    return `<div class="mg-elo"><label for="mgElo">🎯 Niveau des problèmes (Elo)${kind === "rush" ? " · niveau de départ" : ""}</label><select id="mgElo">${opts}</select>
+      <span class="small-note">${cur ? `Problèmes autour de <b>${cur} Elo</b> (de ${cur - 100} à ${cur + 100})` : `Problèmes autour de ton classement (<b>${S.r}</b>) : ils montent quand tu réussis`}${n !== null ? ` · ${n} problèmes disponibles à ce niveau` : ""}.</span></div>`; },
   stop(){ if(this.rush && this.rush.tm){ clearInterval(this.rush.tm); this.rush.tm = null; } clearTimeout(this.tmo); },
   home(){
     this.stop(); this.mode = null; this.state = "idle"; $("mgHome").hidden = false; $("mgStudy").hidden = true;
@@ -3807,13 +3819,13 @@ const Mg = {
     const S = this.st(); $("mgRt").textContent = S.r;
     const B = $("mgBody");
     if(this.tab === "th"){
-      B.innerHTML = `<div class="mg-diff"><span>Difficulté :</span>${[[-300, "Plus facile"], [0, "Normal"], [300, "Plus difficile"]].map(([v, t]) => `<button data-a="diff" data-v="${v}" class="${this.diff === v ? "on" : ""}">${t}</button>`).join("")}</div>` + (this.data ? "" : `<p class="small-note" id="mgLoad">Chargement des problèmes…</p>`) +
+      B.innerHTML = this.eloHtml("theme") + (this.data ? "" : `<p class="small-note" id="mgLoad">Chargement des problèmes…</p>`) +
         MG_GROUPS.map(([g, L]) => `<p class="label" style="margin:18px 0 8px">${g}</p><div class="mg-grid">${L.map(k => { const s = (S.th || {})[k], n = this.data ? (k === "mix" ? this.data.p.length : this.data.p.filter(x => x.th.includes(k)).length) : null;
           return `<button class="mg-th" data-a="theme" data-k="${k}"><b>${MG_TH[k][0]}</b><small>${MG_TH[k][1]}</small><span class="mg-thn">${n !== null ? n + " problèmes" : ""}${s && s.n ? ` · ${Math.round(s.ok / s.n * 100)} % réussis (${s.n})` : ""}</span></button>`; }).join("")}</div>`).join("") +
         `<p class="small-note" style="margin-top:16px">Problèmes tirés de vraies parties : base de données libre de Lichess (domaine public).</p>`;
       if(!this.data) this.load().then(() => { if(this.tab === "th" && !this.mode) this.home(); }).catch(() => { const l = $("mgLoad"); if(l) l.textContent = "Impossible de charger les problèmes. Vérifie la connexion puis recharge la page."; });
     } else if(this.tab === "rush"){
-      B.innerHTML = `<div class="card mg-rushc"><h2>Course contre la montre</h2><p>Résous le plus de problèmes possible. Ils deviennent de plus en plus difficiles. Trois erreurs et c'est fini !</p><div class="mg-diff"><span>Durée :</span>${[3, 5].map(m => `<button data-a="rushgo" data-v="${m}">${m} minutes</button>`).join("")}</div><p class="mg-rec">Ton record : <b>${S.rush || 0}</b> problème${(S.rush || 0) > 1 ? "s" : ""}</p></div>`;
+      B.innerHTML = this.eloHtml("rush") + `<div class="card mg-rushc"><h2>Course contre la montre</h2><p>Résous le plus de problèmes possible. Ils deviennent de plus en plus difficiles. Trois erreurs et c'est fini !</p><div class="mg-diff"><span>Durée :</span>${[3, 5].map(m => `<button data-a="rushgo" data-v="${m}">${m} minutes</button>`).join("")}</div><p class="mg-rec">Ton record : <b>${S.rush || 0}</b> problème${(S.rush || 0) > 1 ? "s" : ""}</p></div>`;
       this.load().catch(() => {});
     } else if(this.tab === "plans"){
       B.innerHTML = `<p class="small-note" style="margin:0 0 12px">Les grandes structures de pions du milieu de partie : reconnais-les, apprends le plan de chaque camp, puis joue la position contre l'ordinateur.</p><div class="mg-grid">${MG_PLANS.map((L, i) => `<button class="mg-th" data-a="plan" data-i="${i}"><b>${L.t}</b><small>${esc(L.keep)}</small></button>`).join("")}</div>`;
@@ -3840,10 +3852,14 @@ const Mg = {
   /* liens directs : la position actuelle ouverte sur Lichess ou Chess.com */
   ext(fen, id){ const f = fen || (this.g && this.g.fen()) || ""; return `<div class="mg-extl"><a href="https://lichess.org/analysis/standard/${f.replace(/ /g, "_")}" target="_blank" rel="noopener">Analyser sur Lichess ↗</a><a href="https://www.chess.com/analysis?fen=${encodeURIComponent(f)}" target="_blank" rel="noopener">Analyser sur Chess.com ↗</a>${id ? `<a href="https://lichess.org/training/${id}" target="_blank" rel="noopener">Ce problème sur Lichess ↗</a>` : ""}</div>`; },
   pick(theme, target){ const S = this.st(), D = this.data.p, pool = theme === "mix" ? D : D.filter(x => x.th.includes(theme)); if(!pool.length) return null;
-    const fresh = pool.filter(x => !S.seen[x.id]), L = (fresh.length ? fresh : pool).slice().sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target)).slice(0, 12); return L[Math.floor(Math.random() * L.length)]; },
+    const near = S.elo ? pool.filter(x => Math.abs(x.r - target) <= 150) : [], P2 = near.length >= 3 ? near : pool;
+    this.recent = this.recent || []; const notRecent = x => !this.recent.includes(x.id);
+    let fresh = P2.filter(x => !S.seen[x.id] && notRecent(x)); if(!fresh.length) fresh = P2.filter(notRecent); if(!fresh.length) fresh = P2;
+    const L = near.length >= 3 ? fresh : fresh.slice().sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target)).slice(0, 12), Z = L[Math.floor(Math.random() * L.length)];
+    this.recent.push(Z.id); if(this.recent.length > 40) this.recent.shift(); return Z; },
   async next(){ $("mgHome").hidden = true; $("mgStudy").hidden = false; $("mgPanel").innerHTML = `<p class="small-note">Chargement…</p>`;
     try { await this.load(); } catch(e){ $("mgPanel").innerHTML = `<button class="back" data-a="back">← Retour</button><p>Impossible de charger les problèmes. Vérifie la connexion puis recharge la page.</p>`; return; }
-    const Z = this.pick(this.theme, this.st().r + this.diff); if(!Z) return this.home(); this.start(Z); },
+    const Z = this.pick(this.theme, this.elo()); if(!Z) return this.home(); this.start(Z); },
   start(Z){
     clearTimeout(this.tmo); this.Z = Z; this.g = new Chess(Z.fen); this.k = 1; this.fail = false; this.aid = false; this.state = "wait"; this.msg = null;
     const first = this.g.move({from:Z.mv[0].slice(0, 2), to:Z.mv[0].slice(2, 4), promotion:Z.mv[0][4]}); this.g.undo();
@@ -3890,7 +3906,7 @@ const Mg = {
     let h = `<button class="back" data-a="back">← Retour</button>`;
     if(this.mode === "rush"){ const s = Math.max(0, Math.ceil((R.end - Date.now()) / 1000));
       h += `<div class="mg-rushbar"><div><b id="mgClock">${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</b><span>temps</span></div><div><b>${R.ok}</b><span>résolus</span></div><div><b>${"✗".repeat(R.err)}${"○".repeat(3 - R.err)}</b><span>erreurs</span></div></div>`; }
-    else h += `<div><p class="label">${MG_TH[this.theme] ? MG_TH[this.theme][0] : "Milieu de partie"} · difficulté ${this.state === "done" ? Z.r : "?"}</p><h2>${this.state === "wait" && this.k === 1 ? "Regarde le coup de l'adversaire…" : `Les ${col} jouent`}</h2></div>`;
+    else h += `<div><p class="label">${MG_TH[this.theme] ? MG_TH[this.theme][0] : "Milieu de partie"} · difficulté ${this.state === "done" ? Z.r : this.st().elo ? "≈ " + this.st().elo + " Elo" : "?"}</p><h2>${this.state === "wait" && this.k === 1 ? "Regarde le coup de l'adversaire…" : `Les ${col} jouent`}</h2></div>`;
     h += `<div class="instr">Trouve le meilleur coup pour les <b>${col}</b>${tot > 1 ? ` (${tot} coups à trouver · ${Math.min(done, tot)} / ${tot})` : ""}.${this.mode === "th" && MG_TH[this.theme] && this.theme !== "mix" ? `<br><small>${esc(MG_TH[this.theme][1])}</small>` : ""}</div>`;
     if(M) h += `<div class="result ${M.k === "ko" ? "fail" : M.k === "win" || M.k === "ok" ? "win" : "info"}"><div>${M.t}</div></div>`;
     if(this.mode !== "rush"){
@@ -3902,10 +3918,10 @@ const Mg = {
   },
   /* course contre la montre (comme Puzzle Rush / Puzzle Storm) */
   async rushStart(min){ $("mgHome").hidden = true; $("mgStudy").hidden = false; $("mgPanel").innerHTML = `<p class="small-note">Chargement…</p>`; try { await this.load(); } catch(e){ return this.home(); }
-    this.mode = "rush"; this.rush = {min, end:Date.now() + min * 60000, ok:0, err:0, lvl:500, used:{}}; Track.ev("Milieu de partie", `Course contre la montre (${min} min) : départ`, "info");
+    this.mode = "rush"; this.rush = {min, end:Date.now() + min * 60000, ok:0, err:0, lvl:500, base:this.st().elo || 500, used:{}}; Track.ev("Milieu de partie", `Course contre la montre (${min} min) : départ`, "info");
     this.rush.tm = setInterval(() => { const R = this.rush; if(!R) return; const s = Math.max(0, Math.ceil((R.end - Date.now()) / 1000)), c = $("mgClock"); if(c) c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; if(s <= 0) this.rushEnd(); }, 250);
     this.rushNext(); },
-  rushNext(){ const R = this.rush; if(!R || !R.tm) return; R.lvl = 500 + R.ok * 70; const D = this.data.p.filter(x => !R.used[x.id]).sort((a, b) => Math.abs(a.r - R.lvl) - Math.abs(b.r - R.lvl)).slice(0, 10), Z = D[Math.floor(Math.random() * D.length)]; R.used[Z.id] = 1; this.start(Z); },
+  rushNext(){ const R = this.rush; if(!R || !R.tm) return; R.lvl = (R.base || 500) + R.ok * (R.base >= 2000 ? 40 : 70); const D = this.data.p.filter(x => !R.used[x.id]).sort((a, b) => Math.abs(a.r - R.lvl) - Math.abs(b.r - R.lvl)).slice(0, 10), Z = D[Math.floor(Math.random() * D.length)]; R.used[Z.id] = 1; this.start(Z); },
   rushEnd(){ const R = this.rush; if(!R) return; if(R.tm){ clearInterval(R.tm); R.tm = null; } clearTimeout(this.tmo); this.state = "done"; const S = this.st(), rec = R.ok > (S.rush || 0); if(rec && !isT()){ S.rush = R.ok; save(); }
     Track.ev("Milieu de partie", `Course contre la montre (${R.min} min) : ${R.ok} résolus, ${R.err} erreurs`, "ok");
     Track.res({module:"Milieu de partie", item:`Course contre la montre ${R.min} min`, source:"Milieu de partie", camp:"", result:`${R.ok} problème${R.ok > 1 ? "s" : ""} résolu${R.ok > 1 ? "s" : ""}`, errors:R.err, moves:R.ok, ms:R.min * 60000, score:Math.min(100, R.ok * 5)});
