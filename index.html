@@ -554,6 +554,8 @@ body.fitmode{padding-bottom:0 !important}body.fitmode .foot{display:none}
 .mt-ev{padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:13px;line-height:1.45;min-height:44px}
 .mt-nav{display:flex;gap:4px}.mt-nav button{flex:1;min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;cursor:pointer;font-size:15px}
 .mt-moves{max-height:300px}
+.pts-mods{display:flex;flex-wrap:wrap;gap:8px}.pts-mod{display:flex;flex-direction:column;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-width:130px}.pts-mod span{font-size:12px;color:var(--muted)}.pts-mod b{font-size:20px}.pts-mod small{font-size:11px;color:var(--muted)}.pts-rules td:first-child{width:55%}
+.st-rate{display:flex;flex-direction:column;gap:2px;padding:8px 10px;margin:0 0 8px;border-radius:8px;background:var(--bg2, rgba(0,0,0,.04));border:1px solid var(--line)}.st-rate span{font-size:12px;color:var(--muted)}.st-rate b{font-size:15px}.st-rate small{font-size:12px;color:var(--muted)}
 .mg-elo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:10px 12px;border:1.5px solid var(--accent);border-radius:10px;background:rgba(21,120,27,.06)}
 .mg-elo label{font-weight:700}.mg-elo select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;min-width:230px;max-width:100%}.mg-elo .small-note{flex-basis:100%;margin:0}
 .mt-tabs{margin-bottom:4px}.mt-tabs button{font-size:12.5px;min-height:38px}
@@ -2316,7 +2318,7 @@ const PgnInfo = {
 };
 let P = null;
 /* mise à jour automatique : si une nouvelle version est en ligne, la page se recharge toute seule (plus besoin de Ctrl + F5) */
-const APP_V = "2026-12-31b";
+const APP_V = "2026-12-31c";
 (function(){ try{ if(!/^https?:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
   fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = t.match(/const APP_V = "([^"]+)"/);
     if(m && m[1] !== APP_V){ let done = ""; try{ done = sessionStorage.getItem("ej_upd") || ""; }catch(e){} if(done !== m[1]){ try{ sessionStorage.setItem("ej_upd", m[1]); }catch(e){} location.reload(); } } }).catch(() => {}); }catch(e){} })();
@@ -2573,8 +2575,21 @@ const groupDone = (u, g) => OPENINGS.filter(o => o.g === g).every(o => o.v.slice
 function realStage(u){ if(lessonsCount(u) < LESSONS.length) return 1; if(puzCount(u) < PUZZLES.length) return 2; if(!groupDone(u, "bases")) return 3; return 4; }
 function dayKey(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function rateLog(u){ if(!u || u.role === "teacher") return; u.rtDay = u.rtDay || {}; u.rtDay[dayKey()] = u.rating; const K = Object.keys(u.rtDay).sort(); while(K.length > 120) delete u.rtDay[K.shift()]; }
-/* gain ou perte de points pour une partie contre l'ordinateur (formule Elo, K = 32) */
-function rateDelta(u, lvl, res){ const L = LEVELS[lvl - 1], exp = 1 / (1 + Math.pow(10, (L.elo - u.rating) / 400)); return Math.round(32 * ((res === "w" ? 1 : res === "d" ? .5 : 0) - exp)); }
+/* ---------- POINTS (règles du club) : chaque module donne ou retire des points ---------- */
+/* victoire contre l'ordinateur : +1 (niveau 1) à +10 (niveau 10) · défaite : −10 (niveau 1) à −1 (niveau 10) · nulle : +2 */
+function rateDelta(u, lvl, res){ lvl = Math.max(1, Math.min(LEVELS.length, +lvl || 1)); return res === "w" ? lvl : res === "d" ? 2 : -(LEVELS.length + 1 - lvl); }
+/* ajoute (ou retire) des points, avec la raison ; key = un même exercice ne rapporte des points positifs qu'une fois par jour */
+function addPts(mod, d, why, key){
+  d = Math.round(+d || 0); if(!P || isT() || !d) return 0;
+  if(d > 0 && key){ P.ptsDay = P.ptsDay || {}; const today = dayKey(), k = today + "|" + key;
+    if(P.ptsDay[k]){ toastMsg(`Déjà réussi aujourd'hui : pas de point en plus (${why})`); return 0; }
+    for(const x of Object.keys(P.ptsDay)) if(!x.startsWith(today)) delete P.ptsDay[x]; P.ptsDay[k] = 1; }
+  const before = P.rating; P.rating = Math.max(0, P.rating + d); const real = P.rating - before; if(!real) return 0;
+  P.ptsLog = P.ptsLog || []; P.ptsLog.unshift({t:Date.now(), m:mod, d:real, w:why}); if(P.ptsLog.length > 500) P.ptsLog.length = 500;
+  P.ratingHist = (P.ratingHist || []).concat(P.rating).slice(-60); rateLog(P); save(); if(typeof updateMe === "function") updateMe();
+  try{ Track.ev(mod, `Points : ${real > 0 ? "+" : ""}${real} · ${why}`, real > 0 ? "ok" : "erreur"); }catch(e){}
+  toastMsg(`${real > 0 ? "+" : ""}${real} point${Math.abs(real) > 1 ? "s" : ""} · ${why}`); return real; }
+const PTS_Q = {best:[3, "Meilleur coup"], exc:[2, "Excellent coup"], good:[1, "Bon coup"], inac:[0, "Imprécision"], mist:[-1, "Erreur"], blun:[-2, "Gaffe"]};
 function ptsSeries(u){ const D = u.rtDay || {}, K = Object.keys(D).sort(); if(K.length >= 2) return K.slice(-30).map(k => ({t:k.slice(8, 10) + "/" + k.slice(5, 7), v:D[k]}));
   const H = u.ratingHist || [u.rating]; return H.map((v, i) => ({t:i === H.length - 1 ? "auj." : "p" + (i + 1), v})); }
 function ptsChartSvg(u){ const S = ptsSeries(u); if(S.length < 2) return `<p class="small-note">Le graphique apparaîtra après quelques jours de parties.</p>`;
@@ -3035,6 +3050,7 @@ const Fin = {
     const ms = Date.now() - E.t0; if(!isT()){ const o = R[i]; R[i] = {r:o && o.r === "ok" && r !== "ok" ? "ok1" : r, e:E.errors, t:Math.round(ms / 1000), d:new Date().toISOString(), n:((o && o.n) || 0) + 1}; save(); }
     const res = r === "ok" ? "Réussi sans erreur" : r === "ok1" ? `Réussi (${E.errors} erreur${E.errors > 1 ? "s" : ""}${E.hints ? `, ${E.hints} indice${E.hints > 1 ? "s" : ""}` : ""})` : "Échoué / auto-complété (2 erreurs)";
     Track.res({module:"Finales", item:E.t, source:this.set.name, camp:E.me === "w" ? "Blancs" : "Noirs", result:res, errors:E.errors, moves:E.made, ms, score:r === "ok" ? 100 : r === "ok1" ? 67 : 0});
+    if(!isT()) addPts("Finales", r === "ok" ? 1 : -1, `${E.t} : ${r === "ok" ? "résolu sans erreur" : r === "ok1" ? "résolu avec erreur ou indice" : "non résolu"}`, "fin:" + this.set.id + ":" + i);
     this.tone = r === "fail" ? "bad" : "good"; this.msg = `${mated ? "Échec et mat ! " : ""}${res}.`;
     boardMsg($("fnBoard"), {tone:r === "fail" ? "bad" : "ok", title:mated ? "Échec et mat !" : r === "fail" ? "Exercice à revoir" : "Bravo, exercice réussi !", text:`${res}. ${this.k < this.list.length - 1 ? "Passe à l'exercice suivant." : "C'était le dernier exercice de la série."}`, btn:this.k < this.list.length - 1 ? "Exercice suivant" : "Voir le bilan", onOk:() => this.k < this.list.length - 1 ? this.load(this.k + 1) : this.summary()});
     sound("notify"); this.render();
@@ -3448,7 +3464,7 @@ const Play = {
     const tc = this.set.tc || "0"; document.querySelectorAll("#v-jouer .clock").forEach(c => c.hidden = tc === "0");
     if(tc === "0") return;
     const [base, inc] = tc.split("+").map(Number);
-    this.clock = {w:base * 1000, b:base * 1000, inc:inc * 1000, last:Date.now()};
+    this.clock = {w:base * 1000, b:base * 1000, inc:inc * 1000, base:base * 1000, last:Date.now()};
     this.clockT = setInterval(() => { if(this.over || !this.clock) return; this.tickClock(); this.renderClocks();
       const t = this.g.turn(); if(this.clock[t] <= 0){ this.clock[t] = 0; this.renderClocks(); this.finish(t === "w" ? "b" : "w", "temps"); } }, 200);
   },
@@ -3477,11 +3493,11 @@ const Play = {
       title = res === "w" ? "Victoire !" : res === "l" ? "Défaite" : "Partie nulle";
       if(!isT()){
         const before = lvlUnlocked(P, this.lvlGame + 1);
-        const L = LEVELS[this.lvlGame - 1], exp = 1 / (1 + Math.pow(10, (L.elo - P.rating) / 400));
-        const delta = Math.round(32 * ((res === "w" ? 1 : res === "d" ? .5 : 0) - exp));
-        P.rating = Math.max(100, P.rating + delta); P.ratingHist = (P.ratingHist || []).concat(P.rating).slice(-30); rateLog(P);
+        const delta = addPts("Calculer", rateDelta(P, this.lvlGame, res), `${res === "w" ? "victoire" : res === "d" ? "nulle" : "défaite"} contre l'ordinateur niveau ${this.lvlGame}`);
+        let tPts = 0; if(this.clock && this.clock.base && this.hist.length >= 10){ const third = this.clock.base / 3, rem = Math.max(0, this.clock[this.me]);
+          tPts = addPts("Calculer", rem > third ? -1 : 1, rem > third ? "pendule : plus d'1/3 du temps restant (prends le temps de réfléchir)" : "pendule : temps bien utilisé"); }
         P.games.unshift({id:"g" + Date.now().toString(36), date:new Date().toISOString(), opp:"Ordinateur niv. " + this.lvlGame, lvl:this.lvlGame, color:this.me, res, moves:Math.ceil(this.hist.length/2), delta, sans:this.hist.map(m => m.san), white:this.me === "w" ? P.name : "Ordinateur niv. " + this.lvlGame, black:this.me === "b" ? P.name : "Ordinateur niv. " + this.lvlGame, method:Gd.summary(), opening:Gd.opening ? Gd.opening.label : ""});
-        title += ` <small style="font-size:16px;color:var(--${delta>=0?'accent':'bad'})">${delta>=0?'+':''}${delta}</small>`;
+        title += ` <small style="font-size:16px;color:var(--${delta>=0?'accent':'bad'})">${delta>=0?'+':''}${delta}</small>`; if(tPts) extra += `<div class="small-note" style="margin-top:4px">Pendule : ${tPts > 0 ? "+1 (temps bien utilisé)" : "−1 (il te restait plus d'1/3 du temps)"}</div>`;
         if(!before && this.lvlGame < 8 && lvlUnlocked(P, this.lvlGame + 1)) extra = `<div class="unlock">Niveau ${this.lvlGame + 1} débloqué !</div>`;
       }
     } else {
@@ -3807,6 +3823,8 @@ const Mg = {
   enter(){ if(this.mode && !$("mgStudy").hidden) return; this.home(); },
   /* niveau Elo des problèmes : automatique (mon classement) ou choisi de 800 à 3000 */
   elo(){ const S = this.st(); return S.elo ? S.elo : S.r; },
+  /* facile / normal / difficile : par rapport au classement milieu de partie de l'apprenant */
+  diffOf(Z){ const r = this.st().r; return Z.r < r - 200 ? "facile" : Z.r > r + 200 ? "difficile" : "normal"; },
   eloCount(t){ return this.data ? this.data.p.filter(x => Math.abs(x.r - t) <= 100).length : null; },
   eloHtml(kind){ const S = this.st(), cur = S.elo || 0, t = this.elo(), n = this.eloCount(t);
     const opts = [`<option value="0"${!cur ? " selected" : ""}>Automatique (mon classement : ${S.r})</option>`].concat(Array.from({length:23}, (_, i) => 800 + i * 100).map(v => `<option value="${v}"${cur === v ? " selected" : ""}>${v} Elo${v >= 2500 ? " · maître" : v >= 2000 ? " · expert" : v >= 1500 ? " · confirmé" : v >= 1200 ? " · intermédiaire" : " · débutant"}${v === 3000 ? " (le plus difficile)" : ""}</option>`)).join("");
@@ -3890,13 +3908,15 @@ const Mg = {
     this.msg = {k:"info", t:"La solution se joue sur l'échiquier…"}; this.render(); step(); },
   solved(){ this.state = "done"; sound("notify");
     if(this.mode === "rush"){ this.record(true); this.rush.ok++; this.msg = {k:"ok", t:"✓ Résolu !"}; this.render(); this.tmo = setTimeout(() => this.rushNext(), 600); return; }
-    const gain = !this.fail && !this.aid ? this.record(true) : 0; const S = this.st();
-    this.msg = {k:"win", t:this.fail || this.aid ? "Résolu ! Le problème n'est pas compté comme réussi (erreur ou aide)." : `Bravo, résolu du premier coup ! ${gain ? "+" + gain + " points" : ""} · série de ${S.streak}`}; this.render(); },
+    this.lastPts = 0; const gain = !this.fail && !this.aid ? this.record(true) : 0; const S = this.st();
+    this.msg = {k:"win", t:this.fail || this.aid ? "Résolu ! Le problème n'est pas compté comme réussi (erreur ou aide)." : `Bravo, résolu du premier coup ! ${gain ? "Classement milieu +" + gain : ""}${this.lastPts ? ` · <b>+${this.lastPts} point${this.lastPts > 1 ? "s" : ""}</b> (problème ${this.diffOf(this.Z)})` : ""} · série de ${S.streak}`}; this.render(); },
   /* classement (comme Elo) : seulement au premier essai, sans aide */
   record(ok){ const S = this.st(), Z = this.Z; if(isT() || (S.seen[Z.id] && this.mode !== "rush")) return 0; S.seen[Z.id] = 1;
     const th = this.theme && this.mode === "th" ? [this.theme] : [], all = new Set(Z.th.filter(t => MG_TH[t]).concat(th)); S.th = S.th || {}; all.forEach(t => { const o = S.th[t] = S.th[t] || {n:0, ok:0}; o.n++; if(ok) o.ok++; });
     S.n++; if(ok){ S.ok++; S.streak = (S.streak || 0) + 1; } else S.streak = 0;
+    const lv = this.diffOf(Z), pv = lv === "facile" ? 1 : lv === "normal" ? 2 : 3;
     let d = 0; if(this.mode !== "rush"){ const E = 1 / (1 + Math.pow(10, (Z.r - S.r) / 400)); d = Math.round(24 * ((ok ? 1 : 0) - E)); S.r = Math.max(400, S.r + d); }
+    this.lastPts = addPts("Milieu de partie", ok ? pv : -pv, `problème ${lv} (${Z.r}) ${ok ? "résolu" : "raté (erreur, indice ou solution)"}`);
     Track.ev("Milieu de partie", `Problème ${MG_TH[this.theme] && this.mode === "th" ? MG_TH[this.theme][0] : "contre la montre"} (${Z.r}) : ${ok ? "réussi" : "raté"}`, ok ? "ok" : "erreur");
     if(this.mode === "th") Track.res({module:"Milieu de partie", item:`${MG_TH[this.theme] ? MG_TH[this.theme][0] : "Problème"} · difficulté ${Z.r}`, source:"Milieu de partie", camp:this.me === "w" ? "Blancs" : "Noirs", result:ok ? "Réussi du premier coup" : "Raté", errors:ok ? 0 : 1, moves:Math.floor(Z.mv.length / 2), ms:0, score:ok ? 100 : 0});
     save(); return d > 0 ? d : 0; },
@@ -3907,7 +3927,8 @@ const Mg = {
     if(this.mode === "rush"){ const s = Math.max(0, Math.ceil((R.end - Date.now()) / 1000));
       h += `<div class="mg-rushbar"><div><b id="mgClock">${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</b><span>temps</span></div><div><b>${R.ok}</b><span>résolus</span></div><div><b>${"✗".repeat(R.err)}${"○".repeat(3 - R.err)}</b><span>erreurs</span></div></div>`; }
     else h += `<div><p class="label">${MG_TH[this.theme] ? MG_TH[this.theme][0] : "Milieu de partie"} · difficulté ${this.state === "done" ? Z.r : this.st().elo ? "≈ " + this.st().elo + " Elo" : "?"}</p><h2>${this.state === "wait" && this.k === 1 ? "Regarde le coup de l'adversaire…" : `Les ${col} jouent`}</h2></div>`;
-    h += `<div class="instr">Trouve le meilleur coup pour les <b>${col}</b>${tot > 1 ? ` (${tot} coups à trouver · ${Math.min(done, tot)} / ${tot})` : ""}.${this.mode === "th" && MG_TH[this.theme] && this.theme !== "mix" ? `<br><small>${esc(MG_TH[this.theme][1])}</small>` : ""}</div>`;
+    const dv = this.diffOf(Z), dp = dv === "facile" ? 1 : dv === "normal" ? 2 : 3;
+    h += `<div class="instr">Trouve le meilleur coup pour les <b>${col}</b>${tot > 1 ? ` (${tot} coups à trouver · ${Math.min(done, tot)} / ${tot})` : ""}.<br><small>Problème <b>${dv}</b> pour toi : résolu du premier coup <b style="color:var(--accent)">+${dp}</b> · erreur, indice ou solution <b style="color:var(--bad)">−${dp}</b>.</small>${this.mode === "th" && MG_TH[this.theme] && this.theme !== "mix" ? `<br><small>${esc(MG_TH[this.theme][1])}</small>` : ""}</div>`;
     if(M) h += `<div class="result ${M.k === "ko" ? "fail" : M.k === "win" || M.k === "ok" ? "win" : "info"}"><div>${M.t}</div></div>`;
     if(this.mode !== "rush"){
       h += `<dl class="kv"><dt>Ton classement milieu de partie</dt><dd>${S.r}</dd><dt>Série en cours</dt><dd>${S.streak || 0}</dd></dl>`;
@@ -4067,7 +4088,8 @@ const Op = {
     const sc = this.errors === 0 ? 3 : this.errors <= 2 ? 2 : 1, k = vKey(this.op, this.vi);
     Track.res({module:"Ouvertures", item:`${this.op.name} · variante ${this.vi + 1}`, source:"Leçons d'ouvertures", camp:this.op.side === "w" ? "Blancs" : "Noirs", result:this.errors ? `Terminé (${this.errors} erreur${this.errors > 1 ? "s" : ""})` : "Réussi sans erreur", errors:this.errors, moves:Math.ceil(this.exp.length / 2), ms:0, score:Math.round(sc / 3 * 100)});
     const wasStage = stageOf(P);
-    if(!isT()){ const old = P.openings[k]; P.openings[k] = {stars:Math.max(sc, old ? old.stars : 0), errors:this.errors, best:Math.min(this.errors, old ? old.best : 99), tries:(old ? old.tries : 0) + 1}; save(); }
+    if(!isT()){ const old = P.openings[k]; P.openings[k] = {stars:Math.max(sc, old ? old.stars : 0), errors:this.errors, best:Math.min(this.errors, old ? old.best : 99), tries:(old ? old.tries : 0) + 1}; save();
+      addPts("Ouvertures", this.errors ? -1 : 1, `${this.op.name} · variante ${this.vi + 1} ${this.errors ? "avec erreur, à refaire" : "sans faute"}`, "op:" + k); }
     const more = this.vi + 1 < this.op.v.length, grp = OPENINGS.filter(x => x.g === this.op.g), nextOp = grp[grp.indexOf(this.op) + 1];
     const unl = !isT() && stageOf(P) > wasStage ? '<div class="unlock" style="margin:10px 0 0">Étape 4 débloquée : toutes les ouvertures sont ouvertes !</div>' : "";
     $("opResult").innerHTML = `<div class="result win"><h3>${sc === 3 ? "Parfait, sans erreur !" : sc === 2 ? "Très bien !" : "Variante terminée"}</h3><div class="bigstars">${[0,1,2].map(i => starIcon(i < sc)).join("")}</div><div style="color:var(--muted)">${this.errors} erreur${this.errors > 1 ? "s" : ""}${sc < 3 ? " · recommence pour viser 0 erreur" : ""}</div>${unl}</div>`;
@@ -4825,7 +4847,8 @@ const Rp = {
   finishLine(){
     this.lineDone = true; const L = !this.extBase && this.target && this.cur.ply && this.target[this.cur.ply - 1] === this.cur ? this.target : pathOf(this.extBase || this.cur), k = lineKey(L), p = this.progress();
     const sc = this.errors === 0 ? 3 : this.errors <= 2 ? 2 : 1;
-    if(!isT()){ const o = p[k]; p[k] = {s:Math.max(sc, o ? o.s : 0), e:this.errors, n:(o ? o.n : 0) + 1, d:new Date().toISOString()}; if(sc < 2) p[k].s = Math.min(p[k].s, sc); save(); }
+    if(!isT()){ const o = p[k]; p[k] = {s:Math.max(sc, o ? o.s : 0), e:this.errors, n:(o ? o.n : 0) + 1, d:new Date().toISOString()}; if(sc < 2) p[k].s = Math.min(p[k].s, sc); save();
+      addPts("Ouvertures", this.errors ? -1 : 1, `${this.title} ${this.errors ? "avec erreur, à refaire" : "sans faute"}`, "rep:" + this.id + ":" + k); }
     const st = repStats(P, this.id, this.lines);
     $("rpResult").innerHTML = `<div class="result ${sc >= 2 ? "win" : "fail"}"><h3>${sc === 3 ? "Ligne parfaite !" : sc === 2 ? "Ligne réussie" : "Ligne à revoir"}</h3><div class="bigstars">${[0,1,2].map(i => starIcon(i < sc)).join("")}</div><div style="color:var(--muted)">${this.errors} erreur${this.errors > 1 ? "s" : ""} · ${Math.ceil(pathOf(this.cur).length / 2)} coups${this.extBase ? ` (dont ${Math.ceil(pathOf(this.cur).length / 2) - Math.ceil(this.extBase.ply / 2)} après la théorie)` : ""} · ${st.done} / ${st.total} lignes maîtrisées${sc < 2 ? " · cette ligne reviendra en premier" : ""}</div></div>`;
     sound("notify"); this.render();
@@ -6115,13 +6138,21 @@ const Gd = {
     const all = res.flat(), mv = all.length ? Math.round(all.reduce((a, r) => a + this.lvPts(r), 0) / all.length) : 100;
     const sc = Math.round(mv * .7 + (planOk ? 30 : 0));
     I.res = res.map(pl => ({plies:pl, score:pl.length ? Math.round(pl.reduce((a, r) => a + this.lvPts(r), 0) / pl.length) : null, end:pl.length ? pl[pl.length - 1].me : null}));
+    const firstVal = I.score1 === undefined;
     I.plan = {id:plan, ok:planOk, truth}; I.mv = mv; I.score = sc; if(I.score1 === undefined){ I.res1 = I.res.map(r => ({score:r.score, plies:r.plies.map(x => ({san:x.san, c:x.c, rank:x.rank, ko:x.ko, out5:x.out5, role:x.role, pts:this.lvPts(x)}))})); I.mv1 = mv; I.planOk1 = planOk; I.aids = []; I.score1 = sc; I.plan1 = planOk; I.planId1 = plan; I.depth = D; }
     if(I.ansSeen && !I.coachFill && !I.ansPenDone){ I.ansPenDone = true; I.aids = I.aids || []; const pts = I.ansPre ? 20 : 10; I.pen = (I.pen || 0) + pts; I.aids.push({k:4, pts, where:"consigne du coach (suites vues)"}); }
     if(I.coachFill && !I.ansDone){ I.ansDone = true; I.aids = I.aids || []; if(I.ansPre){ I.score1 = 50; I.res1 = null; } I.pen = (I.pen || 0) + 20; I.aids.push({k:4, pts:20, where:"réponse complète du coach"}); }
+    if(firstVal) this.ptsVar(kind, I, res);
     if(kind === "d"){ S.dz.res = {plan:{ok:planOk}, score:I.score1, found:[]}; } else S.wres = {ok:planOk};
     S.step = kind === "d" ? "dres" : "wres"; S.hl = S.hl || {};
     this.lvReview(kind, true);
   },
+  /* points DANGER / WIN : 1re variante juste +1 (fausse −1), 2e variante et suivantes juste +2 (fausse −2) */
+  ptsVar(kind, I, res){ const K = kind === "d" ? "DANGER 5" : "WIN 5";
+    if(I.coachFill || I.ansSeen){ addPts("Calculer", -1, `${K} : variante non trouvée (aide du coach)`); return; }
+    let tot = 0, n = 0; const parts = [];
+    res.forEach(pl => { if(!pl || !pl.length) return; const ok = !pl.some((x, j) => this.lvMust(x, j)), w = n === 0 ? 1 : 2; n++; tot += ok ? w : -w; parts.push(`variante ${n} ${ok ? "juste +" + w : "fausse −" + w}`); });
+    if(n) addPts("Calculer", tot, `${K} : ${parts.join(", ")}`); },
   lvProblems(kind){ const S = this.ls, I = S.im[kind], P = []; if(!I || !I.res || (I.coachFill && I.ansDone)) return P;
     if(I.plan && !I.plan.ok) P.push({key:"plan-" + kind, kind:"plan", k:kind, truth:I.plan.truth});
     I.res.forEach((r, vi) => { const j = r.plies.findIndex((x, jj) => this.lvMust(x, jj)); if(j >= 0) P.push({key:"mv-" + kind + "-" + r.plies[j].fb, kind:"move", vi, j, r:r.plies[j], k:kind}); });
@@ -6297,7 +6328,7 @@ const Gd = {
     let scanP = Math.round(tot / 3), critP = Math.round(crit.filter(x => x.ok).length / 5 * 100);
     /* le coach : pas de réponse directe, des indices jusqu'à ce que l'apprenant trouve */
     const probs = this.scanProblems(det, truth, crit);
-    S.tries = (S.tries || 0) + 1; if(S.tries === 1) S.first = {scan:scanP, crit:critP}; if(!S.coachAns && !S.first0) S.first0 = {scan:scanP, crit:critP};
+    S.tries = (S.tries || 0) + 1; if(S.tries === 1){ S.first = {scan:scanP, crit:critP}; if(!S.ptsScan){ S.ptsScan = true; const okS = !probs.length && !S.coachAns; addPts("Calculer", okS ? 1 : -1, okS ? "scanner juste du premier coup" : "scanner faux au premier coup"); } } if(!S.coachAns && !S.first0) S.first0 = {scan:scanP, crit:critP};
     /* même règle que DANGER et WIN : 1re erreur = correction détaillée, 2e erreur = indice, 3e erreur = la solution */
     if(probs.length && !force && S.tries > 1){
       if(S.tries >= 3) S.revealed = true; else { S.hl = S.hl || {}; probs.forEach(p => S.hl[p.key] = Math.max(S.hl[p.key] || 0, 1)); }
@@ -7143,7 +7174,7 @@ const Stu = {
   start(){
     const s = this.set;
     if(s.mode !== "friend" && this.engineState() === "ko"){ this.engineCheck(); this.status("Stockfish 19 n'est pas chargé : impossible de jouer contre l'ordinateur.", "bad"); return; }
-    this.g = new Chess(); this.hist = []; this.over = null; this.thinking = false; this.mixHuman = false; this.drawAsk = null; this.viewPly = null; this.coachRes = null;
+    this.g = new Chess(); this.hist = []; this.over = null; this.thinking = false; this.mixHuman = false; this.drawAsk = null; this.viewPly = null; this.coachRes = null; this.lastRate = null; this.ptsGame = 0; this.rq = null;
     this._me = s.color; this.board.orient = s.color; this.line = this.pickLine(); if(this.line) this.line.msg = `Ligne théorique : ${this.line.n}.`;
     this.clock = s.unl ? null : {w:s.min * 60000, b:s.min * 60000, inc:s.inc * 1000, last:Date.now(), run:true};
     if(this.clock && s.min === 0 && s.inc === 0) this.clock = null;
@@ -7173,7 +7204,9 @@ const Stu = {
       if(this.line.mv[i] === m.san){ book = true; if(i === this.line.mv.length - 1){ this.line.on = false; this.line.msg = `Fin de la ligne théorique « ${this.line.n} » : la partie continue en jeu libre.`; } }
       else { this.line.on = false; this.msg = ""; this.line.msg = `Sortie de la ligne théorique au coup ${Math.floor(i / 2) + 1}${i % 2 ? "…" : "."} : coup théorique ${stuFr(this.line.mv[i])}, coup joué ${stuFr(m.san)}. La partie continue en jeu libre.`; Track.ev("Étudier", this.line.msg, "info"); }
     }
-    this.hist.push({san:m.san, from:m.from, to:m.to, color:m.color, captured:m.captured, piece:m.piece, flags:m.flags, promotion:m.promotion, origin, book, fenB:fen, fen:this.g.fen()});
+    const helped = !!(this.set.coach && this.coachRes && this.coachRes.fen === fen && this.coachRes.u);
+    this.hist.push({san:m.san, from:m.from, to:m.to, color:m.color, captured:m.captured, piece:m.piece, flags:m.flags, promotion:m.promotion, origin, book, fenB:fen, fen:this.g.fen(), helped});
+    if(origin === "moi" && this.set.mode !== "friend" && m.color === this._me) this.rateMove(this.hist[this.hist.length - 1], i);
     if(this.clock){ this.clock[m.color] += this.clock.inc; this.clock.last = Date.now(); }
     this.mixHuman = false; this.drawAsk = null;
     sound(m.captured ? "capture" : "move");
@@ -7256,10 +7289,9 @@ const Stu = {
     sound(why === "mat" ? "mate" : "notify");
     this.status(t + " Tu peux copier le PGN ou analyser la partie.", res === "1/2-1/2" ? "" : (this.set.mode === "friend" || win === this._me) ? "good" : "bad");
     const who = this.set.mode === "ai" ? `Contre l'ordinateur niveau ${this.set.lvl}` : this.set.mode === "mix" ? `Adversaire mixte niveau ${this.set.lvl}` : "Contre un ami";
-    if(this.set.mode === "ai" && P && !isT() && this.hist.length >= 2){ const rr = res === "1/2-1/2" ? "d" : win === this._me ? "w" : "l", dl = rateDelta(P, this.set.lvl, rr);
-      P.rating = Math.max(100, P.rating + dl); P.ratingHist = (P.ratingHist || []).concat(P.rating).slice(-30); rateLog(P);
+    if(this.set.mode === "ai" && P && !isT() && this.hist.length >= 2){ const rr = res === "1/2-1/2" ? "d" : win === this._me ? "w" : "l", dl = this.ptsGame || 0;
       P.games = P.games || []; P.games.unshift({id:"g" + Date.now().toString(36), date:new Date().toISOString(), opp:"Ordinateur niv. " + this.set.lvl + " (Étudier)", lvl:this.set.lvl, color:this._me, res:rr, moves:Math.ceil(this.hist.length / 2), delta:dl, sans:this.hist.map(h => h.san), white:this._me === "w" ? P.name : "Ordinateur niv. " + this.set.lvl, black:this._me === "b" ? P.name : "Ordinateur niv. " + this.set.lvl});
-      P.games = P.games.slice(0, 300); save(); updateMe(); this.over.txt += ` Points : ${dl >= 0 ? "+" : ""}${dl} (${P.rating} pts).`; this.status(this.over.txt + " Tu peux télécharger le PGN ou analyser la partie.", this.msgK); }
+      P.games = P.games.slice(0, 300); save(); updateMe(); this.over.txt += ` Points gagnés avec tes coups dans cette partie : ${dl >= 0 ? "+" : ""}${dl} (${P.rating} pts).`; this.status(this.over.txt + " Tu peux télécharger le PGN ou analyser la partie.", this.msgK); }
     Track.res({module:"Étudier", item:who + (this.line ? " · " + this.line.n : ""), source:"Étudier · jouer", camp:this.set.mode === "friend" ? "" : (this._me === "w" ? "Blancs" : "Noirs"), result:t, errors:0, moves:Math.ceil(this.hist.length / 2), ms:Date.now() - (this.t0 || Date.now()), score:res === "1/2-1/2" ? 50 : (win === this._me || this.set.mode === "friend") ? 100 : 0});
     this.render(); return true;
   },
@@ -7295,10 +7327,32 @@ const Stu = {
     this.coachRes = {fen, u, w:L.w, mate:L.mate, san:mv ? stuFr(mv.san) : u, why:describeMove(fen, u, L.mate && ((new Chess(fen).turn() === "w") === (L.mate > 0)) ? Math.abs(L.mate) : null), pv:pvSan(fen, L.pv, 5)};
     this.render();
   },
-  renderCoach(){
+  /* le coach note le coup que l'apprenant vient de jouer : +3 meilleur · +2 excellent · +1 bon · 0 imprécision · −1 erreur · −2 gaffe */
+  rateMove(h, i){
+    const tok = this.gameTok = this.gameTok || Date.now(), mv = (Math.floor(i / 2) + 1) + (i % 2 ? "… " : ". ") + stuFr(h.san);
+    if(h.helped){ h.rate = {c:null, pts:0, txt:"coup aidé par le coach : pas de point"}; this.lastRate = Object.assign({mv}, h.rate); this.renderCoach(); return; }
+    h.rate = {wait:true}; this.lastRate = {mv, wait:true}; this.renderCoach();
+    this.rq = (this.rq || Promise.resolve()).then(async () => {
+      const an = getAN(), B = await an.analyse(h.fenB, {multipv:1, movetime:600, depth:14}).catch(() => null), A = await an.analyse(h.fen, {multipv:1, movetime:600, depth:14}).catch(() => null);
+      if(!this.hist.includes(h)) return;
+      if(!B || !A || !B.lines || !B.lines.length){ h.rate = {c:null, pts:0, txt:"le coach n'a pas pu analyser ce coup"}; this.lastRate = Object.assign({mv}, h.rate); this.renderCoach(); return; }
+      const col = h.color, wpB = winPct(B.w), wpA = winPct(A.w), loss = Math.max(0, col === "w" ? wpB - wpA : wpA - wpB), bu = B.lines[0].pv[0], isBest = bu && bu.slice(0, 4) === h.from + h.to;
+      const c = new Chess(h.fen).in_checkmate() || isBest ? "best" : loss < 2 ? "exc" : loss < 5 ? "good" : loss < 10 ? "inac" : loss < 18 ? "mist" : "blun", q = PTS_Q[c];
+      const best = !isBest && bu ? uciToMove(h.fenB, bu) : null;
+      h.rate = {c, pts:q[0], txt:q[1], best:best ? stuFr(best.san) : ""};
+      const got = q[0] ? addPts("Étudier", q[0], `coup ${mv} : ${q[1].toLowerCase()}`) : 0; this.ptsGame = (this.ptsGame || 0) + got;
+      this.lastRate = Object.assign({mv}, h.rate); this.renderCoach(); this.render();
+    }).catch(e => console.warn(e));
+  },
+  renderCoach(){ this.renderCoach0(); const box = $("stCoach"); if(box && this.lastRate && this.started) box.insertAdjacentHTML("afterbegin", this.rateHtml()); },
+  rateHtml(){ const r = this.lastRate; if(!r) return "";
+    if(r.wait) return `<div class="st-rate"><span>Ton coup ${esc(r.mv)}</span><b>le coach le note…</b></div>`;
+    const col = r.pts > 0 ? "var(--accent)" : r.pts < 0 ? "var(--bad)" : "var(--muted)";
+    return `<div class="st-rate"><span>Ton coup ${esc(r.mv)}</span><b style="color:${col}">${esc(r.txt)}${r.c ? ` · ${r.pts > 0 ? "+" : ""}${r.pts} point${Math.abs(r.pts) > 1 ? "s" : ""}` : ""}</b>${r.best ? `<small>Le meilleur coup était ${esc(r.best)}</small>` : ""}</div>`; },
+  renderCoach0(){
     const box = $("stCoach"), c = this.coachRes, on = this.set.coach;
     $("stCoachBtn").classList.toggle("on", on); $("stCoachBtn").textContent = on ? "Coach : activé" : "Coach : désactivé";
-    if(!on){ box.innerHTML = `<p class="small-note">Active le coach pour voir le meilleur coup (flèche verte), l'évaluation et une courte explication. Le coach joue toujours à pleine force.</p>`; return; }
+    if(!on){ box.innerHTML = `<p class="small-note">Le coach note chacun de tes coups après que tu l'as joué : meilleur coup +3, excellent +2, bon +1, imprécision 0, erreur −1, gaffe −2. Active le coach pour voir le meilleur coup (flèche verte) : un coup joué en regardant la flèche ne rapporte pas de point.</p>`; return; }
     if(!this.started){ box.innerHTML = `<p class="small-note">Le coach t'aidera dès le début de la partie.</p>`; return; }
     if(c && c.opp){ box.innerHTML = `<p class="small-note">Le coach attend ton tour pour analyser.</p>`; return; }
     if(!c || c.wait){ box.innerHTML = `<p class="small-note">Le coach analyse la position…</p>`; return; }
@@ -7696,7 +7750,10 @@ const Mtr = {
   endMatch(why){
     const M = this.match; if(!M || M.over && M.over !== "stop") { this.render(); return; } M.over = why; if(M.clock) M.clock.run = false;
     const G = this.game(), pct = M.n ? Math.round(M.pts / (3 * M.n) * 100) : 0;
-    M.pct = pct; G.best = Math.max(G.best || 0, pct); const L = this.list(), x = L.find(y => y.id === G.id); if(x){ x.best = G.best; this.saveList(L); }
+    M.pct = pct; G.best = Math.max(G.best || 0, pct);
+    const nErr = M.rows.filter(r => r.k === "revoir").length; M.ptsD = 0;
+    if(nErr) M.ptsD = addPts("Parties de maîtres", -1, `Match ${G.h.White} – ${G.h.Black} : ${nErr} erreur${nErr > 1 ? "s" : ""}, à refaire`);
+    else if(why === "fin" && M.n) M.ptsD = addPts("Parties de maîtres", 1, `Match ${G.h.White} – ${G.h.Black} terminé sans faute`, "mtr:" + G.id + ":" + M.side); const L = this.list(), x = L.find(y => y.id === G.id); if(x){ x.best = G.best; this.saveList(L); }
     Track.res({module:"Étudier", item:`Match : ${G.h.White} – ${G.h.Black}`, source:"Parties de maîtres", camp:M.side === "w" ? "Blancs" : "Noirs", result:`${pct} % (${M.rows.filter(r => r.k === "maitre").length} coups du maître trouvés sur ${M.n})${why === "temps" ? " · temps écoulé" : ""}`, errors:M.rows.filter(r => r.k === "revoir").length, moves:M.n, ms:0, score:pct});
     this.render();
   },
@@ -7747,7 +7804,7 @@ const Mtr = {
       const last = M.last ? `<div class="mt-fb ${K[M.last.k][1]}"><b>${K[M.last.k][0]} · +${M.last.pts}</b><span>Ton coup : ${esc(stuFr(M.last.me))} · Maître : ${esc(stuFr(M.last.real))} · Stockfish : ${esc(M.last.sf ? stuFr(M.last.sf) : "?")}</span></div>` : "";
       if(M.over && M.over !== "stop"){
         const rev = M.rows.filter(r => r.k === "revoir" || r.k === "bon");
-        el.innerHTML = `${back}<h3 style="margin:6px 0">Match terminé${M.over === "temps" ? " · temps écoulé" : M.over === "arret" ? " · arrêté" : ""}</h3><div class="mt-score"><b>${M.pct} %</b><span>${M.pts} points sur ${3 * M.n} · ${M.rows.filter(r => r.k === "maitre").length} coups du maître trouvés sur ${M.n}</span></div>${last}
+        el.innerHTML = `${back}<h3 style="margin:6px 0">Match terminé${M.over === "temps" ? " · temps écoulé" : M.over === "arret" ? " · arrêté" : ""}</h3><div class="mt-score"><b>${M.pct} %</b><span>${M.pts} points sur ${3 * M.n} · ${M.rows.filter(r => r.k === "maitre").length} coups du maître trouvés sur ${M.n}</span></div>${M.ptsD ? `<p class="small-note" style="margin:6px 0"><b style="color:var(--${M.ptsD > 0 ? "accent" : "bad"})">${M.ptsD > 0 ? "+1 point" : "−1 point"}</b> · ${M.ptsD > 0 ? "partie terminée sans faute" : "il y a eu une erreur : refais la partie sans faute"}</p>` : ""}${last}
           <p class="cx-h">Coups à revoir (${rev.length})</p><div class="mt-rev">${rev.length ? rev.map(r => `<button data-a="review" data-i="${r.i}"><b>${Math.floor(r.i / 2) + 1}${r.i % 2 ? "…" : "."} ${esc(stuFr(r.me))}</b><small>maître ${esc(stuFr(r.real))} · Stockfish ${esc(r.sf ? stuFr(r.sf) : "?")}${r.loss !== null ? ` · perte ${(r.loss / 100).toFixed(1).replace(".", ",")}` : ""}</small></button>`).join("") : `<p class="small-note">Aucun : bravo !</p>`}</div>
           <div class="btnrow"><button class="btn primary" data-a="mgo">Rejouer le match</button><button class="btn ghost" data-a="oan">Analyser la partie</button></div>`;
         return;
@@ -7779,19 +7836,33 @@ const Mtr = {
 /* ---------------- Mes points : explication et évolution ---------------- */
 const Pts = {
   render(){ const u = P; if(!u) return; const el = $("ptsBody");
-    if(isT()){ el.innerHTML = `<h2>Les points des apprenants</h2><p>Les points sont le classement de jeu de chaque apprenant. Ils montent quand il gagne une partie contre l'ordinateur et descendent quand il perd. Ouvrez « Ma classe » ou « Suivi » pour voir l'évolution de chaque apprenant.</p>` + this.rules(800); return; }
-    const G = (u.games || []).filter(g => g.lvl).slice(0, 12);
+    if(isT()){ el.innerHTML = `<div><span class="mk-tag">Coach</span><h2 style="margin-top:6px">Les points des apprenants : comment ça marche ?</h2></div><p>Chaque module du logiciel donne ou retire des points à l'apprenant, selon la qualité de son travail (pas seulement les victoires). Le détail de chaque point est visible dans « Suivi » et sur la page « Mes points » de l'apprenant.</p>` + this.rules(); return; }
     el.innerHTML = `<div><span class="mk-tag">Ma progression</span><h2 style="margin-top:6px">Mes points : comment ça marche ?</h2></div>
-      <div class="pts-big"><b>${u.rating}</b><span>points aujourd'hui · étape ${Math.min(4, stageOf(u))}<br><small class="small-note">Départ : 800 points pour tout le monde.</small></span></div>
+      <div class="pts-big"><b>${u.rating}</b><span>points aujourd'hui · étape ${Math.min(4, stageOf(u))}<br><small class="small-note">Tous les modules comptent : ouvertures, calcul, milieu de partie, finales, étude et parties de maîtres.</small></span></div>
       <div class="sv-sec"><p class="cx-h">📈 Évolution jour par jour</p>${ptsChartSvg(u)}</div>
-      ${this.rules(u.rating)}
-      <div class="sv-sec"><p class="cx-h">🕒 Mes dernières parties qui comptent</p>${G.length ? `<table class="pts-tbl"><thead><tr><th>Date</th><th>Adversaire</th><th>Résultat</th><th>Points</th></tr></thead><tbody>${G.map(g => `<tr><td>${new Date(g.date).toLocaleDateString("fr-FR")}</td><td>${esc(g.opp)}</td><td>${g.res === "w" ? "Victoire" : g.res === "d" ? "Nulle" : "Défaite"}</td><td><b style="color:${g.delta >= 0 ? "var(--accent)" : "var(--bad)"}">${g.delta >= 0 ? "+" : ""}${g.delta}</b></td></tr>`).join("")}</tbody></table>` : `<p class="small-note">Aucune partie contre l'ordinateur terminée pour l'instant. Joue une partie dans « Calculer » ou « Étudier › Jouer et apprendre » (contre l'ordinateur) : tes points vont bouger.</p>`}</div>`; },
-  rules(r){ const row = l => { const u = {rating:r}; return `<tr><td>Niveau ${l}</td><td>${LEVELS[l - 1].elo}</td><td style="color:var(--accent)"><b>${(x => (x >= 0 ? "+" : "") + x)(rateDelta(u, l, "w"))}</b></td><td>${(x => (x >= 0 ? "+" : "") + x)(rateDelta(u, l, "d"))}</td><td style="color:var(--bad)"><b>${rateDelta(u, l, "l")}</b></td></tr>`; };
-    return `<div class="sv-sec"><p class="cx-h">⬆️ Ce qui fait monter les points</p><ul class="pts good"><li>Gagner une partie contre l'ordinateur, dans <b>Calculer</b> ou dans <b>Étudier › Jouer et apprendre</b> (mode « Contre l'ordinateur »).</li><li>Faire nulle contre un niveau plus fort que toi.</li><li>Plus l'ordinateur est fort par rapport à tes points, plus tu gagnes de points.</li></ul>
-      <p class="cx-h">⬇️ Ce qui fait baisser les points</p><ul class="pts bad"><li>Perdre une partie contre l'ordinateur (y compris abandonner ou perdre au temps).</li><li>Faire nulle contre un niveau plus faible que toi.</li><li>Perdre contre un niveau faible fait perdre beaucoup de points.</li></ul>
-      <p class="cx-h">➖ Ce qui ne change pas les points</p><ul class="pts tip"><li>Les leçons, exercices, ouvertures, finales et le milieu de partie : ils ont leurs propres notes et scores (et font monter l'<b>étape</b>).</li><li>Les parties contre un ami ou en adversaire mixte, les parties de maîtres et le Mode Match.</li><li>Une partie arrêtée avant la fin.</li></ul>
-      <p class="cx-h">🧮 Combien de points ? (avec tes ${r} points)</p><table class="pts-tbl"><thead><tr><th>Ordinateur</th><th>Force</th><th>Victoire</th><th>Nulle</th><th>Défaite</th></tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(row).join("")}</tbody></table>
-      <p class="small-note">Calcul (classement Elo) : points gagnés = 32 × (résultat − chance de gagner prévue). Résultat : victoire 1, nulle 0,5, défaite 0. Si l'ordinateur est beaucoup plus fort, ta chance prévue est petite, donc une victoire rapporte beaucoup.</p>
+      ${this.byModule(u)}
+      ${this.logHtml(u, 25)}
+      ${this.rules()}`; },
+  byModule(u){ const L = (u.ptsLog || []).filter(x => x.t > Date.now() - 7 * 864e5), M = {};
+    L.forEach(x => { const o = M[x.m] = M[x.m] || {p:0, n:0}; o.p += x.d; o.n++; });
+    const K = Object.keys(M); if(!K.length) return "";
+    return `<div class="sv-sec"><p class="cx-h">🧩 Mes points des 7 derniers jours, par module</p><div class="pts-mods">${K.map(k => `<div class="pts-mod"><span>${esc(k)}</span><b style="color:var(--${M[k].p >= 0 ? "accent" : "bad"})">${M[k].p > 0 ? "+" : ""}${M[k].p}</b><small>${M[k].n} fois</small></div>`).join("")}</div></div>`; },
+  logHtml(u, n){ const L = (u.ptsLog || []).slice(0, n);
+    return `<div class="sv-sec"><p class="cx-h">🕒 Mes derniers points gagnés et perdus</p>${L.length ? `<table class="pts-tbl"><thead><tr><th>Quand</th><th>Module</th><th>Pourquoi</th><th>Points</th></tr></thead><tbody>${L.map(x => `<tr><td>${new Date(x.t).toLocaleString("fr-FR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"})}</td><td>${esc(x.m)}</td><td>${esc(x.w)}</td><td><b style="color:var(--${x.d >= 0 ? "accent" : "bad"})">${x.d > 0 ? "+" : ""}${x.d}</b></td></tr>`).join("")}</tbody></table>` : `<p class="small-note">Pas encore de points avec les nouvelles règles. Fais une ouverture, un problème, un calcul ou une partie : chaque point apparaîtra ici avec sa raison.</p>`}</div>`; },
+  rules(){ const sg = x => (x > 0 ? "+" : "") + x, row = l => `<tr><td>Niveau ${l}</td><td>${LEVELS[l - 1].elo}</td><td style="color:var(--accent)"><b>${sg(rateDelta(null, l, "w"))}</b></td><td>${sg(rateDelta(null, l, "d"))}</td><td style="color:var(--bad)"><b>${sg(rateDelta(null, l, "l"))}</b></td></tr>`;
+    const T = (head, rows) => `<table class="pts-tbl pts-rules"><thead><tr><th>${head}</th><th>Réussi</th><th>Raté</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td style="color:var(--accent)"><b>${r[1]}</b></td><td style="color:var(--bad)"><b>${r[2]}</b></td></tr>`).join("")}</tbody></table>`;
+    return `<div class="sv-sec"><p class="cx-h">📖 Ouvertures</p>${T("Situation", [["Terminer l'entraînement d'une ouverture (leçon, Mes ouvertures ou fichier PGN)", "+1 sans faute", "−1 avec une erreur (à refaire)"]])}
+      <p class="cx-h">🧮 Calculer (avec l'Apprentissage)</p>${T("Étape", [["Scanner : juste du premier coup", "+1", "−1"], ["DANGER 5 : 1re variante", "+1 juste", "−1 fausse"], ["DANGER 5 : 2e variante (et suivantes)", "+2 juste", "−2 fausse"], ["WIN 5 : 1re variante", "+1 juste", "−1 fausse"], ["WIN 5 : 2e variante (et suivantes)", "+2 juste", "−2 fausse"], ["Partie avec pendule : à la fin, il reste moins d'1/3 du temps", "+1", "−1 s'il reste plus d'1/3 (trop vite)"]])}
+      <p class="small-note">Une variante est « juste » quand le coach n'y trouve pas de coup à corriger. Si tu prends la réponse ou la consigne du coach, la variante compte comme non trouvée (−1).</p>
+      <p class="cx-h">🏁 Résultat contre l'ordinateur (Calculer)</p><table class="pts-tbl"><thead><tr><th>Ordinateur</th><th>Force</th><th>Victoire</th><th>Nulle</th><th>Défaite</th></tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(row).join("")}</tbody></table>
+      <p class="small-note">Plus l'ordinateur est fort, plus une victoire rapporte et moins une défaite coûte.</p>
+      <p class="cx-h">⚔️ Milieu de partie</p>${T("Problème (par rapport à ton classement milieu de partie)", [["Facile (plus de 200 sous ton classement)", "+1", "−1"], ["Normal", "+2", "−2"], ["Difficile (plus de 200 au-dessus de ton classement)", "+3", "−3"]])}
+      <p class="small-note">Raté = erreur, indice ou solution demandée. Chaque problème affiche avant de jouer s'il est facile, normal ou difficile pour toi.</p>
+      <p class="cx-h">♔ Finales</p>${T("Situation", [["Résoudre un exercice de finale", "+1 sans erreur", "−1 erreur ou non résolu"]])}
+      <p class="cx-h">🔎 Étudier › Jouer et apprendre</p><table class="pts-tbl"><thead><tr><th>Ton coup, noté par le coach après que tu l'as joué</th><th>Points</th></tr></thead><tbody>${Object.values(PTS_Q).map(q => `<tr><td>${q[1]}</td><td><b style="color:var(--${q[0] > 0 ? "accent" : q[0] < 0 ? "bad" : "muted"})">${sg(q[0]) || "0"}</b></td></tr>`).join("")}</tbody></table>
+      <p class="small-note">Un coup joué en regardant la flèche du coach ne rapporte pas de point. Le résultat de la partie dans Étudier ne change pas les points : ce sont tes coups qui comptent.</p>
+      <p class="cx-h">👑 Parties de maîtres (Mode Match)</p>${T("Situation", [["Terminer la partie du maître", "+1 sans faute", "−1 avec une erreur (à refaire)"]])}
+      <p class="cx-h">🛡️ Règles justes</p><ul class="pts tip"><li>Refaire la même ouverture, la même finale ou la même partie de maître ne rapporte des points en plus qu'une fois par jour. Les points perdus comptent toujours.</li><li>Un problème de milieu de partie déjà joué ne rapporte plus de points.</li><li>Les points ne descendent jamais sous 0.</li></ul>
       <p class="cx-h">🎓 L'étape (1 à 4)</p><ul class="pts tip"><li>Étape 1 → 2 : terminer toutes les leçons de « Apprendre les bases ».</li><li>Étape 2 → 3 : réussir tous les exercices de base.</li><li>Étape 3 → 4 : réussir les 3 ouvertures de base.</li></ul></div>`; }
 };
 
@@ -8110,7 +8181,7 @@ const Suivi = {
   histoHtml(u){
     const L = (u.sess || []).filter(s => s.end).slice().reverse();
     const pts = L.slice(0, 20).reverse().map(s => (s.sum || Acmp.summary(s)).score);
-    let h = `<div class="sv-sec"><p class="cx-h">📈 Évolution journalière des points de ${esc(u.name)} (${u.rating} pts) <a href="#points" class="small-note" style="font-weight:600">Comment ça marche ?</a></p>${ptsChartSvg(u)}</div>`;
+    let h = `<div class="sv-sec"><p class="cx-h">📈 Évolution journalière des points de ${esc(u.name)} (${u.rating} pts) <a href="#points" class="small-note" style="font-weight:600">Comment ça marche ?</a></p>${ptsChartSvg(u)}</div>` + Pts.byModule(u) + Pts.logHtml(u, 15).replace("Mes derniers points", "Derniers points");
     h += L.length > 1 ? `<div class="sv-sec"><p class="cx-h">📈 Évolution du score moyen (${pts.length} dernières séances)</p><div class="sv-spark" id="svSpark"></div></div>` : "";
     h += L.length ? `<div class="sv-scroll"><table class="tbl sv-tbl"><thead><tr><th>Date</th><th>Durée</th><th>Activités</th><th>Réussite</th><th>Score</th><th>Planning</th><th></th></tr></thead><tbody>${L.map(s => { const m = s.sum || Acmp.summary(s); return `<tr><td>${new Date(s.start).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})}</td><td>${fmtDur(m.dur)}</td><td>${m.n}</td><td>${m.rate} %</td><td><b>${m.score} %</b></td><td>${m.plan ? `${m.plan.done}/${m.plan.total}` : "–"}</td><td class="sv-acts"><button class="btn ghost small" data-sv="det" data-u="${u.id}" data-v="${s.id}">Voir</button><button class="btn ghost small" data-sv="pdf" data-u="${u.id}" data-v="${s.id}">PDF</button><button class="btn ghost small" data-sv="mail" data-u="${u.id}" data-v="${s.id}">E-mail${s.mailed ? " ✓" : ""}</button></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty-state">Aucune séance terminée pour l'instant.</div>`;
     if(this.det && this.det.u === u.id){ const s = (u.sess || []).find(x => x.id === this.det.s); if(s){ const m = s.sum || Acmp.summary(s); h += `<div class="sv-sec sv-det"><p class="cx-h">Séance du ${new Date(s.start).toLocaleString("fr-FR")}</p>${this.kpis(m)}${s.plan ? this.planSteps(s.plan, false) : ""}<p class="cx-h">Détail</p>${this.resTable(s.res)}<p class="cx-h">Journal</p>${this.evTable(s.ev, 200)}</div>`; } }
